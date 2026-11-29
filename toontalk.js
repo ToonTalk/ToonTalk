@@ -135,6 +135,329 @@ if (TOONTALK.TOONTALK_URL.indexOf("http:") === 0 && !TOONTALK.RUNNING_LOCALLY) {
     log_errors = false;
 }
 
+// ERROR REPORTS, ASKED FOR FIRST (Ken, 29 Nov 2026; the same design as ToonTalk in WebAssembly,
+// ToonTalk 3D and Ani). This used to load Raven, Sentry's old client, which sent every error
+// without asking. Now when ToonTalk runs into an error a small notice asks whether to send Ken
+// a report. Nothing is sent unless the visitor presses Send: Sentry's script is not even fetched
+// before then. A report has the error, where in ToonTalk's code it happened, the page and the
+// browser -- with every value this site keeps in the browser (saved work, settings, keys) and
+// whatever is typed in the page's boxes taken out. On only on toontalk.github.io (log_errors).
+var report_DSN = 'https://b58cd20d39f14d9dad94aaa904a94adc@sentry.io/131294'; // Ken's toontalk project in Sentry (public; it only accepts reports)
+var report_SDK = {src:       'https://browser.sentry-cdn.com/10.50.0/bundle.min.js',
+                  integrity: 'sha384-9cVKNfUSoIRWDL3QQHe0fgJboGyb51IyiAv8x+KeuylA5GArkSaqyGFFm14hqajd'};
+var report_key = 'ToonTalk_report'; // 'never' after "Don't ask again" (privacy.html undoes it)
+var report = {sdk: null, consent: {}, held: [], open: false, sent: 0};
+
+var report_on = function () {
+    if (window.__reportOn) {
+        return true; // for checks
+    }
+    if (!log_errors || window.location.hostname !== 'toontalk.github.io') {
+        return false;
+    }
+    try {
+        return window.top === window || window.top.location.hostname === window.location.hostname;
+    } catch (e) {
+        return false;
+    }
+};
+
+var report_never = function () {
+    try {
+        return window.localStorage.getItem(report_key) === 'never';
+    } catch (e) {
+        return false;
+    }
+};
+
+var report_sentry = function () {
+    if (window.__sentryStub) {
+        return Promise.resolve(window.__sentryStub); // a check's stand-in
+    }
+    if (!report.sdk) {
+        report.sdk = new Promise(function (resolve) {
+            var script = document.createElement('script');
+            script.src = report_SDK.src;
+            script.integrity = report_SDK.integrity;
+            script.crossOrigin = 'anonymous';
+            script.onload = function () {
+                var S = window.Sentry;
+                try {
+                    S.init({dsn: report_DSN, sendDefaultPii: false, defaultIntegrations: false, sendClientReports: false,
+                            maxBreadcrumbs: 0, integrations: [S.linkedErrorsIntegration()], // no handlers of its own
+                            beforeBreadcrumb: function () { return null; },
+                            beforeSend: report_scrubbed,
+                            initialScope: {tags: {app: 'toontalk-reborn', page: window.location.pathname}}});
+                    resolve(S);
+                } catch (e) {
+                    resolve(null);
+                }
+            };
+            script.onerror = function () {
+                resolve(null);
+            };
+            document.head.appendChild(script);
+        });
+    }
+    return report.sdk;
+};
+
+// keep an error, and ask about it
+var report_error = function (error, where) {
+    var e, i;
+    if (!error || !report_on() || report_never()) {
+        return;
+    }
+    if (error instanceof Error) {
+        e = error;
+    } else {
+        // e.g. a message given to UTILITIES.report_internal_error: this Error's stack says who gave it
+        try {
+            e = new Error(typeof error === 'string' ? error : JSON.stringify(error));
+        } catch (e2) {
+            e = new Error(String(error));
+        }
+        // start the stack at the caller, not at this reporting code
+        try {
+            e.stack = String(e.stack).split('\n').filter(function (line) { return !/report_error/.test(line); }).join('\n');
+        } catch (e3) {
+            // a browser whose stacks can't be changed
+        }
+    }
+    // a browser's own noise, and a script of somebody else's with nothing to show
+    if (/ResizeObserver loop|^Script error\.?$/.test(e.message || '')) {
+        return;
+    }
+    if (where) {
+        e.__where = where;
+    }
+    // the same error twice is one report, and a page in trouble asks about at most ten
+    for (i = 0; i < report.held.length; i++) {
+        if (report.held[i].message === e.message && report.held[i].stack === e.stack) {
+            return;
+        }
+    }
+    if (report.held.length >= 10) {
+        return;
+    }
+    report.held.push(e);
+    report_ask();
+};
+window.TOONTALK.report_error = function (error, where) {
+    try {
+        report_error(error, where);
+    } catch (ignore) {
+        // never let reporting add an error of its own
+    }
+};
+window.addEventListener('error', function (event) {
+    window.TOONTALK.report_error(event.error || event.message);
+});
+window.addEventListener('unhandledrejection', function (event) {
+    window.TOONTALK.report_error(event.reason, 'a promise');
+});
+
+// WHAT MUST NEVER LEAVE: every value this browser keeps for the site (and every string inside one
+// kept as JSON -- saved work is), and whatever is typed in the page's boxes; longest first
+var report_secrets = function () {
+    var out = {};
+    var add = function (value, least) {
+        if (typeof value === 'string' && value.trim().length >= (least || 12)) {
+            out[value.trim()] = true;
+        }
+    };
+    var leaves = function (x) {
+        if (typeof x === 'string') {
+            add(x);
+        } else if (x && typeof x === 'object') {
+            Object.keys(x).forEach(function (k) { leaves(x[k]); });
+        }
+    };
+    var k, value;
+    try {
+        for (k = 0; k < window.localStorage.length; k++) {
+            value = window.localStorage.getItem(window.localStorage.key(k));
+            add(value);
+            try {
+                leaves(JSON.parse(value));
+            } catch (e) {
+                // not JSON
+            }
+        }
+    } catch (e) {
+        // no localStorage here
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('textarea, input:not([type]), input[type=text], input[type=password], input[type=search], input[type=url], input[type=email], input[type=number]'),
+                                 function (input) { add(input.value, 4); });
+    return Object.keys(out).sort(function (a, b) { return b.length - a.length; });
+};
+// and anything shaped like an AI key, wherever it came from
+var report_key_shapes = /\b(sk-[A-Za-z0-9_-]{12,}|sk-ant-[A-Za-z0-9_-]{12,}|AIza[0-9A-Za-z_-]{20,})/g;
+var report_scrub_out = function (x, hide) {
+    if (typeof x === 'string') {
+        return hide.reduce(function (text, h) { return text.split(h).join('[removed]'); }, x).replace(report_key_shapes, '[removed]');
+    }
+    if (Array.isArray(x)) {
+        return x.map(function (y) { return report_scrub_out(y, hide); });
+    }
+    if (x && typeof x === 'object') {
+        Object.keys(x).forEach(function (k) { x[k] = report_scrub_out(x[k], hide); });
+    }
+    return x;
+};
+// what a report of an error has in it, as it will be sent (and shown before it is)
+var report_of = function (e) {
+    var r = {error: (e.name || 'Error') + ': ' + e.message};
+    if (e.__where) {
+        r.during = e.__where;
+    }
+    r.where = String(e.stack || '').split('\n').slice(1, 13).map(function (line) { return line.trim(); }).filter(Boolean);
+    r.page = window.location.origin + window.location.pathname;
+    r.browser = window.navigator.userAgent;
+    return report_scrub_out(r, report_secrets());
+};
+// Sentry's beforeSend: only what the visitor sent (its consent noted when they pressed Send),
+// with no user, no breadcrumbs, the page's address without its query, and no kept value
+// anywhere in it. Anything else is dropped.
+var report_scrubbed = function (event) {
+    var consent = event.extra && event.extra.consent;
+    if (!(event.tags && event.tags.kind === 'error-sent-by-visitor' && consent && report.consent[consent])) {
+        return null;
+    }
+    delete report.consent[consent];
+    delete event.user;
+    delete event.breadcrumbs;
+    delete event.extra.consent;
+    event.request = {url: window.location.origin + window.location.pathname, headers: {'User-Agent': window.navigator.userAgent}};
+    return report_scrub_out(event, report_secrets());
+};
+// THE NOTICE: small, bottom right, gone once answered. Built from text nodes, never markup.
+var report_ask = function () {
+    var box, n, p, details, summary, pre, note, row, button;
+    if (!report.held.length || report_never()) {
+        return;
+    }
+    if (!document.body) {
+        document.addEventListener('DOMContentLoaded', report_ask);
+        return;
+    }
+    box = document.getElementById('toontalk-report-ask');
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'toontalk-report-ask';
+        box.setAttribute('role', 'dialog');
+        box.setAttribute('aria-label', 'Report an error to Ken');
+        box.style.cssText = 'position:fixed;bottom:14px;right:14px;width:360px;max-width:92vw;z-index:2147483000;box-sizing:border-box;' +
+                            'padding:12px 14px;border-radius:10px;background:#fffdf5;border:1px solid #b9ad84;color:#2b2716;text-align:left;' +
+                            'box-shadow:0 6px 24px rgba(0,0,0,.25);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;' +
+                            'display:flex;flex-direction:column;gap:8px';
+        document.body.appendChild(box);
+    }
+    n = report.held.length;
+    box.textContent = '';
+    p = document.createElement('div');
+    p.textContent = (n > 1 ? 'ToonTalk ran into ' + n + ' errors.' : 'ToonTalk ran into an error.') +
+                    ' Send a report to Ken, without your work or your name?';
+    details = document.createElement('details');
+    summary = document.createElement('summary');
+    summary.textContent = 'What would be sent';
+    summary.style.cursor = 'pointer';
+    pre = document.createElement('pre');
+    pre.style.cssText = 'max-height:180px;overflow:auto;white-space:pre-wrap;font-size:11px;margin:6px 0 0;color:#4a4430;background:none;border:0;padding:0';
+    pre.textContent = JSON.stringify(report.held.map(report_of), null, 2);
+    note = document.createElement('div');
+    note.style.cssText = 'font-size:12px;color:#6b6450;margin-top:4px';
+    note.textContent = 'Sent to Ken\u2019s error reports (Sentry) only if you press Send: nothing about you, and nothing ToonTalk keeps in your browser.';
+    details.appendChild(summary);
+    details.appendChild(pre);
+    details.appendChild(note);
+    row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+    button = function (label, what) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.setAttribute('data-report', what);
+        b.style.cssText = 'font:inherit;cursor:pointer;border-radius:7px;padding:4px 12px;border:1px solid #b9ad84;' +
+                          (what === 'send' ? 'background:#2f6b43;color:#fff;border-color:#2f6b43' : 'background:#fff;color:inherit');
+        b.onclick = function () { report_answer(what); };
+        return b;
+    };
+    row.appendChild(button('Send', 'send'));
+    row.appendChild(button('Don\u2019t send', 'no'));
+    row.appendChild(button('Don\u2019t ask again', 'never'));
+    box.appendChild(p);
+    box.appendChild(details);
+    box.appendChild(row);
+    box.style.display = 'flex';
+    report.open = true;
+};
+var report_answer = function (what) {
+    var box = document.getElementById('toontalk-report-ask');
+    var held = report.held.splice(0);
+    var message, link;
+    report.open = false;
+    if (what === 'never') {
+        try {
+            window.localStorage.setItem(report_key, 'never');
+        } catch (e) {
+            // can't remember it
+        }
+        if (box) {
+            box.textContent = '';
+            message = document.createElement('div');
+            message.textContent = 'You won\u2019t be asked again in this browser. To change that, see ';
+            link = document.createElement('a');
+            link.href = path_prefix + 'privacy.html';
+            link.textContent = 'ToonTalk\u2019s privacy page';
+            message.appendChild(link);
+            message.appendChild(document.createTextNode('.'));
+            box.appendChild(message);
+            setTimeout(function () { if (!report.open) { box.style.display = 'none'; } }, 8000);
+        }
+        return Promise.resolve();
+    }
+    if (what !== 'send') {
+        if (box) {
+            box.style.display = 'none';
+        }
+        return Promise.resolve();
+    }
+    if (box) {
+        box.textContent = 'Sending\u2026';
+    }
+    return report_sentry().then(function (S) {
+        if (!S) {
+            return false;
+        }
+        held.forEach(function (error) {
+            var consent = Date.now() + '-' + Math.random().toString(36).slice(2);
+            report.consent[consent] = true;
+            S.withScope(function (scope) {
+                scope.setTag('kind', 'error-sent-by-visitor');
+                if (error.__where) {
+                    scope.setTag('during', error.__where);
+                }
+                scope.setExtras({consent: consent});
+                S.captureException(error);
+            });
+        });
+        return S.flush(5000).catch(function () { return false; });
+    }).then(function (sent) {
+        if (sent) {
+            report.sent += held.length;
+        }
+        // (unless another error came while it was sent, and is being asked about)
+        if (box && !report.open) {
+            box.textContent = sent ? 'Sent. Thank you \u2014 Ken will see it with ToonTalk\u2019s other reports.' : 'It couldn\u2019t be sent from here just now.';
+            setTimeout(function () { if (!report.open) { box.style.display = 'none'; } }, 4000);
+        }
+    });
+};
+// for checks: what is held, and the scrubbing Sentry would be handed
+window.TOONTALK.report = {state: function () { return {on: report_on(), held: report.held.length, open: report.open, sent: report.sent}; },
+                          scrub: report_scrubbed};
+
 if (this_url.indexOf("http://localhost") === 0) {
     window.TOONTALK.GOOGLE_DRIVE_CLIENT_ID = "148386604750-advtvsmt840u2ulf52g38gja71als4f2.apps.googleusercontent.com";
     window.TOONTALK.ORIGIN_FOR_GOOGLE_DRIVE = window.location.origin;
@@ -184,7 +507,7 @@ if (true) { // was if(debugging) but needed to update JQuery UI and compilation 
                   "https://ajax.googleapis.com/ajax/libs/jqueryui/1.13.2/jquery-ui.min.js",
                   "https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js",
                   "libraries/rationaljs.js",
-                  log_errors && "https://cdn.ravenjs.com/3.22.1/raven.min.js", // only include this if not running locally 
+                  // (Raven, Sentry's old client, was loaded here: error reports are now asked for first, above)
                   "support/initial.js",
                   "support/functions.js",
                   "primitives/widget.js",
@@ -217,7 +540,6 @@ if (true) { // was if(debugging) but needed to update JQuery UI and compilation 
                   ];
 } else {
     file_names = ["https://ajax.googleapis.com/ajax/libs/jquery/3.4.0/jquery.min.js",
-                  log_errors && "https://cdn.ravenjs.com/3.22.1/raven.min.js",
                   "compile/compiled_toontalk.js",
                   // following caused errors when added to compiled_toontalk due to ta-in entry
                   "https://ecraft2learn.github.io/ai/ecraft2learn.js",
@@ -244,20 +566,13 @@ var load_file = function (index, offline) {
                    var file_name = file_names[index];
                    var load_next_file = 
                        function () {
-                           if (file_names[index] && file_names[index].indexOf("raven.min.js") >= 0) {
-                               // previous load was error reporter code so install it
-                               Raven.config('https://b58cd20d39f14d9dad94aaa904a94adc@sentry.io/131294').install();
-                               if (reason_unable_to_run()) {
-                                   Raven.captureException("User proceeded despite this warning: " + reason_unable_to_run());
-                               }
-                           }
                            index++;
                            if (index < file_names.length) {
                                load_file(index, offline);
                            } else {
                                if (log_errors) {
                                    if (typeof initialize_toontalk !== "function") {
-                                       Raven.captureException("initialize_toontalk not defined. Probably error loading scripts.");
+                                       window.TOONTALK.report_error("initialize_toontalk not defined. Probably error loading scripts.", 'loading');
                                        alert("ToonTalk was not loaded properly. Some script files missing. See console for details.");
                                        return;
                                    }
@@ -301,9 +616,7 @@ var load_file = function (index, offline) {
                            }
                        } else {
                            console.error(event);
-                           if (log_errors) {
-                               Raven.captureException(event.message);
-                           }
+                           window.TOONTALK.report_error("Couldn't load " + script.src, 'loading');
                        }
                    });
                    document.head.appendChild(script);

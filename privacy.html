@@ -1,1 +1,35 @@
-ToonTalk is an open-source project. This application runs entirely within your browser. It does not collect, store, transmit, or share any personal data with external servers. Any authentication tokens are used locally to access your requested Google services and are not stored by the application developers. 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ToonTalk privacy</title>
+<link rel="icon" href="favicon.ico">
+<style>
+  body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 42em; margin: 2em auto; padding: 0 1em; color: #222; }
+  button { font: inherit; padding: 4px 12px; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>ToonTalk privacy</h1>
+<p>ToonTalk is an open-source project. This application runs entirely within your browser. It does not collect, store, transmit, or share any personal data with external servers. Any authentication tokens are used locally to access your requested Google services and are not stored by the application developers.</p>
+<h2>Error reports</h2>
+<p>If ToonTalk runs into an error, it may ask whether to send a report to Ken Kahn, who made ToonTalk. Nothing is sent unless you press Send. A report has the error, where in ToonTalk's code it happened, the page's address and the name of your browser. It does not have your work, your name, or anything ToonTalk keeps in your browser. Reports go to <a href="https://sentry.io/">Sentry</a>, the service that collects them.</p>
+<p id="never-note" hidden>You chose "Don't ask again" in this browser, so ToonTalk won't offer to send reports.
+  <button id="ask-again" type="button">Offer error reports again</button></p>
+<p id="asked-again" hidden>Done: ToonTalk will ask again if it runs into an error.</p>
+<script>
+  // undoes "Don't ask again" on an error-report notice (toontalk.js keeps it as ToonTalk_report = never)
+  (function () {
+    var never = false;
+    try { never = localStorage.getItem('ToonTalk_report') === 'never'; } catch (e) {}
+    document.getElementById('never-note').hidden = !never;
+    document.getElementById('ask-again').onclick = function () {
+      try { localStorage.removeItem('ToonTalk_report'); } catch (e) {}
+      document.getElementById('never-note').hidden = true;
+      document.getElementById('asked-again').hidden = false;
+    };
+  }());
+</script>
+</body>
+</html>

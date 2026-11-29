@@ -4265,8 +4265,9 @@ window.TOONTALK.UTILITIES =
             if (TT.debugging) {
                 utilities.display_message("Error: " + message);
             }
-            if (typeof Raven === 'object' && (!options || !options.dont_log_exception)) {
-                Raven.captureException(message.toString()); // message is sometimes an exception and sometimes not
+            if (TT.report_error && (!options || !options.dont_log_exception)) {
+                // asks the visitor first (see toontalk.js); message is sometimes an exception and sometimes not
+                TT.report_error(message, 'internal error');
             }
         };
 
