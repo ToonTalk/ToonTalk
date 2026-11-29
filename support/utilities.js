@@ -661,8 +661,12 @@ window.TOONTALK.UTILITIES =
         if ($target.is(".toontalk-backside")) {
             if (source_widget_side.get_widget().is_top_level()) {
                // add all top-level backsides contents but not the backside widget itself
-               backside_widgets_json = json_object.semantic.backside_widgets;
-               shared_widgets = json_object.shared_widgets;
+               // Sentry (TOONTALK-23K) reported json_object.semantic being undefined here:
+               // the drag JSON is built asynchronously and is reset to "" after each drop,
+               // so a drop that arrives before it is ready has no JSON. Then the widgets
+               // keep their current positions and sizes instead of those in the JSON.
+               backside_widgets_json = json_object && json_object.semantic && json_object.semantic.backside_widgets;
+               shared_widgets = json_object && json_object.shared_widgets;
                top_level_element = $target.get(0);
                robot_in_training = target_widget_side.robot_in_training();
                if (robot_in_training) {
@@ -675,11 +679,14 @@ window.TOONTALK.UTILITIES =
                    function (backside_widget_side, index) {
                        var widget = backside_widget_side.get_widget();
                        var json_view, element_of_backside_widget, left_offset, top_offset, width, height, position;
+                       var json_of_widget = backside_widgets_json && backside_widgets_json[index] && backside_widgets_json[index].widget;
                        source_widget_side.remove_backside_widget(backside_widget_side);
-                       if (backside_widgets_json[index].widget.shared_widget_index >= 0) {
-                           json_view = shared_widgets[backside_widgets_json[index].widget.shared_widget_index].view;
+                       if (!json_of_widget) {
+                           json_view = {}; // no JSON (see above) so no offsets or sizes
+                       } else if (json_of_widget.shared_widget_index >= 0 && shared_widgets) {
+                           json_view = shared_widgets[json_of_widget.shared_widget_index].view;
                        } else {
-                           json_view = backside_widgets_json[index].widget.view;
+                           json_view = json_of_widget.view;
                        }
                        element_of_backside_widget = backside_widget_side.get_element(true);
                        if (has_ancestor_element(element_of_backside_widget, top_level_element)) {
@@ -700,9 +707,9 @@ window.TOONTALK.UTILITIES =
                        target_widget_side.add_backside_widget(backside_widget_side);
                        top_level_element.appendChild(element_of_backside_widget);
                        position = $(element_of_backside_widget).position();
-                       css = {left: position.left+left_offset,
-                              top:  position.top +top_offset};
-                       if (backside_widget_side.is_resizable()) {
+                       css = {left: position.left+(left_offset || 0),
+                              top:  position.top +(top_offset  || 0)};
+                       if (backside_widget_side.is_resizable() && width !== undefined) {
                            css.width  = width;
                            css.height = height;
                        }
