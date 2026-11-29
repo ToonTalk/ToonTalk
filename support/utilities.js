@@ -663,11 +663,18 @@ window.TOONTALK.UTILITIES =
                // add all top-level backsides contents but not the backside widget itself
                // Sentry (TOONTALK-23K) reported json_object.semantic being undefined here:
                // the drag JSON is built asynchronously and is reset to "" after each drop,
-               // so a drop that arrives before it is ready has no JSON. Then the widgets
-               // keep their current positions and sizes instead of those in the JSON.
+               // so a drop that arrives before it is ready has no JSON. Then each widget's
+               // place and size are read from its element instead of from the JSON.
                backside_widgets_json = json_object && json_object.semantic && json_object.semantic.backside_widgets;
                shared_widgets = json_object && json_object.shared_widgets;
                top_level_element = $target.get(0);
+               // Each widget lands where it was inside the dragged backside, measured from where that
+               // backside's corner was dropped (as a single widget dropped on a backside is placed,
+               // below). The JSON's left and top are the widget's place inside the dragged backside;
+               // since 2015 they were added to the widget's own position, so every such drop doubled them.
+               top_level_backside_position = $target.offset();
+               left = page_x - (top_level_backside_position.left + drag_x_offset + TT.USABILITY_DRAG_OFFSET.x);
+               top  = page_y - (top_level_backside_position.top  + drag_y_offset + TT.USABILITY_DRAG_OFFSET.y);
                robot_in_training = target_widget_side.robot_in_training();
                if (robot_in_training) {
                    robot_in_training.drop_from_data_transfer(source_widget_side, target_widget_side);
@@ -678,7 +685,7 @@ window.TOONTALK.UTILITIES =
                    backside_widgets,
                    function (backside_widget_side, index) {
                        var widget = backside_widget_side.get_widget();
-                       var json_view, element_of_backside_widget, left_offset, top_offset, width, height, position;
+                       var json_view, element_of_backside_widget, left_offset, top_offset, width, height;
                        var json_of_widget = backside_widgets_json && backside_widgets_json[index] && backside_widgets_json[index].widget;
                        source_widget_side.remove_backside_widget(backside_widget_side);
                        if (!json_of_widget) {
@@ -704,11 +711,17 @@ window.TOONTALK.UTILITIES =
                            width       = json_view.frontside_width;
                            height      = json_view.frontside_height;
                        }
+                       if (left_offset === undefined) {
+                           // no JSON for it: its place inside the dragged backside is its element's
+                           left_offset = utilities.get_style_numeric_property(element_of_backside_widget, 'left');
+                       }
+                       if (top_offset === undefined) {
+                           top_offset = utilities.get_style_numeric_property(element_of_backside_widget, 'top');
+                       }
                        target_widget_side.add_backside_widget(backside_widget_side);
                        top_level_element.appendChild(element_of_backside_widget);
-                       position = $(element_of_backside_widget).position();
-                       css = {left: position.left+(left_offset || 0),
-                              top:  position.top +(top_offset  || 0)};
+                       css = {left: left+(left_offset || 0),
+                              top:  top +(top_offset  || 0)};
                        if (backside_widget_side.is_resizable() && width !== undefined) {
                            css.width  = width;
                            css.height = height;
@@ -720,7 +733,10 @@ window.TOONTALK.UTILITIES =
                            widget.set_location_attributes(css.left, css.top);
                        }
                        if (backside_widget_side.is_backside()) {
-                           widget.backside_geometry = json_view.backside_geometry;
+                           if (json_view.backside_geometry !== undefined) {
+                               // (without JSON keep the geometry it has)
+                               widget.backside_geometry = json_view.backside_geometry;
+                           }
                            widget.apply_backside_geometry();
                        }
                    }.bind(this));
