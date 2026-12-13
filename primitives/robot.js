@@ -941,7 +941,10 @@ window.TOONTALK.robot = (function (TT) {
 
     robot.dropped_on_text_area = function (widget, target_widget, details) {
         var action_name = "drop it on the text area of";
-        add_step_to_robot(widget, action_name, this, details);
+        // the step's path must lead to the widget whose text area it is (as before 2015-04-04), not to the
+        // dropped widget: run, the step calls target[details.setter], which a number or box being dropped lacks
+        // (Sentry TOONTALK-23Q "target[additional_info.setter] is not a function")
+        add_step_to_robot(target_widget, action_name, this, details);
         widget.last_action = action_name + " " + target_widget.get_type_name();
         this.set_thing_in_hand(undefined);
     };
