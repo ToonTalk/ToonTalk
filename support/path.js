@@ -427,7 +427,11 @@ window.TOONTALK.path =
         get_path_to_backside_index_of_context: function (backside_index, type_name, robot) {
             // type_name is used to generate better robot titles and for error checking
             return {dereference_path: function (robot) {
-                        var referenced = robot.get_backside_matched_widgets()[backside_index];
+                        // a robot being trained by another robot may not have matched any backside widgets yet
+                        // (Sentry TOONTALK-23R: "Cannot read properties of undefined (reading '0')"); then nothing is
+                        // referenced and run_watched reports that it is unable to dereference the path
+                        var matched_widgets = robot.get_backside_matched_widgets() || [];
+                        var referenced = matched_widgets[backside_index];
                         var get_only_widget_of_type = function (type_name, widgets) {
                             var widget_found;
                             widgets.some(function (widget) {
@@ -446,7 +450,7 @@ window.TOONTALK.path =
                         if (referenced && referenced.get_type_name() !== type_name) {
                             // this can happen if some backside widgets were removed and put back in a different order
                             // if there is only one backside matched widget of the correct type use it
-                            referenced = get_only_widget_of_type(type_name, robot.get_backside_matched_widgets());
+                            referenced = get_only_widget_of_type(type_name, matched_widgets);
                         }
                         if (this.next) {
                             // there is more to the path so compute the part of the widget referenced
