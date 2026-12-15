@@ -413,7 +413,18 @@ window.TOONTALK.UTILITIES =
         } else {
             // closest includes 'self'
             $target = $(event.target).closest(".toontalk-side");
-            if ($target.length > 0 && $source && has_ancestor_element($target.get(0), $source.get(0))) {
+            if ($source && event.type.indexOf('touch') === 0) {
+                // the target of a touch event is where the touch began: the widget being dragged
+                // (or a part of it since re-rendered away), never what it was dropped on.
+                // (Sending it to the source's container, as below, made every touch drop land on the backside: issue 590)
+                // So use what was highlighted while dragging, or else what is under the finger.
+                $target = $(".toontalk-highlight");
+                if ($target.length === 0 || has_ancestor_element($target.get(0), $source.get(0))) {
+                    page_x = utilities.get_mouse_or_first_touch_event_attribute("pageX", event);
+                    page_y = utilities.get_mouse_or_first_touch_event_attribute("pageY", event);
+                    $target = element_under_page_x_y() || $();
+                }
+            } else if ($target.length > 0 && $source && has_ancestor_element($target.get(0), $source.get(0))) {
                 // source dropped on one its children (or descendants)
                 $target = $source.parent().closest(".toontalk-side");
             }
@@ -4627,6 +4638,7 @@ window.TOONTALK.UTILITIES =
                     return;
                 }
                 drag_start_time = Date.now();
+                follow_touch_target(event.target);
                 if (TT.logging && TT.logging.indexOf('touch') === 0) {
                     add_to_touch_log("touch start of " + element.id + " at " + drag_start_time);
                 }
@@ -4658,7 +4670,19 @@ window.TOONTALK.UTILITIES =
                 if (!element_position) {
                     element_position = $(element).offset();
                 }
-                drag_start_handler(event);
+                if (element === original_element) {
+                    drag_start_handler(event);
+                } else {
+                    // it is the copy taken from the tool shelf that is being dragged, so it is the copy that should be dropped
+                    // (drag_start_handler uses currentTarget to know what is being dragged)
+                    drag_start_handler({type:             event.type,
+                                        target:           event.target,
+                                        currentTarget:    element,
+                                        changedTouches:   event.changedTouches,
+                                        stopPropagation:  function () {
+                                                              event.stopPropagation();
+                                                          }});
+                }
                 drag_x_offset = touch.pageX - element_position.left;
                 drag_y_offset = touch.pageY - element_position.top;
                 if (TT.logging && TT.logging.indexOf('touch') === 0) {
@@ -4712,6 +4736,7 @@ window.TOONTALK.UTILITIES =
                                                               top:  touch.pageY-drag_y_offset-TT.USABILITY_DRAG_OFFSET.y});
                 }
                 drag_start_time = undefined;
+                stop_following_touch_target();
                 // restore the original element
                 element = original_element;
             };
@@ -4735,6 +4760,40 @@ window.TOONTALK.UTILITIES =
                 }
                 if (TT.logging && TT.logging.indexOf('touch') === 0) {
                     add_to_touch_log("dragged to " + (touch.pageX-drag_x_offset) + ", " + (touch.pageY-drag_y_offset) + " " + element.id);
+                }
+            };
+            // Touch events keep going to the node first touched even after it leaves the page,
+            // and a widget often re-renders as a drag starts (e.g. taking a copy from the tool shelf),
+            // which removes that node. Its touchmove and touchend then never reached the listeners below,
+            // so the drag froze and nothing was dropped (issue 590). Listening on the node itself fixes that.
+            var touch_target;
+            var follow_touch_target = function (target) {
+                stop_following_touch_target();
+                touch_target = target;
+                touch_target.addEventListener("touchmove",   touch_move_from_target);
+                touch_target.addEventListener("touchend",    touch_end_from_target);
+                touch_target.addEventListener("touchcancel", touch_end_from_target);
+            };
+            var stop_following_touch_target = function () {
+                if (touch_target) {
+                    touch_target.removeEventListener("touchmove",   touch_move_from_target);
+                    touch_target.removeEventListener("touchend",    touch_end_from_target);
+                    touch_target.removeEventListener("touchcancel", touch_end_from_target);
+                    touch_target = undefined;
+                }
+            };
+            var still_reaches_original_element = function (event) {
+                // if so the capturing listeners on original_element have already handled this event
+                return original_element.contains(event.target);
+            };
+            var touch_move_from_target = function (event) {
+                if (!still_reaches_original_element(event)) {
+                    touch_move_handler(event);
+                }
+            };
+            var touch_end_from_target = function (event) {
+                if (!still_reaches_original_element(event)) {
+                    touch_end_handler(event);
                 }
             };
             var drag_x_offset = 0;
