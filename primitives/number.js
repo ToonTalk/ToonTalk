@@ -1459,31 +1459,45 @@ window.TOONTALK.number_backside =
                 if (numerator === current_numerator && denominator === current_denominator) {
                     return;
                 }
+                var too_big_message = function (string, ator) {
+                    // parseFloat reads "Infinity" (and a decimal too big for a float, such as 1e400) as Infinity
+                    // and bigrat turns that into 1/0 -- a number that displays as 1 but isn't (issue 592)
+                    return "'" + string + "' is infinite or too big to use as the " + ator + ". Resetting it to 1.";
+                };
                 validity = valid_integer(numerator, "numerator");
                 if (validity.message) {
                     numerator_as_float = parseFloat(numerator);
                     if (isNaN(numerator_as_float)) {
                         number.display_message(validity.message, {display_on_backside_if_possible: true});
                         numerator = validity.replacement;
+                    } else if (!isFinite(numerator_as_float)) {
+                        number.display_message(too_big_message(numerator, "numerator"), {display_on_backside_if_possible: true});
+                        numerator = "1";
                     } else {
                        // convert to integer and adjust denominator accordingly
                        numerator_as_fraction = bigrat.fromDecimal(numerator_as_float);
                     }
                 }
-                if (denominator === "0") {
+                validity = valid_integer(denominator, "denominator");
+                if (validity.message) {
+                    denominator_as_float = parseFloat(denominator);
+                    if (isNaN(denominator_as_float)) {
+                        number.display_message(validity.message, {display_on_backside_if_possible: true});
+                        denominator = validity.replacement || "1";
+                    } else if (!isFinite(denominator_as_float)) {
+                        number.display_message(too_big_message(denominator, "denominator"), {display_on_backside_if_possible: true});
+                        denominator = "1";
+                        denominator_as_float = undefined; // so the box is redisplayed even if the value hasn't changed
+                    } else {
+                        denominator_as_fraction = bigrat.fromDecimal(denominator_as_float);
+                    }
+                }
+                // checked after parsing since 0 can also be typed as 00, -0, 0.0, or a decimal too small to keep (e.g. 1e-20)
+                if (denominator_as_fraction ? denominator_as_fraction[0].isZero() : /^-?0+$/.test(denominator)) {
                     number.display_message("It doesn't make sense for a fraction to have a denominator of 0. Resetting it to 1.", {display_on_backside_if_possible: true});
                     denominator = "1";
-                } else {
-                    validity = valid_integer(denominator, "denominator");
-                    if (validity.message) {
-                        denominator_as_float = parseFloat(denominator);
-                        if (isNaN(denominator_as_float)) {
-                            number.display_message(validity.message, {display_on_backside_if_possible: true});
-                            denominator = validity.replacement || "1";
-                        } else {
-                            denominator_as_fraction = bigrat.fromDecimal(denominator_as_float);
-                        }
-                    }
+                    denominator_as_fraction = undefined;
+                    denominator_as_float = undefined;
                 }
                 if (numerator_as_fraction && denominator_as_fraction) {
                     number.set_value(bigrat.divide(number.get_value(), numerator_as_fraction, denominator_as_fraction), true);
