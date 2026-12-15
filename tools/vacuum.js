@@ -63,9 +63,9 @@ window.TOONTALK.vacuum = (function (TT) {
                 }
                 if (!element) {
                     vacuum.the_vacuum.get_element(); // this sets element since should only be one vacuum
-                    $(element).css({left: TT.tool.pageX,
-                                    top:  TT.tool.pageY});
                     document.body.appendChild(element);
+                    $(element).css({left: TT.tool.pageX - TT.UTILITIES.absolute_position_origin(element).left,
+                                    top:  TT.tool.pageY - TT.UTILITIES.absolute_position_origin(element).top});
                 }
                 pick_me_up();
             }

@@ -2380,6 +2380,26 @@ window.TOONTALK.UTILITIES =
                     top:  top};
         };
 
+        utilities.absolute_position_origin = function (element) {
+            // returns where on the page left: 0 and top: 0 put an absolutely positioned element
+            // usually the corner of the page, but with translate=1 Google Translate makes the body positioned
+            // and moves it down when it shows its bar (issue 582)
+            var ancestor = element.parentElement;
+            var style, rect;
+            while (ancestor && ancestor !== document.documentElement) {
+                style = window.getComputedStyle(ancestor);
+                if (style.position !== 'static' || style.transform !== 'none') {
+                    rect = ancestor.getBoundingClientRect();
+                    return {left: rect.left + window.pageXOffset + (parseFloat(style.borderLeftWidth) || 0) -
+                                  (ancestor === document.scrollingElement ? 0 : ancestor.scrollLeft),
+                            top:  rect.top  + window.pageYOffset + (parseFloat(style.borderTopWidth)  || 0) -
+                                  (ancestor === document.scrollingElement ? 0 : ancestor.scrollTop)};
+                }
+                ancestor = ancestor.parentElement;
+            }
+            return {left: 0, top: 0};
+        };
+
         utilities.set_absolute_position = function (element, absolute_position) {
             var relative_position = utilities.relative_position_from_absolute_position(element, absolute_position);
             utilities.set_css(element,

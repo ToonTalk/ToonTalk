@@ -77,7 +77,7 @@ window.TOONTALK.tool = (function (TT) {
 
             var mouse_move = function (event) {
                 widget_side_under_tool = TT.UTILITIES.find_widget_side_on_page(event, element, drag_x_offset, drag_y_offset-tool_height/2);
-                var new_highlighted_element, scroll_adjustment;
+                var new_highlighted_element, scroll_adjustment, origin;
                 var point = {};
                 event.preventDefault();
                 if (widget_side_under_tool && widget_side_under_tool.is_of_type("empty hole")) {
@@ -91,8 +91,10 @@ window.TOONTALK.tool = (function (TT) {
                 // using clientX and clientY so can pass event as point when appropriate
                 point.clientX = TT.UTILITIES.get_mouse_or_first_touch_event_attribute('pageX', event) -scroll_adjustment.deltaX-drag_x_offset;
                 point.clientY = TT.UTILITIES.get_mouse_or_first_touch_event_attribute('pageY', event) -scroll_adjustment.deltaY-drag_y_offset;
-                element.style.left = point.clientX + "px";
-                element.style.top  = point.clientY + "px";
+                // the tool is positioned relative to its container which isn't the page if Google Translate is on (issue 582)
+                origin = TT.UTILITIES.absolute_position_origin(element);
+                element.style.left = (point.clientX - origin.left) + "px";
+                element.style.top  = (point.clientY - origin.top)  + "px";
                 // rewrite using startsWith in ECMAScript version 6
                 if (TT.logging && TT.logging.indexOf('touch') === 0) {
                     TT.debugging += "\nmouse_move at " + Date.now() + " now at " + element.style.left + ", " + element.style.top;
@@ -176,8 +178,9 @@ window.TOONTALK.tool = (function (TT) {
                 if (home_position) {
                     TT.UTILITIES.set_timeout(function () {
                                                  // using style.left and style.top to faciliate CSS animation
-                                                 element.style.left = home_position.left + "px";
-                                                 element.style.top  = home_position.top  + "px";
+                                                 var origin = TT.UTILITIES.absolute_position_origin(element);
+                                                 element.style.left = (home_position.left - origin.left) + "px";
+                                                 element.style.top  = (home_position.top  - origin.top)  + "px";
                                              });
                 }
                 document.removeEventListener('mousemove',    mouse_move);
