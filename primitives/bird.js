@@ -1828,7 +1828,9 @@ window.TOONTALK.nest = (function (TT) {
                     callback({type: 'function_nest',
                               function_type: type_name,
                               // default to first function if none known -- shouldn't really happen but better than an error
-                              function_name: function_object ? function_object.name : TT.UTILITIES.get_first_property(TT[type_name].function)},
+                              function_name: function_object ? function_object.name : TT.UTILITIES.get_first_property(TT[type_name].function),
+                              // birds made from JavaScript save their definition (issue 583)
+                              definition: function_object && function_object.definition},
                              start_time,
                              depth+1);
                 },
@@ -1877,6 +1879,10 @@ window.TOONTALK.nest = (function (TT) {
         if (!json) {
             // no possibility of cyclic references so don't split its creation into two phases
             return;
+        }
+        if (json.function_type === 'box' && !TT.box.function[json.function_name]) {
+            // e.g. a bird made from JavaScript in an earlier session (issue 583)
+            TT.box.restore_function(json.function_name, json.definition);
         }
         return TT.nest.create_function(json.description, json.function_type, json.function_name);
     };

@@ -1889,6 +1889,363 @@ window.TOONTALK.box.function =
         "The bird will set the value of the property accessed by each of the property names in the box in the second hole to the value of the widget in the third hole.",
         "set win prop",
         ['box']);
+    // Birds that make new function birds from JavaScript (issue 583)
+    // Because the JavaScript can do anything a web page can, this only works if the page's address
+    // includes allow-new-function-birds=1
+    var new_function_bird_name = 'new function bird';
+    var new_function_birds_allowed = function () {
+        // TT.UTILITIES isn't loaded yet when this file runs
+        return window.location.href.indexOf("allow-new-function-birds=1") >= 0;
+    };
+    var switched_off_message = "Making function birds from JavaScript is switched off. " +
+                               "To switch it on add allow-new-function-birds=1 to the page's address.";
+    var loaded_libraries = {}; // a promise for each JavaScript library URL, so each is loaded once per session
+    var load_library = function (url) {
+        if (!loaded_libraries[url]) {
+            loaded_libraries[url] = new Promise(function (resolve, reject) {
+                var script = document.createElement('script');
+                script.src = url;
+                script.onload = resolve;
+                script.onerror = function () {
+                    delete loaded_libraries[url]; // so a later try can load it
+                    reject("Could not load the JavaScript library at " + url);
+                };
+                document.head.appendChild(script);
+            });
+        }
+        return loaded_libraries[url];
+    };
+    var report_problem = function (message, problem) {
+        // for problems found before the box's contents are looked at
+        var message_properties = functions.check_message(message);
+        if (typeof message_properties !== 'string') {
+            functions.report_error(problem, message_properties);
+        } // otherwise check_message reported what is wrong with the box
+    };
+    var to_javascript = function (widget, depth) {
+        // numbers become JavaScript numbers, text becomes strings, and boxes become arrays
+        // anything else is given to the JavaScript function as the ToonTalk widget itself
+        var array, i;
+        if (!widget) {
+            return; // an empty hole
+        }
+        widget = widget.dereference();
+        if (widget.is_number()) {
+            return widget.to_float();
+        }
+        if (widget.is_box()) {
+            if (depth > 100) {
+                throw "Boxes inside boxes more than 100 deep are too deep to give to JavaScript.";
+            }
+            array = [];
+            for (i = 0; i < widget.get_size(); i++) {
+                array.push(to_javascript(widget.get_hole_contents(i), depth+1));
+            }
+            return array;
+        }
+        if (widget.is_element() && widget.get_text) {
+            return widget.get_text();
+        }
+        return widget;
+    };
+    var to_widget = function (value, depth) {
+        // the reverse of to_javascript
+        var number, text;
+        if (value === undefined || value === null) {
+            return; // no answer -- or an empty hole if inside an array
+        }
+        if (value.is_widget === true) {
+            return value;
+        }
+        switch (typeof value) {
+            case 'number':
+            if (!isFinite(value)) {
+                throw "JavaScript returned " + value + " which ToonTalk can't turn into a number.";
+            }
+            number = TT.number.ZERO(TT.number.function_bird_results_default_format);
+            number.set_value_from_decimal(value);
+            if (!Number.isInteger(value)) {
+                // JavaScript numbers with fractional parts are approximate
+                number.set_approximate(true);
+                number.set_format('decimal');
+            }
+            return number;
+            case 'bigint':
+            number = TT.number.ZERO(TT.number.function_bird_results_default_format);
+            number.set_value_from_decimal(value.toString());
+            return number;
+            case 'string':
+            return TT.element.create(value);
+            case 'boolean':
+            return TT.element.create(value.toString());
+            case 'function':
+            throw "JavaScript returned a function, which ToonTalk can't use.";
+        }
+        if (Array.isArray(value)) {
+            if (depth > 100) {
+                throw "JavaScript returned arrays inside arrays more than 100 deep.";
+            }
+            return TT.box.create(value.length, true, value.map(function (element) {
+                                                                   return to_widget(element, depth+1);
+                                                               }));
+        }
+        if (typeof value.then === 'function') {
+            throw "JavaScript returned a promise inside an array, which ToonTalk can't wait for.";
+        }
+        try {
+            text = JSON.stringify(value);
+        } catch (ignore) {
+            // e.g. objects that refer to themselves
+        }
+        return TT.element.create(text || String(value));
+    };
+    var get_text_from_hole = function (widget) {
+        if (widget && widget.dereference().get_text) {
+            return widget.dereference().get_text().trim();
+        }
+    };
+    var get_number_from_hole = function (widget) {
+        if (widget && widget.dereference().is_number()) {
+            return widget.dereference().to_float();
+        }
+    };
+    var compile = function (javascript) {
+        // uses the Function constructor rather than eval so the JavaScript can't see ToonTalk's variables
+        // the JavaScript can be a function (function double (x) {return 2*x;}) or an arrow function (x => 2*x)
+        var javascript_function = new Function("return (" + javascript.trim().replace(/;+$/, "") + ");")();
+        if (typeof javascript_function !== 'function') {
+            throw "The JavaScript isn't a function. It should look like 'function double (x) {return 2*x;}' or 'x => 2*x'.";
+        }
+        return javascript_function;
+    };
+    var get_ready = function (entry) {
+        // compiles the JavaScript of a new function bird
+        // returns a promise if its library is still loading
+        if (entry.compiled || !new_function_birds_allowed()) {
+            return;
+        }
+        if (entry.definition.library && !entry.waiting_for_library) {
+            entry.waiting_for_library = load_library(entry.definition.library).then(
+                function () {
+                    entry.compiled = compile(entry.definition.javascript);
+                },
+                function (error) {
+                    entry.waiting_for_library = undefined; // try again next time
+                    throw error;
+                });
+        }
+        if (entry.waiting_for_library) {
+            return entry.waiting_for_library;
+        }
+        entry.compiled = compile(entry.definition.javascript);
+    };
+    var call_javascript = function (entry, widgets, message_properties, message, options) {
+        // widgets are what is in the box's holes after the bird (undefined for empty holes)
+        var name = entry.name;
+        var result;
+        try {
+            result = entry.compiled.apply(null, widgets.map(function (widget) {
+                                                                return to_javascript(widget, 0);
+                                                            }));
+            if (result && typeof result.then === 'function') {
+                // a promise -- the bird returns when it is ready
+                result.then(function (value) {
+                                var response;
+                                try {
+                                    response = to_widget(value, 0);
+                                } catch (error) {
+                                    functions.report_error("The '" + name + "' bird: " + error, message_properties);
+                                    return;
+                                }
+                                functions.process_response(response, message_properties, message, options);
+                            },
+                            function (error) {
+                                functions.report_error("The '" + name + "' bird's JavaScript stopped with this error: " + error, message_properties);
+                            });
+                return;
+            }
+            return to_widget(result, 0);
+        } catch (error) {
+            functions.report_error("The '" + name + "' bird's JavaScript stopped with this error: " + error, message_properties);
+        }
+    };
+    var respond_to_message = function (entry, message, options) {
+        var ready;
+        if (!new_function_birds_allowed()) {
+            report_problem(message, "The '" + entry.name + "' bird can't work. " + switched_off_message);
+            return;
+        }
+        try {
+            ready = get_ready(entry);
+        } catch (error) {
+            report_problem(message, "The '" + entry.name + "' bird's JavaScript has a problem: " + error);
+            return;
+        }
+        if (ready) {
+            ready.then(function () {
+                           try {
+                               respond_to_message(entry, message, options);
+                           } catch (error) {
+                               // e.g. waiting for an empty nest in the box
+                               report_problem(message, "The '" + entry.name + "' bird couldn't use what was in the box after loading its library.");
+                           }
+                       },
+                       function (error) {
+                           report_problem(message, "The '" + entry.name + "' bird can't work. " + error);
+                       });
+            return;
+        }
+        return functions.typed_bird_function(message,
+                                             function () {
+                                                 // arguments are the widgets in the holes followed by message_properties
+                                                 var widgets = Array.prototype.slice.call(arguments, 0, arguments.length-1);
+                                                 return call_javascript(entry, widgets, arguments[arguments.length-1], message, options);
+                                             },
+                                             [],
+                                             entry.name,
+                                             options,
+                                             entry.definition.minimum_arity,
+                                             entry.definition.maximum_arity);
+    };
+    var add_new_function = function (definition) {
+        // definition has javascript, name, short_name, and optionally minimum_arity, maximum_arity, help, and library
+        // it is kept in the function table so it is saved with the birds that use it
+        // all the birds with the same name share it, so a new definition changes them all
+        var function_table = functions.get_function_table();
+        var name = definition.name;
+        var title = definition.help || "The bird will return with the result of the JavaScript function '" + definition.short_name + "'.";
+        var entry = function_table[name];
+        if (entry && entry.definition) {
+            entry.title = title;
+            entry.short_name = definition.short_name;
+        } else {
+            functions.add_function_object(name,
+                                          function (message, options) {
+                                              return respond_to_message(function_table[name], message, options);
+                                          },
+                                          title,
+                                          definition.short_name,
+                                          ['any numbers, text, or boxes']);
+            entry = function_table[name];
+        }
+        entry.get_description = function () {
+            // help text is written by whoever made the bird so it isn't joined into a sentence
+            return "If you give me a box with another bird and any numbers, text, or boxes then I'll give that bird what the JavaScript function '" +
+                   definition.short_name + "' returns. " + (definition.help ? definition.help + " " : "") +
+                   "On my backside you can change me to compute other functions.";
+        };
+        entry.definition = definition;
+        entry.compiled = undefined;
+        entry.waiting_for_library = undefined;
+        return get_ready(entry);
+    };
+    var add_new_function_bird_maker = function () {
+        functions.add_function_object(
+            new_function_bird_name,
+            function (message, options) {
+                var make_function_bird = function (javascript_widget, minimum_arity_widget, maximum_arity_widget, name_widget, help_widget, library_widget, message_properties) {
+                    var message = this; // typed_bird_function binds this to the message
+                    var definition = {javascript: get_text_from_hole(javascript_widget),
+                                      library:    get_text_from_hole(library_widget) || undefined};
+                    var make_bird = function () {
+                        return TT.bird.create_function('box', undefined, definition.name);
+                    };
+                    var javascript_function, existing, ready;
+                    if (!new_function_birds_allowed()) {
+                        functions.report_error(switched_off_message, message_properties);
+                        return;
+                    }
+                    if (!definition.javascript) {
+                        functions.report_error("The 'new function bird' bird needs text with a JavaScript function in the second hole.", message_properties);
+                        return;
+                    }
+                    try {
+                        javascript_function = compile(definition.javascript);
+                    } catch (error) {
+                        if (!definition.library) {
+                            functions.report_error("The 'new function bird' bird couldn't make a bird from that JavaScript: " + error, message_properties);
+                            return;
+                        } // otherwise it may need the library -- try again after loading it
+                    }
+                    definition.minimum_arity = get_number_from_hole(minimum_arity_widget);
+                    definition.maximum_arity = get_number_from_hole(maximum_arity_widget);
+                    if (definition.minimum_arity === undefined && javascript_function) {
+                        definition.minimum_arity = javascript_function.length;
+                    }
+                    if ((definition.minimum_arity !== undefined && !(definition.minimum_arity >= 0 && Number.isInteger(definition.minimum_arity))) ||
+                        (definition.maximum_arity !== undefined && !(definition.maximum_arity >= 0 && Number.isInteger(definition.maximum_arity)))) {
+                        functions.report_error("The third and fourth holes of the box given to the 'new function bird' bird should be whole numbers: the fewest and the most things the new bird needs.",
+                                               message_properties);
+                        return;
+                    }
+                    if (definition.maximum_arity !== undefined && definition.minimum_arity > definition.maximum_arity) {
+                        functions.report_error("The fewest things the new bird needs (" + definition.minimum_arity + ") is more than the most (" + definition.maximum_arity + ").",
+                                               message_properties);
+                        return;
+                    }
+                    definition.short_name = (javascript_function && javascript_function.name !== 'anonymous' && javascript_function.name) ||
+                                            get_text_from_hole(name_widget);
+                    definition.name = get_text_from_hole(name_widget) || definition.short_name;
+                    if (!definition.name) {
+                        functions.report_error("The new bird needs a name. Either name the function in the JavaScript (function double (x) {return 2*x;}) or put a name in the fifth hole.",
+                                               message_properties);
+                        return;
+                    }
+                    existing = functions.get_function_table()[definition.name];
+                    if (existing && !existing.definition) {
+                        functions.report_error("There already is a '" + definition.name + "' bird. Please choose another name.", message_properties);
+                        return;
+                    }
+                    definition.help = get_text_from_hole(help_widget) || undefined;
+                    try {
+                        ready = add_new_function(definition); // replaces an earlier definition with the same name
+                    } catch (error) {
+                        functions.report_error("The 'new function bird' bird couldn't make a bird from that JavaScript: " + error, message_properties);
+                        return;
+                    }
+                    if (ready) {
+                        // waiting for the library to load
+                        ready.then(function () {
+                                       functions.process_response(make_bird(), message_properties, message, options);
+                                   },
+                                   function (error) {
+                                       functions.report_error("The 'new function bird' bird couldn't make a bird. " + error, message_properties);
+                                   });
+                        return;
+                    }
+                    return make_bird();
+                };
+                return functions.typed_bird_function(message, make_function_bird, [], new_function_bird_name, options, 1, 6);
+            },
+            "The bird will return with a new function bird that runs some JavaScript. " +
+            "Put the JavaScript function in the second hole, such as 'function double (x) {return 2*x;}'. " +
+            "The next holes can have the fewest and the most things the new bird needs, a longer name, help text, and the URL of a JavaScript library. " +
+            "Numbers become JavaScript numbers, text becomes strings, and boxes become arrays. " +
+            "Only works if the page's address includes allow-new-function-birds=1.",
+            "new bird",
+            ['text']);
+    };
+    if (new_function_birds_allowed()) {
+        add_new_function_bird_maker();
+    }
+    TT.box.restore_function = function (function_name, definition) {
+        // called when loading a box function bird whose function isn't in the table
+        // returns true if the function is now in the table
+        if (function_name === new_function_bird_name) {
+            // saved when new function birds were allowed -- it will say it's switched off if it is
+            add_new_function_bird_maker();
+            return true;
+        }
+        if (definition && definition.javascript && definition.name === function_name) {
+            try {
+                add_new_function(definition);
+            } catch (error) {
+                // the bird will report the problem when it is given a box
+            }
+            return true;
+        }
+        return false;
+    };
     return functions.get_function_table();
 }
 ());
