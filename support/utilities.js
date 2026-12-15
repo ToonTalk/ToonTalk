@@ -1030,6 +1030,12 @@ window.TOONTALK.UTILITIES =
             return;
         }
         var url = decodeURIComponent(encoded_url);
+        // Only Google's own API wants the Google Drive access token. Published pages are read through the
+        // toontalk.appspot.com proxy, and sending it there (as an Authorization header) makes the browser ask
+        // first with a CORS preflight that the proxy fails -- so a published page didn't open for anyone
+        // signed in to Google Drive, such as the person who just published it (issue 589).
+        var access_token = url.indexOf("https://www.googleapis.com/") === 0 &&
+                           typeof gapi == 'object' && gapi.auth && gapi.auth.getToken() && gapi.auth.getToken().access_token;
         utilities.download_file(url,
                                 function (contents) {
                                     var body, id, title, div, urlDecoded;
@@ -1062,7 +1068,7 @@ window.TOONTALK.UTILITIES =
                                         }
                                     }
                                 },
-                                typeof gapi == 'object' && gapi.auth && gapi.auth.getToken() && gapi.auth.getToken().access_token);
+                                access_token);
     };
     var extract_html_by_tag = function (html, tag, contents_only) {
         var start = html.indexOf("<" + tag);
