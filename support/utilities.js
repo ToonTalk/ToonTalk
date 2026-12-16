@@ -4619,6 +4619,28 @@ window.TOONTALK.UTILITIES =
             };
         };
 
+        utilities.request_persistent_storage = (function () {
+            // Asks once per session that the browser not clear the programs saved in it when it runs low on space (issue #571).
+            // The browser decides: Chrome answers by itself (for example, yes if the page is bookmarked or installed)
+            // while Firefox asks the user once.
+            // Local storage holds only a few megabytes per site, so this can't let saved programs grow without limit.
+            var requested = false;
+            return function () {
+                var storage = window.navigator.storage;
+                if (requested || !storage || typeof storage.persist !== 'function' || typeof storage.persisted !== 'function') {
+                    return;
+                }
+                requested = true;
+                storage.persisted().then(function (persisted) {
+                    if (!persisted) {
+                        return storage.persist();
+                    }
+                }).catch(function () {
+                    // the programs are still saved, just not protected from being cleared
+                });
+            };
+        }());
+
         utilities.touch_available = function () {
             // see for example http://stackoverflow.com/questions/3974827/detecting-touch-screen-devices-with-javascript
             return "ontouchstart" in window || navigator.msMaxTouchPoints;

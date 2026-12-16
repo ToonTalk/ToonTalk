@@ -2213,6 +2213,7 @@ window.TOONTALK.widget = (function (TT) {
                 if (!time_stamp) {
                     time_stamp = Date.now();
                 }
+                TT.UTILITIES.request_persistent_storage();
                 try {
                     TT.UTILITIES.retrieve_object(meta_data_key, meta_data_callback);
                 } catch (error) {
