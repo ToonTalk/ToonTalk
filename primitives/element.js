@@ -2637,6 +2637,23 @@ window.TOONTALK.element.function =
         "The bird will cause what is in the second box hole to be displayed. The third hole can be a number indicating how many seconds the message should be displayed. The 4th and 5th hole can contain the width and height.",
         "display",
         ['a widget', 'number']);
+    functions.add_function_object(
+        'tool tip',
+        // so programs can display help in their own way (issue #505)
+        function (message, options) {
+            var tool_tip = function (widget, message_properties) {
+                var title = widget.get_title && widget.get_title();
+                if (!title) {
+                    functions.report_error("The 'tool tip' bird could not find a tool tip for " + describe(widget) + ".", message_properties);
+                    return;
+                }
+                return TT.element.create(TT.UTILITIES.tool_tip_HTML(title), [], "the tool tip of " + describe(widget));
+            };
+            return functions.typed_bird_function(message, tool_tip, [undefined], 'tool tip', options, 1, 1);
+        },
+        "The bird will return with an element containing the tool tip of what is in the second box hole. A tool tip is the help shown when the mouse is over something.",
+        "tool tip",
+        ['a widget']);
     return functions.get_function_table();
 
 }(window.TOONTALK));

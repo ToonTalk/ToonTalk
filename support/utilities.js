@@ -2780,6 +2780,51 @@ window.TOONTALK.UTILITIES =
             return $(frontside_element).closest(".toontalk-nest").is("*") && $(frontside_element).closest(".toontalk-box").is("*");
         };
 
+        utilities.tool_tip_HTML = function (title) {
+            // the HTML displayed in the tool tip of something whose title is title
+            return utilities.safe_html(process_encoded_HTML(title, decodeURIComponent));
+        };
+
+        var fit_tool_tip_in_window = function (tooltip, duration) {
+            // a tool tip taller than the window runs off the bottom where it can't be read
+            // so keep it inside the window and scroll its text while it is displayed (issue #505)
+            var margin = 10;
+            var maximum_height = window.innerHeight-2*margin;
+            var $tooltip = $(tooltip);
+            var height, offset, top, scrollable_height, start_time, timer;
+            if (maximum_height <= 0) {
+                return;
+            }
+            if (tooltip.offsetHeight > maximum_height) {
+                // maximum height doesn't include the padding and border
+                $tooltip.css({maxHeight:  maximum_height-($tooltip.outerHeight()-$tooltip.height()),
+                              overflowY: 'hidden'});
+            }
+            height = tooltip.offsetHeight;
+            offset = $tooltip.offset();
+            top = Math.min(offset.top, window.pageYOffset+window.innerHeight-margin-height);
+            top = Math.max(top, window.pageYOffset+margin);
+            if (top !== offset.top) {
+                $tooltip.offset({top:  top,
+                                 left: offset.left});
+            }
+            scrollable_height = tooltip.scrollHeight-tooltip.clientHeight;
+            if (scrollable_height <= 0) {
+                return;
+            }
+            // scrolling steadily over the time the tool tip is displayed keeps the part being read in view
+            start_time = Date.now();
+            timer = setInterval(function () {
+                                    var fraction = (Date.now()-start_time)/duration;
+                                    if (!utilities.is_attached(tooltip) || fraction >= 1) {
+                                        clearInterval(timer);
+                                        return;
+                                    }
+                                    tooltip.scrollTop = fraction*scrollable_height;
+                                },
+                                50);
+        };
+
         utilities.give_tooltip = function (element, new_title) {
             if (!element) {
                 return;
@@ -2866,7 +2911,7 @@ window.TOONTALK.UTILITIES =
 //                               }
 //                               return;
 //                           }
-                          tooltip.innerHTML = utilities.safe_html(process_encoded_HTML(text, decodeURIComponent));
+                          tooltip.innerHTML = utilities.tool_tip_HTML(text);
                           if (TT.speak) {
                               // first cancel any old speech
                               window.speechSynthesis.cancel();
@@ -2904,6 +2949,7 @@ window.TOONTALK.UTILITIES =
                           ui.tooltip.css({"z-index": 99999999});
                           // if tooltip is referring to an iframe than remove its drag bar
                           ui.tooltip.find(".toontalk-iframe-container").removeClass("toontalk-iframe-container");
+                          fit_tool_tip_in_window(tooltip, text.length*(TT.MAXIMUM_TOOLTIP_DURATION_PER_CHARACTER || 100));
                           // need to add the arrow here since the replacing of the innerHTML above removed the arrow
                           // when it was added earlier
                           // TODO: position it better
