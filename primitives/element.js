@@ -201,6 +201,8 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                 var anchor_start = 0;
                 var target_blank = "target='_blank'"; // TODO: make constant after ECMA version 5
                 var anchor_end, target_blank_start;
+                // the HTML may have been made by someone else so remove anything that could run JavaScript (issue #523)
+                html = TT.UTILITIES.safe_html(html);
                 while (true) {
                     anchor_start = html.indexOf("<a ", anchor_start);
                     if (anchor_start < 0) {

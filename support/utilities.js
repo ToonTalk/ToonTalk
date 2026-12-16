@@ -122,7 +122,7 @@ window.TOONTALK.UTILITIES =
                     callback(translated_text);
                 };
                 translation_element.className = 'toontalk-translation-element';
-                translation_element.innerHTML = text;
+                translation_element.innerHTML = utilities.safe_html(text);
                 if (!utilities.translation_language_code()) {
                     // no language has been chosen (or the original is shown) so Google won't change it (issue #546)
                     callback(translation_element.textContent);
@@ -1076,7 +1076,7 @@ window.TOONTALK.UTILITIES =
                                     // can't just do document.body.innerHTML = body
                                     // since that clobbers hidden elements added by Google API
                                     div = document.createElement('div');
-                                    div.innerHTML = body;
+                                    div.innerHTML = utilities.safe_html(body);
                                     document.body.appendChild(div);
                                     // edits to a published page were saved back to Google Drive until that was removed (issue #556)
                                     callback();
@@ -2840,7 +2840,7 @@ window.TOONTALK.UTILITIES =
 //                               }
 //                               return;
 //                           }
-                          tooltip.innerHTML = process_encoded_HTML(text, decodeURIComponent);
+                          tooltip.innerHTML = utilities.safe_html(process_encoded_HTML(text, decodeURIComponent));
                           if (TT.speak) {
                               // first cancel any old speech
                               window.speechSynthesis.cancel();
@@ -3355,11 +3355,53 @@ window.TOONTALK.UTILITIES =
             return alert_element;
         };
 
+        utilities.safe_html = function (html) {
+            // removes from HTML whatever could run JavaScript: script elements, event handler attributes such as onerror,
+            // javascript: URLs, iframe srcdoc, and base and meta elements (which could redirect the page or what it loads)
+            // HTML in a program, a published page, or a drop may have been made by someone else
+            // and their code would run with access to everything, including every stored program (issue #523)
+            // returns the HTML unchanged if there is nothing to remove
+            var template, removed_something;
+            if (typeof html !== 'string' || html.indexOf('<') < 0) {
+                return html;
+            }
+            // a template's contents are inert: nothing in them loads or runs while being examined
+            template = document.createElement('template');
+            template.innerHTML = html;
+            Array.prototype.forEach.call(template.content.querySelectorAll('*'), function (element) {
+                var name = element.nodeName.toLowerCase();
+                var i, attribute_name, value;
+                if (name === 'script' || name === 'base' || name === 'meta') {
+                    element.remove();
+                    removed_something = true;
+                    return;
+                }
+                for (i = element.attributes.length-1; i >= 0; i--) {
+                    attribute_name = element.attributes[i].name.toLowerCase();
+                    // browsers ignore spaces and control characters inside "javascript:"
+                    value = element.attributes[i].value.replace(/[\s\u0000-\u001F]+/g, '').toLowerCase();
+                    if (attribute_name.indexOf('on') === 0 || attribute_name === 'srcdoc' || value.indexOf('javascript:') >= 0) {
+                        element.removeAttribute(element.attributes[i].name);
+                        removed_something = true;
+                    }
+                }
+            });
+            if (!removed_something) {
+                return html;
+            }
+            return template.innerHTML;
+        };
+
+        utilities.escape_html = function (text) {
+            // so text is shown as it is rather than read as HTML
+            return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        };
+
         utilities.create_text_element = function (text, extra_classes) {
             // note that this can create any kind of element now that it
             // treats text as innerHTML
             var div = document.createElement("div");
-            div.innerHTML = text;
+            div.innerHTML = utilities.safe_html(text);
             $(div).addClass('ui-widget');
             if (extra_classes) {
                 $(div).addClass(extra_classes);
@@ -3732,7 +3774,8 @@ window.TOONTALK.UTILITIES =
                    columns: [{data: 'title',
                               title: "Name",
                               render: function (data, type, full, meta) {
-                                            return "<div class='" + button_class + "' title='Click to load this program.'>" + data + "</div>";
+                                            // the name may have come from a file's name so show it as text
+                                            return "<div class='" + button_class + "' title='Click to load this program.'>" + utilities.escape_html(data) + "</div>";
                               }},
                              {data: 'modifiedDate',
                               title: "Modified",
