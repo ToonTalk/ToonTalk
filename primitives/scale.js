@@ -142,6 +142,17 @@ window.TOONTALK.scale = (function (TT) {
                                     $parent.get(0);
             var scale_width  = $(container_element).width()  || $frontside_element.width();
             var scale_height = $(container_element).height() || $frontside_element.height();
+            // a scale in the conditions of a robot fits inside the box around it and keeps its shape
+            // rather than stretch to fill the box -- or not fit at all (issue #511)
+            var in_conditions_box = $frontside_element.is(".toontalk-conditions-contents") &&
+                                    $parent.is(".toontalk-conditions-container") &&
+                                    $parent.width() > 0 && $parent.height() > 0;
+            var fraction_of_full_size;
+            if (in_conditions_box) {
+                fraction_of_full_size = Math.min($parent.width()/full_size_width, $parent.height()/full_size_height);
+                scale_width  = full_size_width *fraction_of_full_size;
+                scale_height = full_size_height*fraction_of_full_size;
+            }
             var update_hole = function (hole_element, hole, index) {
                 var contents = hole.get_contents();
                 var content_element = (contents || hole).get_element(true);
@@ -220,8 +231,14 @@ window.TOONTALK.scale = (function (TT) {
             if (scale_height === 0) {
                 scale_height = 1;
             }
-            if (!$(container_element).is(".toontalk-top-level-resource") &&
-                !$(frontside_element).is(".toontalk-top-level-resource")) {
+            if (in_conditions_box) {
+                scales = TT.UTILITIES.scale_element(frontside_element, scale_width, scale_height, full_size_width, full_size_height);
+                // centered in the box
+                $frontside_element.css({"margin-left": ($parent.width()-scale_width)/2});
+                scale_width  /= scales.x_scale;
+                scale_height /= scales.y_scale;
+            } else if (!$(container_element).is(".toontalk-top-level-resource") &&
+                       !$(frontside_element).is(".toontalk-top-level-resource")) {
                 // don't scale to fit container if top-level resource
                 scales = TT.UTILITIES.scale_to_fit(frontside_element, container_element, full_size_width, full_size_height);
                 scale_width  /= scales.x_scale;

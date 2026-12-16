@@ -339,6 +339,10 @@ window.TOONTALK.widget = (function (TT) {
                     }
                     element = backside.get_element();
                     if (element) {
+                        // keep what is on the back intact for when the backside is opened again
+                        if (backside.detach_backside_widget_elements) {
+                            backside.detach_backside_widget_elements();
+                        }
                         $(element).remove();
                         element.toontalk_widget_side = undefined;
                     }

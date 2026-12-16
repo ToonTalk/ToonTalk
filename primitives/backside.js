@@ -1379,6 +1379,22 @@ window.TOONTALK.backside =
            return "backside of " + TT.UTILITIES.add_a_or_an(this.get_widget().get_type_name());
        },
 
+       detach_backside_widget_elements: function () {
+            // jQuery's remove also discards the data, event handlers, and jQuery UI widgets (such as menus) of everything inside
+            // but what is on the back is shown again when the backside is opened again
+            // (e.g. the backside of the next robot in a team) so take those elements out first (issue #511)
+            var backside_element = this.get_element();
+            if (!backside_element) {
+                return;
+            }
+            this.get_widget().get_backside_widgets().forEach(function (widget_side) {
+                var element = widget_side && widget_side.get_element();
+                if (element && element !== backside_element && jQuery.contains(backside_element, element)) {
+                    $(element).detach();
+                }
+            });
+       },
+
        hide_backside: function (event) {
             var widget, robot_in_training, frontside_element, $backside_element, backside_position, $backside_container,
                 animate_disappearance, parent_of_backside, container_widget;
@@ -1404,6 +1420,7 @@ window.TOONTALK.backside =
                     var frontside_offset = $(frontside_element).position();
                     var remove_backside =
                         function () {
+                            this.detach_backside_widget_elements();
                             if (parent_of_backside) {
                                 this.set_parent_of_backside(undefined, true);
                                 if (!parent_of_backside.is_backside()) {
@@ -1428,6 +1445,7 @@ window.TOONTALK.backside =
                         // could be caused by closing while robots were running so
                         // became fully transparent
                         $element.removeClass("toontalk-animating-element");
+                        this.detach_backside_widget_elements();
                         $element.remove();
                         return;
                     }
