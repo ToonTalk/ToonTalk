@@ -1571,6 +1571,10 @@ window.TOONTALK.widget = (function (TT) {
                         function ()  {
                             var remove_transition_class = function () {
                                 $(element).removeClass("toontalk-side-appearing");
+                                // now that it is in place fit its buttons to where it is
+                                if (backside.lay_out_buttons) {
+                                    backside.lay_out_buttons();
+                                }
                                 if (new_continuation) {
                                     new_continuation();
                                 }
@@ -1580,6 +1584,10 @@ window.TOONTALK.widget = (function (TT) {
                                 duration = 0;
                             }
                             TT.UTILITIES.add_one_shot_event_handler(element, "transitionend", duration || 2500, remove_transition_class);
+                            // fit its buttons to where it is going rather than where it starts
+                            if (backside.lay_out_buttons) {
+                                backside.lay_out_buttons(final_top);
+                            }
                             $(element).css({left:    final_left,
                                             top:     final_top,
                                             opacity: final_opacity});

@@ -138,6 +138,10 @@ window.TOONTALK.backside =
                                           }
                                       };
             var advanced_settings_showing = false;
+            // buttons on a backside near the top of another backside shrink to fit but no smaller than this
+            var minimum_button_scale = 0.5;
+            // while a backside slides into place its buttons fit where it will end up
+            var room_when_in_place;
             var erased, parent, parent_is_backside, settings_button, visible,
                 original_width, original_height, original_x_scale, original_y_scale,
                 close_button, help_button, backside_widgets,
@@ -702,30 +706,74 @@ window.TOONTALK.backside =
             backside.run_status_changed = function (running) {
                 update_flag_and_stop_sign_classes(running);
             };
+            var buttons_scale_to_fit = function () {
+                // The buttons sit in a row above this backside.
+                // If this backside is on the back of another widget and too near its top
+                // the buttons shrink to fit rather than stick out and cover that widget's buttons.
+                var container = backside_element.parentElement;
+                var bounds, container_bounds, own_scale, room, button_height, gap_below_button;
+                if (!container || !$(container).is(".toontalk-backside")) {
+                    // nothing above to bump into (e.g. a top-level backside)
+                    return 1;
+                }
+                button_height = $(green_flag_element).height(); // the tallest of these buttons
+                if (!button_height || !backside_element.offsetHeight) {
+                    // not displayed
+                    return 1;
+                }
+                if (typeof room_when_in_place === 'number') {
+                    room = room_when_in_place;
+                } else {
+                    bounds = backside_element.getBoundingClientRect();
+                    container_bounds = container.getBoundingClientRect();
+                    // this backside may be scaled (or be on a scaled backside)
+                    own_scale = bounds.height/backside_element.offsetHeight;
+                    room = (bounds.top-container_bounds.top)/own_scale;
+                }
+                // the flag's top is negative since it is above the backside
+                gap_below_button = -parseFloat(window.getComputedStyle(green_flag_element).top)-button_height;
+                return Math.max(minimum_button_scale, Math.min(1, (room-gap_below_button)/button_height));
+            };
+            var lay_out_buttons = function () {
+                var scale = buttons_scale_to_fit();
+                var sign_width, close_button_width, green_flag_width, help_button_width;
+                [close_button, stop_sign_element, green_flag_element, help_button].forEach(function (button) {
+                    if (button) {
+                        // shrink towards the bottom right so the buttons still sit on this backside
+                        $(button).css({transform: scale < 1 ? "scale(" + scale + ")" : "",
+                                       "transform-origin": "right bottom"});
+                    }
+                });
+                // following used for CSS so use CSS width rather than true width (if scaled)
+                sign_width = $(stop_sign_element).width()*scale;
+                close_button_width = ($(close_button).width() || 0)*scale; // width() may return null
+                if (close_button_width) {
+                    close_button_width += 14*scale; // needs a gap
+                }
+                $(stop_sign_element) .css({right: close_button_width});
+                $(green_flag_element).css({right: close_button_width+sign_width+6*scale}); // smaller gap needed
+                green_flag_width = $(green_flag_element).width()*scale;
+                if (help_button) {
+                    $(help_button).css({right: close_button_width+sign_width+green_flag_width+12*scale});
+                }
+                if (settings_button) {
+                    // only top-level backsides have one and their buttons are never shrunk
+                    help_button_width = $(help_button).width() || 0;
+                    $(settings_button).css({right: close_button_width+sign_width+green_flag_width+help_button_width+12});
+                }
+            };
+            backside.lay_out_buttons = function (room_after_moving) {
+                // room_after_moving is how far below the top of the backside it is on
+                // this backside will be once it stops moving -- undefined once it is in place
+                room_when_in_place = room_after_moving;
+                lay_out_buttons();
+            };
             // top-level backside doesn't have a close button
             TT.UTILITIES.when_attached(close_button || backside_element,
                                        function () {
-                                            var backside_width, backside_height, sign_width, close_button_width, green_flag_width, help_button_width;
-                                            backside_width  = TT.UTILITIES.get_element_width (backside_element);
-                                            backside_height = TT.UTILITIES.get_element_height(backside_element);
-                                            // following used for CSS so use CSS width rather than true width (if scaled)
-                                            sign_width = $(stop_sign_element).width();
-                                            close_button_width = $(close_button).width();
-                                            if (close_button_width) {
-                                                close_button_width += 14; // needs a gap
-                                            } else {
-                                                close_button_width = 0; // width() may have returned null
-                                            }
-                                            $(stop_sign_element) .css({right: close_button_width});
-                                            $(green_flag_element).css({right: close_button_width+sign_width+6}); // smaller gap needed
-                                            green_flag_width = $(green_flag_element).width();
+                                            lay_out_buttons();
                                             if (help_button) {
-                                                $(help_button).css({right: close_button_width+sign_width+green_flag_width+12});
                                                 TT.UTILITIES.use_custom_tooltip(help_button);
-                                            }
-                                            if (settings_button) {
-                                                help_button_width = $(help_button).width() || 0;
-                                                $(settings_button).css({right: close_button_width+sign_width+green_flag_width+help_button_width+12});
                                             }
                                             if (close_button) {
                                                 TT.UTILITIES.use_custom_tooltip(close_button);
@@ -848,6 +896,10 @@ window.TOONTALK.backside =
                     $(backside_element).find(":not(.ui-resizable-handle, .toontalk-green-flag, .toontalk-stop-sign, .toontalk-close-button, .toontalk-help-button)").hide();
                 } else {
                     $(backside_element).find().show();
+                }
+                if (backside_element.parentElement) {
+                    // may have moved nearer to or further from the top of the backside it is on
+                    lay_out_buttons();
                 }
                 if (caused_by_document_not_hidden) {
                     // look for new backside widgets that need to be added to DOM tree
