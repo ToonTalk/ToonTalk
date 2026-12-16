@@ -1,5 +1,6 @@
  /**
  * Implements ToonTalk's JavaScript functions for saving and publishing to Google Drive
+ * No longer loaded (issue #556): it stopped working, since Google deprecated the sign-in it uses, and was removed
  * Authors: Ken Kahn
  * License: New BSD
  */

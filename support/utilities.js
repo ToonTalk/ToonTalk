@@ -346,7 +346,6 @@ window.TOONTALK.UTILITIES =
             utilities.can_receive_drops(editable_text);
             widget.set_visible(true);
             widget.render();
-            // published_support will notice this and save soon
         };
         var element_under_page_x_y = function () {
             // don't include the current $source so temporarily hide it
@@ -1030,15 +1029,9 @@ window.TOONTALK.UTILITIES =
             return;
         }
         var url = decodeURIComponent(encoded_url);
-        // Only Google's own API wants the Google Drive access token. Published pages are read through the
-        // toontalk.appspot.com proxy, and sending it there (as an Authorization header) makes the browser ask
-        // first with a CORS preflight that the proxy fails -- so a published page didn't open for anyone
-        // signed in to Google Drive, such as the person who just published it (issue 589).
-        var access_token = url.indexOf("https://www.googleapis.com/") === 0 &&
-                           typeof gapi == 'object' && gapi.auth && gapi.auth.getToken() && gapi.auth.getToken().access_token;
         utilities.download_file(url,
                                 function (contents) {
-                                    var body, id, title, div, urlDecoded;
+                                    var body, title, div;
                                     if (!contents) {
                                         utilities.display_message("Unable to read contents of " + url);
                                         return;
@@ -1057,18 +1050,9 @@ window.TOONTALK.UTILITIES =
                                     div = document.createElement('div');
                                     div.innerHTML = body;
                                     document.body.appendChild(div);
+                                    // edits to a published page were saved back to Google Drive until that was removed (issue #556)
                                     callback();
-                                    if (url.indexOf("drive.google.com") >= 0 &&
-                                        TT.google_drive.connection_to_google_drive_possible()) {
-                                        urlDecoded = decodeURIComponent(url);
-                                        id = urlDecoded.substring(urlDecoded.lastIndexOf('id=')+3);
-                                        $(".toontalk-edit").attr('contenteditable', true);
-                                        if (TT.published_support) {
-                                            TT.published_support.send_edit_updates(id);
-                                        }
-                                    }
-                                },
-                                access_token);
+                                });
     };
     var extract_html_by_tag = function (html, tag, contents_only) {
         var start = html.indexOf("<" + tag);
@@ -3627,7 +3611,7 @@ window.TOONTALK.UTILITIES =
             return $table.get(0);
         };
 
-        utilities.become_file_data_table = function (table, files_data, in_cloud, button_class) {
+        utilities.become_file_data_table = function (table, files_data, button_class) {
             $(table).DataTable({
                    data: files_data,
                    autoWidth: false,
@@ -3635,18 +3619,7 @@ window.TOONTALK.UTILITIES =
                    columns: [{data: 'title',
                               title: "Name",
                               render: function (data, type, full, meta) {
-                                            var name = in_cloud ? data.substring(0, data.length-5) : data;
-                                            var url = in_cloud ? TT.google_drive.google_drive_url(full.id) : "Click to load this program.";
-                                            // fileId becomes fileid in Chrome (and maybe other browsers)
-                                            if (button_class) {
-                                                return "<div class='" + button_class + "' title='" + url + "'id='" + full.id + "'>" + name + "</div>";
-                                            } else {
-                                                // is just an ordinary link now
-                                                if (TT.TRANSLATION_ENABLED) {
-                                                    url = utilities.add_URL_parameter(url, "translate", "1");
-                                                }
-                                                return "<a href='" + url + "'target='_blank' title='Click to open published page.'>" + name + "</a>";
-                                            }
+                                            return "<div class='" + button_class + "' title='Click to load this program.'>" + data + "</div>";
                               }},
                              {data: 'modifiedDate',
                               title: "Modified",
@@ -3691,7 +3664,7 @@ window.TOONTALK.UTILITIES =
                 var table = utilities.create_file_data_table();
                 utilities.when_attached(table,
                                         function () {
-                                            utilities.become_file_data_table(table, data, false, "toontalk-file-load-button toontalk-file-load-button-without-click-handler");
+                                            utilities.become_file_data_table(table, data, "toontalk-file-load-button toontalk-file-load-button-without-click-handler");
                                         });
                 callback(table);
             });
@@ -4570,7 +4543,7 @@ window.TOONTALK.UTILITIES =
                     window.localStorage.setItem(key, json_string);
                 } catch (e) {
                     TT.UTILITIES.display_message("Unable to store your project to the browser's local storage. " +
-                                                 "You can save to Google Drive if you have an account. Otherwise drag your project to Wordpad or the like. " +
+                                                 "You can still save it to a file: click on the settings icon <span class='toontalk-settings-icon'></span> and then on Save to a file. " +
                                                  "The error message is: " + e,
                                                  {only_if_new: true});
                 }
@@ -4583,8 +4556,7 @@ window.TOONTALK.UTILITIES =
                     window.localStorage.setItem(key, string);
                 } catch (e) {
                     TT.UTILITIES.display_message("Unable to store your project to the browser's local storage. " +
-                                                 "You can save to Google Drive if you have an account. " +
-                                                 "Otherwise drag your project to Wordpad or the like. " +
+                                                 "You can still save it to a file: click on the settings icon <span class='toontalk-settings-icon'></span> and then on Save to a file. " +
                                                  "The error message is: " + e,
                                                  {only_if_new: true});
                 }
@@ -4601,7 +4573,7 @@ window.TOONTALK.UTILITIES =
                     callback(json_string && utilities.parse_json(json_string));
                 } catch (e) {
                     TT.UTILITIES.display_message("Unable to read from the browser's local storage. " +
-                                                 "You can read and save to Google Drive if you have an account. " +
+                                                 "You can still open programs saved to files: click on the settings icon <span class='toontalk-settings-icon'></span> and then on Open a file. " +
                                                  "The error message is: " + e,
                                                  {only_if_new: true});
                 }
@@ -4613,7 +4585,7 @@ window.TOONTALK.UTILITIES =
                     }
                     callback(window.localStorage.getItem(key));
                 } catch (e) {
-                     TT.UTILITIES.display_message("Unable to read from the browser's local storage. You can read and save to Google Drive if you have an account. The error message is: " + e,
+                     TT.UTILITIES.display_message("Unable to read from the browser's local storage. You can still open programs saved to files: click on the settings icon <span class='toontalk-settings-icon'></span> and then on Open a file. The error message is: " + e,
                                                   {only_if_new: true});
                 }
             };

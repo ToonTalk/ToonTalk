@@ -2117,37 +2117,7 @@ window.TOONTALK.widget = (function (TT) {
             top_level_widget.save = function (immediately, parameters, callback) {
                 var program_name = this.get_setting('program_name', TT.reset);
                 var save_function = function (json) {
-                    var json_string;
                     save_in_progress = false;
-                    if (save_to_google_drive) {
-                        google_drive_status = TT.google_drive.get_status();
-                        if (google_drive_status === "Ready") {
-                            try {
-                                json_string = JSON.stringify(json, TT.UTILITIES.clean_JSON);
-                            } catch (error) {
-                                if (TT.UTILITIES.is_stack_overflow(error)) {
-                                    TT.UTILITIES.display_message("Unable to store your project because the depth of widget nesting exceeds the size of the stack.  " +
-                                                                 "Perhaps you can launch this browser or another with a larger stack size.",
-                                                                 {only_if_new: true});
-                                } else {
-                                    TT.UTILITIES.display_message("Unable to store your project because of the error: " + error.message,
-                                                                 {only_if_new: true});
-                                }
-                            }
-                            TT.google_drive.upload_file(program_name, "json", json_string, callback);
-                            callback = undefined;
-                        } else if (TT.google_drive.connection_to_google_drive_possible()) {
-                            if (google_drive_status === 'Need to authorize') {
-                                TT.UTILITIES.display_message("Unable to save to your Google Drive because you need to log in. Click on the settings icon " +
-                                                              "<span class='toontalk-settings-icon'></span>" +
-                                                              " to log in.",
-                                                              {only_if_new: true});
-                                TT.UTILITIES.display_tooltip($(".toontalk-settings-button"));
-                            } else {
-                                console.log("Unable to save to Google Drive because: " + google_drive_status);
-                            }
-                        }
-                    }
                     if (parameters.local_storage) {
                        this.save_to_local_storage(json);
                     }
@@ -2155,7 +2125,6 @@ window.TOONTALK.widget = (function (TT) {
                         callback();
                     }
                 }.bind(this);
-                var save_to_google_drive, google_drive_status;
                 if (save_in_progress) {
                     // large saves call timeOut
                     return;
@@ -2166,9 +2135,6 @@ window.TOONTALK.widget = (function (TT) {
                 }
                 if (!parameters) {
                     parameters = {};
-                }
-                if (typeof parameters.google_drive === 'undefined') {
-                    parameters.google_drive = TT.google_drive && this.get_setting('save_to_google_drive') && this.get_setting('auto_save_to_cloud');
                 }
                 if (typeof parameters.local_storage === 'undefined') {
                     parameters.local_storage = this.get_setting('auto_save_to_local_storage');
@@ -2181,8 +2147,7 @@ window.TOONTALK.widget = (function (TT) {
                                100);
                     return;
                 }
-                save_to_google_drive = parameters.google_drive && !this.get_setting('google_drive_unavailable');
-                if (!save_to_google_drive && !parameters.local_storage) {
+                if (!parameters.local_storage) {
                     // nothing to save
                     if (callback) {
                         callback();
@@ -2191,9 +2156,6 @@ window.TOONTALK.widget = (function (TT) {
                 }
                 save_in_progress = true;
                 TT.UTILITIES.get_json_top_level(this, save_function);
-            };
-            top_level_widget.publish = function (callback, as_workspace) {
-                TT.publish.publish_widget(this.get_setting('program_name'), this, as_workspace, callback);
             };
             top_level_widget.save_to_local_storage = function (json, time_stamp) {
                 var program_name = this.get_setting('program_name');
@@ -2239,23 +2201,9 @@ window.TOONTALK.widget = (function (TT) {
                     this.last_local_storage_error = message;
                 }
             };
-            top_level_widget.load = function (google_drive_first, loaded_callback, nothing_to_load_callback) {
-                var program_name = this.get_setting('program_name');
-                var file_name = program_name + ".json";
-                var key = TT.UTILITIES.local_storage_program_key(program_name);
-                var download_callback = this.download_callback(loaded_callback, nothing_to_load_callback);
-                var callback = function (google_file) {
-                     if (google_file) {
-                         TT.google_drive.download_file(google_file, download_callback);
-                     } else {
-                         TT.UTILITIES.retrieve_string(key, download_callback);
-                     }
-                };
-                if (google_drive_first && TT.google_drive && TT.google_drive.get_status() === 'Ready') {
-                    TT.google_drive.get_toontalk_program_file(file_name, callback);
-                } else {
-                    TT.UTILITIES.retrieve_string(key, download_callback);
-                }
+            top_level_widget.load = function (loaded_callback, nothing_to_load_callback) {
+                var key = TT.UTILITIES.local_storage_program_key(this.get_setting('program_name'));
+                TT.UTILITIES.retrieve_string(key, this.download_callback(loaded_callback, nothing_to_load_callback));
             };
             top_level_widget.download_callback = function (loaded_callback, nothing_to_load_callback) {
                 return function (json_string) {
@@ -2268,7 +2216,10 @@ window.TOONTALK.widget = (function (TT) {
                                                                         json.semantic.backside_widgets,
                                                                         {json_of_shared_widgets: json.shared_widgets,
                                                                          shared_widgets:         [],
-                                                                         shared_html:            json.shared_html});
+                                                                         // long HTML was saved in pieces so put it back together (as create_from_json does)
+                                                                         shared_html:            json.shared_html && json.shared_html.map(function (html) {
+                                                                                                     return Array.isArray(html) ? html.join("") : html;
+                                                                                                 })});
                             if (loaded_callback) {
                                 loaded_callback();
                             }

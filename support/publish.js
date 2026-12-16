@@ -1,5 +1,6 @@
  /**
  * Implements the creation of editable published pages with widgets inside
+ * No longer loaded (issue #556): pages were published to Google Drive, which stopped working and was removed
  * Authors: Ken Kahn
  * License: New BSD
  */

@@ -53,13 +53,8 @@ if (get_parameter("no-browser-warning", "1") !== "1") {
     }
 }
 
-// following is needed to access the user's Google Drive 
-// default assumes web page is hosted on toontalk.github.io
-window.TOONTALK = {GOOGLE_DRIVE_CLIENT_ID:  get_parameter('GOOGLE_DRIVE_CLIENT_ID',
-                                                          '148386604750-704q35l4gcffpj2nn3p4ivcopl81nm27.apps.googleusercontent.com'),
-                   ORIGIN_FOR_GOOGLE_DRIVE: get_parameter('ORIGIN_FOR_GOOGLE_DRIVE', 'toontalk.github.io'),
-                   // TOONTALK_URL is where the scripts, sounds, css, images, etc live
-                   TOONTALK_URL: path_prefix,
+// TOONTALK_URL is where the scripts, sounds, css, images, etc live
+window.TOONTALK = {TOONTALK_URL: path_prefix,
                    // can't see through your finger so offset dragee
                    // here so people can easily customise this (diffrent devices, fingers, etc.)
                    USABILITY_DRAG_OFFSET: {x: 0,
@@ -458,11 +453,6 @@ var report_answer = function (what) {
 window.TOONTALK.report = {state: function () { return {on: report_on(), held: report.held.length, open: report.open, sent: report.sent}; },
                           scrub: report_scrubbed};
 
-if (this_url.indexOf("http://localhost") === 0) {
-    window.TOONTALK.GOOGLE_DRIVE_CLIENT_ID = "148386604750-advtvsmt840u2ulf52g38gja71als4f2.apps.googleusercontent.com";
-    window.TOONTALK.ORIGIN_FOR_GOOGLE_DRIVE = window.location.origin;
-}
-
 var debugging = get_parameter('debugging', '0') !== '0';
 
 var together = get_parameter('together', '0') !== '0';
@@ -529,11 +519,10 @@ if (true) { // was if(debugging) but needed to update JQuery UI and compilation 
                   "support/run_queue.js",
                   "support/display_updates.js",
                   "support/settings.js",
-                  "support/publish.js",
-                  "support/google_drive.js",
+                  // (support/publish.js and support/google_drive.js were loaded here: saving and publishing
+                  //  to Google Drive stopped working and were removed -- issue #556)
                   "support/utilities.js",
                   "https://ecraft2learn.github.io/ai/ecraft2learn.js", 
-                  "https://apis.google.com/js/client.js?onload=handle_client_load",
 //                   "https://www.dropbox.com/static/api/2/dropins.js", // handled below -- partial support for saving to DropBox
                   // following enables JQuery UI resize handles to respond to touch
 //                   "libraries/jquery.ui.touch-punch.min.js"
@@ -543,7 +532,6 @@ if (true) { // was if(debugging) but needed to update JQuery UI and compilation 
                   "compile/compiled_toontalk.js",
                   // following caused errors when added to compiled_toontalk due to ta-in entry
                   "https://ecraft2learn.github.io/ai/ecraft2learn.js",
-                  "https://apis.google.com/js/client.js?onload=handle_client_load",
 //                   "https://www.dropbox.com/static/api/2/dropins.js",  // handled below -- partial support for saving to DropBox
                   // following enables JQuery UI resize handles to respond to touch
                   // Note that including this in the closure compiler resulted in errors
@@ -557,8 +545,6 @@ if (together) {
 
 var local_replacements =
     // needed for running off-line
-    // no need for an entry for https://apis.google.com/js/client.js?onload=handle_client_load
-    // since requires an Internet connection to be useful
     {"https://ajax.googleapis.com/ajax/libs/jquery/3.4.0/jquery.min.js": "libraries/jquery-3.4.0.min.js"};
 
 var load_file = function (index, offline) {
