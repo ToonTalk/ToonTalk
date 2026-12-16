@@ -1389,7 +1389,9 @@ window.TOONTALK.UTILITIES =
                     // every so often let other processes run
                     // also this way stack size not exceeded for large arrays
                     // however if maximum_json_generation_duration is set then drag and drop needs the JSON without a timeout
-                    utilities.set_timeout(function() {
+                    // avoid_stack_overflow rather than set_timeout since what follows may get too deep and throw a continuation
+                    // which with nothing to catch it stopped the save of 26 of the 66 test programs
+                    utilities.avoid_stack_overflow(function() {
                         this.get_json_of_array(array, json_array, index + 1, json_history, callback, new_start_time, 0);
                     }
                     .bind(this));
@@ -1501,7 +1503,7 @@ window.TOONTALK.UTILITIES =
             utilities.get_json(widget_side, json_history, new_callback, Date.now(), 0);
         } catch (e) {
             if (e.toontalk_continuation) {
-                e.toontalk_continuation();
+                utilities.run_continuation(e.toontalk_continuation);
             } else {
                 throw e;
             }
@@ -1590,12 +1592,28 @@ window.TOONTALK.UTILITIES =
                 callback();
             } catch (e) {
                 if (e.toontalk_continuation) {
-                    e.toontalk_continuation();
+                    utilities.run_continuation(e.toontalk_continuation);
                 } else {
                     throw e;
                 }
             }
         })
+    };
+
+    utilities.run_continuation = function(continuation) {
+        // runs what was postponed when the stack got too deep
+        // if that gets too deep in turn it carries on with a fresh stack
+        // since otherwise the next continuation is thrown where nothing catches it
+        // and the work stops, e.g. saving a program never finished
+        try {
+            continuation();
+        } catch (e) {
+            if (e.toontalk_continuation) {
+                utilities.avoid_stack_overflow(e.toontalk_continuation);
+            } else {
+                throw e;
+            }
+        }
     };
 
     utilities.get_json_of_keys = function(object, exceptions, callback, start_time, depth) {
