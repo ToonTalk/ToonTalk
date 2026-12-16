@@ -434,8 +434,15 @@ window.TOONTALK.UTILITIES =
                     $target = element_under_page_x_y() || $();
                 }
             } else if ($target.length > 0 && $source && has_ancestor_element($target.get(0), $source.get(0))) {
-                // source dropped on one its children (or descendants)
-                $target = $source.parent().closest(".toontalk-side");
+                // dropped on itself (or one of its parts) since it was dropped close to where it was picked up
+                // so the drop is meant for what is underneath it, e.g. a wand's copy dropped on the original (issue 526)
+                // and if nothing is underneath then for its container (so a container dropped on its own child still moves)
+                $target = $(element_under_dragee(utilities.get_mouse_or_first_touch_event_attribute("clientX", event),
+                                                 utilities.get_mouse_or_first_touch_event_attribute("clientY", event),
+                                                 $source.get(0))).closest(".toontalk-side");
+                if ($target.length === 0) {
+                    $target = $source.parent().closest(".toontalk-side");
+                }
             }
         }
         if ($target.length === 0) {
@@ -999,6 +1006,17 @@ window.TOONTALK.UTILITIES =
         }
         if (element.parentNode) {
             return has_ancestor_element(element.parentNode, possible_ancestor);
+        }
+    };
+    var element_under_dragee = function (client_x, client_y, dragee_element) {
+        // the topmost element at this point that isn't the widget being dragged or a part of it
+        // (during a mouse drag the widget stays where it was picked up until it is dropped)
+        var elements = (typeof client_x === 'number' && typeof client_y === 'number') ? document.elementsFromPoint(client_x, client_y) : [];
+        var i;
+        for (i = 0; i < elements.length; i++) {
+            if (!has_ancestor_element(elements[i], dragee_element)) {
+                return elements[i];
+            }
         }
     };
     var process_encoded_HTML = function (s, encoded_HTML_function) {
@@ -2217,6 +2235,22 @@ window.TOONTALK.UTILITIES =
             };
             var current_highlighted_element;
             element.addEventListener('dragenter', highlight_element);
+            element.addEventListener('dragover',
+                                     function (event) {
+                                         // while over the widget being dragged (it stays where it was picked up)
+                                         // highlight what it would be dropped on since the drop goes there (issue 526)
+                                         var $dragee = utilities.get_$dragee();
+                                         var $underneath;
+                                         if (!$dragee || $dragee.get(0) !== element) {
+                                             return;
+                                         }
+                                         $underneath = $toontalk_side_underneath(element_under_dragee(event.clientX, event.clientY, element));
+                                         if ($underneath) {
+                                             utilities.highlight_element($underneath.get(0), event);
+                                         } else {
+                                             utilities.remove_highlight();
+                                         }
+                                     });
             element.addEventListener('dragleave',
                                      function (event) {
                                          if (current_highlighted_element) {
