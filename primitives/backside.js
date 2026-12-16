@@ -142,7 +142,7 @@ window.TOONTALK.backside =
             var minimum_button_scale = 0.5;
             // while a backside slides into place its buttons fit where it will end up
             var room_when_in_place;
-            var erased, parent, parent_is_backside, settings_button, visible,
+            var erased, parent, parent_is_backside, settings_button, large_view_button, toggle_large_view, fit_large_view, escape_large_view, visible,
                 original_width, original_height, original_x_scale, original_y_scale,
                 close_button, help_button, backside_widgets,
                 close_title, close_handler, description_text_area, name_text_input, relative_URL, widget_HTML;
@@ -254,6 +254,66 @@ window.TOONTALK.backside =
                                                  });
                 backside_element.appendChild(settings_button);
                 TT.UTILITIES.give_tooltip(settings_button, "Click to change settings or open a different program.");
+                // a work area on a page (e.g. a demo in the manual) can be seen filling the window and then put back
+                large_view_button = document.createElement('div');
+                $(large_view_button).addClass("toontalk-large-view-button");
+                // it stays where it is in the page (robots and backsides work out where things are from the page)
+                // but grows to fill the window and the page scrolls to it
+                fit_large_view = function () {
+                    var room_for_buttons = 56; // the flag, stop sign, and other buttons sit above a work area
+                    var margin = 8;
+                    var $element = $(backside_element);
+                    var bounds = backside_element.getBoundingClientRect();
+                    // its borders and padding
+                    var extra_width  = $element.outerWidth() -$element.width();
+                    var extra_height = $element.outerHeight()-$element.height();
+                    var size_in_page = backside_element.toontalk_size_in_page;
+                    // never smaller than it is in the page (e.g. in a narrow window)
+                    $element.width (Math.max(size_in_page.width,
+                                             document.documentElement.clientWidth-bounds.left-margin-extra_width));
+                    $element.height(Math.max(size_in_page.height,
+                                             document.documentElement.clientHeight-room_for_buttons-margin-extra_height));
+                    window.scrollBy(backside_element.getBoundingClientRect().left < 0 ? backside_element.getBoundingClientRect().left-margin : 0,
+                                    backside_element.getBoundingClientRect().top-room_for_buttons);
+                };
+                toggle_large_view = function () {
+                    var $element = $(backside_element);
+                    var size_in_page = backside_element.toontalk_size_in_page;
+                    // the tool tip was for the other way
+                    $(".ui-tooltip").remove();
+                    if (size_in_page) {
+                        backside_element.toontalk_size_in_page = undefined;
+                        $element.removeClass("toontalk-large-view")
+                                .css({width:  size_in_page.width,
+                                      height: size_in_page.height});
+                        document.removeEventListener('keydown', escape_large_view);
+                        window.removeEventListener('resize', fit_large_view);
+                        // keep it in view
+                        window.scrollBy(0, backside_element.getBoundingClientRect().top-56);
+                        TT.UTILITIES.give_tooltip(large_view_button, "Click to see this work area fill the window.");
+                    } else {
+                        // get_json saves this size rather than the size of the window
+                        backside_element.toontalk_size_in_page = {width:  $element.width(),
+                                                                  height: $element.height()};
+                        $element.addClass("toontalk-large-view");
+                        fit_large_view();
+                        document.addEventListener('keydown', escape_large_view);
+                        window.addEventListener('resize', fit_large_view);
+                        TT.UTILITIES.give_tooltip(large_view_button, "Click (or press Escape) to put this work area back the way it was.");
+                    }
+                };
+                escape_large_view = function (event) {
+                    if (event.key === 'Escape' && backside_element.toontalk_size_in_page) {
+                        toggle_large_view();
+                    }
+                };
+                large_view_button.addEventListener('click',
+                                                   function (event) {
+                                                       toggle_large_view();
+                                                       event.stopPropagation();
+                                                   });
+                backside_element.appendChild(large_view_button);
+                TT.UTILITIES.give_tooltip(large_view_button, "Click to see this work area fill the window.");
             }
             $backside_element.addClass("toontalk-backside toontalk-side " + "toontalk-backside-of-" + widget.get_type_name());
             $backside_element.css({"z-index": TT.UTILITIES.next_z_index()});
@@ -790,6 +850,10 @@ window.TOONTALK.backside =
                     // only top-level backsides have one and their buttons are never shrunk
                     help_button_width = $(help_button).width() || 0;
                     $(settings_button).css({right: close_button_width+sign_width+green_flag_width+help_button_width+12});
+                    if (large_view_button) {
+                        $(large_view_button).css({right: close_button_width+sign_width+green_flag_width+help_button_width+12+
+                                                         $(settings_button).width()+8});
+                    }
                 }
             };
             backside.lay_out_buttons = function (room_after_moving) {

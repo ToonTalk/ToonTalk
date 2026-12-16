@@ -5246,15 +5246,21 @@ window.TOONTALK.UTILITIES =
            var table = "<table class='toontalk-function-bird-documentation-table'>";
            function_names.forEach(function (function_name, index) {
                var function_object = function_table[function_name];
+               // if the page shows how this bird could be made out of robots then link to it (issue #503)
+               var made_of_robots_id = "robot_" + function_name.replace(/\W+/g, "_");
+               var made_of_robots_link = document.getElementById(made_of_robots_id) ?
+                                         " <a href='#" + made_of_robots_id + "'>See how you could make this bird out of robots.</a>" :
+                                         "";
                table += "<tr><td><div id='bird_id_" + index + "'></div></td><td class='toontalk-function-bird-name'>" + function_name +
                         "</td><td class='toontalk-function-bird-title-documentation'>" +
-                        function_object.title + "</td></tr>";
+                        function_object.title + made_of_robots_link + "</td></tr>";
            });
            table += "</table>";
            $(id).html(table);
            function_names.forEach(function (function_name, index) {
                var bird = window.TOONTALK.bird.create_function(type_name, undefined, function_name);
-               var bird_frontside_element = bird.get_frontside_element();
+               // true since frontside elements are only created when asked for -- otherwise the table had no birds
+               var bird_frontside_element = bird.get_frontside_element(true);
                bird.update_display();
                $("#bird_id_" + index).replaceWith($(bird_frontside_element).addClass("toontalk-function-bird-documentation-bird"));
                // sanitise the id -- id enables links to specific function birds

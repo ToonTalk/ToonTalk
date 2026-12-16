@@ -162,6 +162,8 @@ html {
     position: relative;
     min-width:  initial;
     min-height: initial;
+    /* room for its green flag, stop sign, and other buttons so they don't cover what is above it in the page */
+    margin-top: 52px;
 }
 .toontalk-top-level-frontside {
 /* 	TODO: determine if this is obsolete */
@@ -769,6 +771,28 @@ table.toontalk-documentation-table {
 	content: url("images/settings-gear.png");
 	width:  22px;
 	height: 22px;
+}
+/* makes a work area on a page fill the window -- see toggle_large_view in backside.js */
+.toontalk-large-view-button {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='4' fill='white' stroke='navy' stroke-width='1.5'/%3E%3Cpath d='M5 10V5h5M19 10V5h-5M5 14v5h5M19 14v5h-5' fill='none' stroke='navy' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-size: contain;
+	cursor: pointer;
+	width:  38px;
+	height: 38px;
+	position: absolute;
+	top:   -45px;
+}
+.toontalk-large-view > .toontalk-large-view-button {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='4' fill='white' stroke='navy' stroke-width='1.5'/%3E%3Cpath d='M10 5v5H5M14 5v5h5M10 19v-5H5M14 19v-5h5' fill='none' stroke='navy' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.toontalk-large-view-icon {
+	display: inline-block;
+	vertical-align: middle;
+	width:  20px;
+	height: 20px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='22' height='22' rx='4' fill='white' stroke='navy' stroke-width='1.5'/%3E%3Cpath d='M5 10V5h5M19 10V5h-5M5 14v5h5M19 14v5h-5' fill='none' stroke='navy' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+	background-size: contain;
 }
 .toontalk-settings-button {
 	background-image: url("images/settings-gear.svg");

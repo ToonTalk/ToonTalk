@@ -249,12 +249,18 @@ window.TOONTALK.actions =
                     // open the backside to indicate where the team mate came from but remove it after a couple seconds
                     team_member.open_backside();
                     team_member.get_backside().set_advanced_settings_showing(true);
+                    // with its advanced settings showing it can be bigger than the work area (e.g. on a page of the manual)
+                    // so it is shrunk to fit while it is shown (issue #503)
+                    team_member.get_backside().shrink_to_fit_work_area = true;
                     (function () {
                          // since team_member is updated in this loop close over the current value
                          var robot_whose_backside_was_opened = team_member;
                          setTimeout(function () {
-                                        if (robot_whose_backside_was_opened.get_backside()) {
-                                            robot_whose_backside_was_opened.get_backside().set_advanced_settings_showing(false);
+                                        var backside = robot_whose_backside_was_opened.get_backside();
+                                        if (backside) {
+                                            // it stays shrunk while it disappears -- it is restored when opened again
+                                            backside.shrink_to_fit_work_area = undefined;
+                                            backside.set_advanced_settings_showing(false);
                                             robot_whose_backside_was_opened.hide_backside();
                                         }
                                     },
@@ -280,7 +286,10 @@ window.TOONTALK.actions =
                                                      if (original_parent_element && TOONTALK.UTILITIES.is_attached(original_parent_element)) {
                                                          original_parent_element.appendChild(frontside_element);
                                                      } else if (!parent) {
-                                                         robot.remove({do_not_remove_frontside: true});
+                                                         // take it off the top-level backside but leave its conditions and team mates intact
+                                                         // removing the children emptied the boxes in their conditions (issue #503)
+                                                         robot.remove({do_not_remove_frontside: true,
+                                                                       do_not_remove_children:  true});
                                                      }
                                                      // let CSS position it
                                                      $(frontside_element).css({left:      '',

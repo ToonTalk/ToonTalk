@@ -371,19 +371,23 @@ window.TOONTALK.robot = (function (TT) {
             body_finished_listeners.push(listener);
         };
         new_robot.run_body_finished_listeners = function () {
-            body_finished_listeners.forEach(function (listener) {
+            // a listener can start the robot running again and that adds new listeners
+            // so take the current ones off the list before running them (issue #503)
+            var listeners = body_finished_listeners;
+            body_finished_listeners = [];
+            listeners.forEach(function (listener) {
                 listener();
             });
-            body_finished_listeners = [];
         };
         new_robot.add_watched_step_end_listeners = function (listener) {
             watched_step_end_listeners.push(listener);
         };
         new_robot.run_watched_step_end_listeners = function () {
-            watched_step_end_listeners.forEach(function (listener) {
+            var listeners = watched_step_end_listeners;
+            watched_step_end_listeners = [];
+            listeners.forEach(function (listener) {
                 listener();
             });
-            watched_step_end_listeners = [];
         };
         new_robot.get_thing_in_hand = function () {
             return thing_in_hand;

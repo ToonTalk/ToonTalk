@@ -1138,7 +1138,11 @@ window.TOONTALK.widget = (function (TT) {
                 if (backside) {
                     backside_element = backside.get_element();
                     if (backside_element) {
-                        if (backside.get_backside_dimensions() || backside.is_top_level()) {
+                        if (backside_element.toontalk_size_in_page) {
+                            // a work area being seen filling the window keeps its size in the page
+                            json_view.backside_width  = backside_element.toontalk_size_in_page.width;
+                            json_view.backside_height = backside_element.toontalk_size_in_page.height;
+                        } else if (backside.get_backside_dimensions() || backside.is_top_level()) {
                             // don't add this if not scaled since should adjust to contents
                             json_view.backside_width  = $(backside_element).width();
                             json_view.backside_height = $(backside_element).height();
@@ -1556,7 +1560,7 @@ window.TOONTALK.widget = (function (TT) {
                 $frontside_ancestor_before_backside_element, frontside_ancestor_before_backside_element, ancestor_that_owns_backside_element,
                 final_left, final_top, team_area,
                 frontside_offset, backside_width, frontside_height,
-                container_offset, container_width;
+                container_offset, container_width, top_under_the_widget, keep_inside_the_work_area;
             if (backside && TT.UTILITIES.visible_element(backside.get_element())) {
                 // already open
                 // make it is opaque
@@ -1574,6 +1578,14 @@ window.TOONTALK.widget = (function (TT) {
                     TT.UTILITIES.set_timeout(
                         function ()  {
                             var remove_transition_class = function () {
+                                var left_when_appearing = final_left;
+                                var top_when_appearing  = final_top;
+                                // what is on it may have grown since it was placed (e.g. a robot's conditions)
+                                keep_inside_the_work_area();
+                                if (final_left !== left_when_appearing || final_top !== top_when_appearing) {
+                                    $(element).css({left: final_left,
+                                                    top:  final_top});
+                                }
                                 $(element).removeClass("toontalk-side-appearing");
                                 // now that it is in place fit its buttons to where it is
                                 if (backside.lay_out_buttons) {
@@ -1588,6 +1600,15 @@ window.TOONTALK.widget = (function (TT) {
                                 duration = 0;
                             }
                             TT.UTILITIES.add_one_shot_event_handler(element, "transitionend", duration || 2500, remove_transition_class);
+                            if (backside.shrunk_to_fit_work_area) {
+                                // a robot showed it shrunk the last time it was open (see keep_inside_the_work_area)
+                                $(element).css({transform:          '',
+                                                "transform-origin": ''});
+                                backside.shrunk_to_fit_work_area = undefined;
+                            }
+                            // its size is needed to keep it inside the work area
+                            this.apply_backside_geometry();
+                            keep_inside_the_work_area();
                             // fit its buttons to where it is going rather than where it starts
                             if (backside.lay_out_buttons) {
                                 backside.lay_out_buttons(final_top);
@@ -1595,9 +1616,67 @@ window.TOONTALK.widget = (function (TT) {
                             $(element).css({left:    final_left,
                                             top:     final_top,
                                             opacity: final_opacity});
-                            this.apply_backside_geometry();
                         }.bind(this));
                 }.bind(this);
+            keep_inside_the_work_area = function () {
+                // like the right edge below, keep the backside from hanging below the bottom of the work area:
+                // if there isn't room under the widget put the backside above it -- but only if it fits there
+                // so it never covers the widget (on a page of the manual a work area may be too short for either)
+                // when a robot in a team runs it opens the backside of the first robot for a couple of seconds
+                // that backside is shrunk to fit inside the work area if need be (see robot_actions.js)
+                // this runs once the backside has its size and again when it has appeared in case it has grown
+                // (a robot's conditions are drawn a little later) so it starts from under the widget each time
+                var buttons_height = 34; // the flag, stop sign, and other buttons sit above a backside
+                var gap = 10;
+                var work_area = $(frontside_element).closest(".toontalk-backside-of-top-level").get(0);
+                var container = $frontside_ancestor_that_is_backside_element.get(0);
+                var shrink = backside.shrink_to_fit_work_area;
+                var area, container_bounds, frontside_bounds, bounds, scale, top, left;
+                if (team_area || !work_area || !container || !backside_element.offsetHeight) {
+                    // the backside of the next robot in a team goes under that robot
+                    // or it isn't displayed
+                    return;
+                }
+                area = work_area.getBoundingClientRect();
+                container_bounds = container.getBoundingClientRect();
+                frontside_bounds = frontside_element.getBoundingClientRect();
+                if (shrink) {
+                    scale = Math.min(1,
+                                     (area.width -2*gap)/backside_element.offsetWidth,
+                                     (area.height-buttons_height-gap)/backside_element.offsetHeight);
+                    $(backside_element).css({transform:          scale < 1 ? "scale(" + scale + ")" : "",
+                                             "transform-origin": "left top"});
+                    backside.shrunk_to_fit_work_area = scale < 1;
+                }
+                bounds = backside_element.getBoundingClientRect(); // includes any scaling
+                final_top = top_under_the_widget;
+                top = container_bounds.top+final_top;
+                if (top+bounds.height <= area.bottom) {
+                    if (!shrink) {
+                        return;
+                    }
+                } else if (frontside_bounds.top-gap-bounds.height-buttons_height >= area.top) {
+                    top = frontside_bounds.top-gap-bounds.height;
+                } else if (shrink) {
+                    // only seen for a moment so it can cover the robot
+                    top = area.bottom-bounds.height;
+                } else {
+                    // leave it under the widget
+                    return;
+                }
+                if (shrink) {
+                    left = Math.max(area.left+gap, Math.min(container_bounds.left+final_left, area.right-gap-bounds.width));
+                    final_left = left-container_bounds.left;
+                }
+                final_top = top-container_bounds.top;
+                if (container !== work_area) {
+                    // now it may stick out of the backside it is on so bring that backside (and any it is on) to the front
+                    // otherwise what else is in the work area can cover it
+                    $(container).parentsUntil(work_area).addBack().filter(".toontalk-backside").each(function () {
+                        $(this).css({"z-index": TT.UTILITIES.next_z_index()});
+                    });
+                }
+            };
             frontside_element = this.get_frontside_element(true);
             // frontside_ancestor_that_is_backside_element is first parent that is a toontalk-backside
             $frontside_ancestor_that_is_backside_element = $(frontside_element).parent();
@@ -1658,6 +1737,7 @@ window.TOONTALK.widget = (function (TT) {
                 // TODO: figure out a better way of dealing with this
                 final_top += 28;
             }
+            top_under_the_widget = final_top;
             animate_backside_appearance(backside_element, "inherit");
             backside.set_visible(true);
             backside_widgets = this.get_backside_widgets();
