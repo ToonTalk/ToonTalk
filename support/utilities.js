@@ -515,7 +515,9 @@ window.TOONTALK.UTILITIES =
                 return;
             }
             source_widget_side = utilities.widget_side_of_jquery($source);
-            if ($source.parent().is(".toontalk-drop-area")) {
+            if ($source.parent().is(".toontalk-drop-area") && !(source_widget_side && source_widget_side.is_backside())) {
+                // the next robot of a team is being dragged away
+                // (not the backside of that robot that is shown under it -- issue #511)
                 $source.removeClass("toontalk-widget-in-drop_area");
                 if (typeof $source.parent === 'function') {
                     // Sentry reported this not being a function on Android 5.1 (Chrome 66)

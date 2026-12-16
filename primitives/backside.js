@@ -540,6 +540,23 @@ window.TOONTALK.backside =
             backside.add_backside_widget = function (widget_side, options) {
                 return this.get_widget().add_backside_widget(widget_side, options);
             };
+            backside.add_backside_widget_element = function (widget_side, widget_side_element) {
+                // returns true if the element was put in an area of its own rather than anywhere on this backside
+                var team_area = this.get_team_area_for && this.get_team_area_for(widget_side);
+                if (team_area) {
+                    // the backside of the next robot in a team goes where that robot is shown in the advanced settings
+                    if (!this.get_advanced_settings_showing()) {
+                        this.set_advanced_settings_showing(true);
+                    }
+                    if (widget_side_element.parentElement !== team_area) {
+                        team_area.appendChild(widget_side_element);
+                    }
+                    return true;
+                }
+                if (widget_side_element.parentElement !== backside_element) {
+                    backside_element.appendChild(widget_side_element);
+                }
+            };
             backside.add_backside_widgets = function (backside_widgets, json_array)  {
                 var current_backside_widgets;
                 if (backside_widgets.length === 0) {
@@ -557,7 +574,7 @@ window.TOONTALK.backside =
                     function () {
                         var backside_visible = this.visible();
                         var backside_element = this.get_element();
-                        var widget_side_element, backside, json_view, css;
+                        var widget_side_element, backside, json_view, css, in_team_area;
                         TT.UTILITIES.for_each_batch(
                                     current_backside_widgets,
                                     function (backside_widget_side, index) {
@@ -578,7 +595,11 @@ window.TOONTALK.backside =
                                          // it is when robots are running unwatched that we need to be sure
                                          // that front or backsides are created only if needed
                                         widget_side_element = backside_widget_side.get_element(true);
-                                        if (!widget_side_element.parentElement) {
+                                        in_team_area = this.get_team_area_for && this.get_team_area_for(backside_widget_side);
+                                        if (in_team_area) {
+                                            // e.g. the backside of the next robot in a team (issue #511)
+                                            this.add_backside_widget_element(backside_widget_side, widget_side_element);
+                                        } else if (!widget_side_element.parentElement) {
                                             // needs to be added to backside element
                                             try {
                                                  backside_element.appendChild(widget_side_element);
@@ -592,7 +613,7 @@ window.TOONTALK.backside =
                                             }
                                         }
                                         widget_side_element.toontalk_widget_side = backside_widget_side;
-                                        if (json_view) {
+                                        if (json_view && !in_team_area) {
                                             if (backside_widget_side.is_backside()) {
                                                 backside = backside_widget_side.get_widget().get_backside(true);
                                                 // following used to include
@@ -673,6 +694,12 @@ window.TOONTALK.backside =
                 var backside_element = this.get_element();
                 var $settings_button = $(backside_element).children(".toontalk-settings-backside-button");
                 var $advanced_settings = $(backside_element).children(".toontalk-advanced-settings-table");
+                var was_showing = advanced_settings_showing;
+                // widgets shown inside the advanced settings (e.g. the backside of the next robot in a team)
+                // are shown and hidden with them (issue #511)
+                var not_in_advanced_settings = function (widget_side) {
+                    return !(this.get_team_area_for && this.get_team_area_for(widget_side));
+                }.bind(this);
                 if ($advanced_settings.length === 0 && this.add_advanced_settings) {
                     this.add_advanced_settings();
                     $advanced_settings = $(backside_element).children(".toontalk-advanced-settings-table");
@@ -684,11 +711,14 @@ window.TOONTALK.backside =
                     $settings_button.html("<");
                     TT.UTILITIES.give_tooltip($settings_button.get(0), "Click to hide the advanced settings.");
                     // hide widgets added to the backside but not those that are element attribute widgets or robot conditions
-                    this.get_backside_widgets().forEach(function (widget) {
+                    this.get_backside_widgets().filter(not_in_advanced_settings).forEach(function (widget) {
                          $(widget.get_element()).hide();
                     });
-                    backside_element.saved_width  = backside_element.style.width;
-                    backside_element.saved_height = backside_element.style.height;
+                    if (!was_showing) {
+                        // if already showing these were saved then
+                        backside_element.saved_width  = backside_element.style.width;
+                        backside_element.saved_height = backside_element.style.height;
+                    }
                     $(backside_element).css({width:  '',
                                              height: ''});
                 } else {
@@ -696,7 +726,7 @@ window.TOONTALK.backside =
                     $(backside_element).removeClass("toontalk-backside-showing-advanced-settings");
                     $settings_button.html(">");
                     TT.UTILITIES.give_tooltip($settings_button.get(0), "Click to show the advanced settings.");
-                    this.get_backside_widgets().forEach(function (widget) {
+                    this.get_backside_widgets().filter(not_in_advanced_settings).forEach(function (widget) {
                          $(widget.get_element()).show();
                     });
                     $(backside_element).css({width:  backside_element.saved_width,

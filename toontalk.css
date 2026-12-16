@@ -552,6 +552,13 @@ td.toontalk-number.toontalk-fraction-part-of-mixed-number {/* padding-bottom:  8
 	display:  inline;
 	vertical-align: middle;
 }
+/* the backside of the next robot in a team is shown under that robot (issue #511) */
+.toontalk-drop-area > .toontalk-backside {
+	position: relative;
+	left: 0 !important;
+	top:  0 !important;
+	margin: 40px 6px 6px 6px;
+}
 .toontalk-drop-area > .toontalk-frontside {
 	width:  32px;
 	height: 32px;

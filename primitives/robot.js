@@ -616,7 +616,20 @@ window.TOONTALK.robot = (function (TT) {
                                next_robot_copy,
                                (!parameters || !parameters.fresh_copy) && this.get_name(),
                                this.get_watched_speed());
-        return this.add_to_copy(copy, parameters);
+        var next_robot_backside = next_robot && next_robot.get_backside();
+        var index_of_next_robot_backside = next_robot_backside ? this.get_backside_widgets().indexOf(next_robot_backside) : -1;
+        var copy_backside_widgets;
+        copy = this.add_to_copy(copy, parameters);
+        if (index_of_next_robot_backside >= 0) {
+            // the backside of the next robot in the team is open on this robot's backside (issue #511)
+            // the copy should show the backside of its own next robot there rather than that of another copy of it
+            copy_backside_widgets = copy.get_backside_widgets();
+            if (copy_backside_widgets.length === this.get_backside_widgets().length) {
+                copy_backside_widgets[index_of_next_robot_backside] = next_robot_copy.get_backside(true);
+                next_robot_copy.get_backside().set_parent_of_backside(copy, true);
+            }
+        }
+        return copy;
     };
 
     robot.match = function (other) {
@@ -1807,6 +1820,13 @@ window.TOONTALK.robot_backside =
             });
             backside.get_next_robot_area = function () {
                 return next_robot_area;
+            };
+            backside.get_team_area_for = function (widget_side) {
+                // the backside of the next robot in the team is shown under that robot in the next robot area
+                // rather than on top of the advanced settings (issue #511)
+                if (widget_side.is_backside() && widget_side.get_widget() === robot.get_next_robot()) {
+                    return next_robot_area;
+                }
             };
             backside.update_display = function () {
                 var frontside_element = robot.get_frontside_element();

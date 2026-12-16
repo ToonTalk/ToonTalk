@@ -1550,7 +1550,7 @@ window.TOONTALK.widget = (function (TT) {
             var new_continuation, animate_backside_appearance,
                 backside_element, frontside_element, parent, $frontside_ancestor_that_is_backside_element, backside_widgets,
                 $frontside_ancestor_before_backside_element, frontside_ancestor_before_backside_element, ancestor_that_owns_backside_element,
-                final_left, final_top,
+                final_left, final_top, team_area,
                 frontside_offset, backside_width, frontside_height,
                 container_offset, container_width;
             if (backside && TT.UTILITIES.visible_element(backside.get_element())) {
@@ -1617,7 +1617,14 @@ window.TOONTALK.widget = (function (TT) {
             $(backside_element).css({left: frontside_offset.left-container_offset.left,
                                      top:  frontside_offset.top -container_offset.top,
                                      opacity: .01});
-            if ($frontside_ancestor_that_is_backside_element.length > 0) {
+            ancestor_that_owns_backside_element = TT.UTILITIES.widget_side_of_jquery($frontside_ancestor_that_is_backside_element);
+            team_area = ancestor_that_owns_backside_element &&
+                        ancestor_that_owns_backside_element.get_team_area_for &&
+                        ancestor_that_owns_backside_element.get_team_area_for(backside);
+            if (team_area) {
+                // the backside of the next robot in a team goes under that robot (issue #511)
+                team_area.appendChild(backside_element);
+            } else if ($frontside_ancestor_that_is_backside_element.length > 0) {
                 $frontside_ancestor_that_is_backside_element.get(0).appendChild(backside_element);
             } else {
                 // by appending the backside to the front when the front is a top-level resource
@@ -1625,7 +1632,6 @@ window.TOONTALK.widget = (function (TT) {
                 $(backside_element).css({textAlign: 'left'});
                 frontside_element.appendChild(backside_element);
             }
-            ancestor_that_owns_backside_element = TT.UTILITIES.widget_side_of_jquery($frontside_ancestor_that_is_backside_element);
             if (ancestor_that_owns_backside_element) {
                 ancestor_that_owns_backside_element.add_backside_widget(backside);
             }
@@ -1662,7 +1668,8 @@ window.TOONTALK.widget = (function (TT) {
                             widget_side_element = widget_side.get_element(true);
                             widget_side_element.remove(); // added this after seeing HierarchyRequestError in Sentry log (still occurs...)
                             try {
-                                backside_element.appendChild(widget_side_element);
+                                // usually added to backside_element but the backside of the next robot in a team goes under that robot
+                                backside.add_backside_widget_element(widget_side, widget_side_element);
                             } catch (e) {
                                 TT.UTILITIES.report_internal_error("A backside is contained in one its backside widgets. This makes no sense. " +
                                                                    this + " should not be part of " + widget_side + ". " + e + " In open_backside. ");
