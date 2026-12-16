@@ -2325,6 +2325,7 @@ window.TOONTALK.UTILITIES =
                         backside = widget.get_backside(true);
                         backside_element = backside.get_element();
                         $(element).replaceWith(backside_element);
+                        $(backside_element).before("<div class='toontalk-room-for-work-area-buttons'></div>");
                         // use JQuery css directly rather than set_css since that does processing
                         // of plain text widgets appropriate only for frontside
                         $(backside_element).css({width:  widget.json_view ? widget.json_view.backside_width  : json.view.backside_width,

@@ -162,8 +162,11 @@ html {
     position: relative;
     min-width:  initial;
     min-height: initial;
-    /* room for its green flag, stop sign, and other buttons so they don't cover what is above it in the page */
-    margin-top: 52px;
+}
+/* room above a work area on a page for its green flag, stop sign, and other buttons so they don't cover what is above it
+   a margin on the work area itself would do this but jQuery's position() leaves margins out so things placed in it would be off */
+.toontalk-room-for-work-area-buttons {
+    height: 52px;
 }
 .toontalk-top-level-frontside {
 /* 	TODO: determine if this is obsolete */
