@@ -957,6 +957,64 @@ window.TOONTALK.box = (function (TT) {
         }
     };
 
+    box.break_after = function (number_of_holes) {
+        // breaks this box in two the way desktop ToonTalk does when a box is dropped on a number (issue #501)
+        // this box keeps its first number_of_holes holes and the others go into a new box that is returned
+        var size = this.get_size();
+        var name = this.get_name();
+        var horizontal = this.get_horizontal();
+        var frontside_element = this.get_frontside_element();
+        var rest = TT.box.create(size-number_of_holes, horizontal);
+        var minimum_size = 20; // so a box with no holes can still be seen and picked up
+        var width, height, resize, i, contents;
+        if (this.saved_width > 0) {
+            // e.g. saved when a robot picked it up -- otherwise the robot would give the part it keeps
+            // the size of the whole box after dropping it
+            this.restore_dimensions();
+        }
+        if (frontside_element) {
+            // not this.visible() since a box in a robot's hand isn't but it still has a size
+            width  = $(frontside_element).width()  || parseFloat(frontside_element.style.width);
+            height = $(frontside_element).height() || parseFloat(frontside_element.style.height);
+            resize = width > 0 && height > 0;
+        }
+        for (i = number_of_holes; i < size; i++) {
+            contents = this.get_hole_contents(i);
+            if (contents) {
+                // take it out first since that forgets its parent
+                this.set_hole(i, undefined);
+                rest.set_hole(i-number_of_holes, contents);
+            }
+        }
+        if (name) {
+            // the labels of the holes -- each ends with a ';'
+            rest.set_name(name.split(";").slice(number_of_holes, size).map(function (label) {
+                                                                             return label + ";";
+                                                                         }).join(""));
+            this.set_name(name.split(";").slice(0, number_of_holes).map(function (label) {
+                                                                         return label + ";";
+                                                                     }).join(""));
+        }
+        this.set_size(number_of_holes, true);
+        if (resize) {
+            // each part is as big as its share of the holes
+            if (horizontal) {
+                $(frontside_element).css({width: Math.max(minimum_size, width*number_of_holes/size)});
+                rest.saved_width  = Math.max(minimum_size, width*(size-number_of_holes)/size);
+                rest.saved_height = height;
+            } else {
+                $(frontside_element).css({height: Math.max(minimum_size, height*number_of_holes/size)});
+                rest.saved_width  = width;
+                rest.saved_height = Math.max(minimum_size, height*(size-number_of_holes)/size);
+            }
+            this.rerender();
+        } else {
+            // the new box gets the default size for its holes when it is shown
+            rest.saved_width = rest.saved_height = undefined;
+        }
+        return rest;
+    };
+
     box.get_index_of = function (part) {
         // parent should be a hole
         return part.get_parent_of_frontside() && part.get_parent_of_frontside().get_index && part.get_parent_of_frontside().get_index();

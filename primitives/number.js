@@ -1074,9 +1074,107 @@ window.TOONTALK.number = (function () {
          }
      };
 
+    number.break_box = function (box, options) {
+        // as in desktop ToonTalk a box dropped on a number breaks in two (issue #501)
+        // the box keeps as many holes as the number says and the others go into a new box next to it
+        // only a number lying on a backside (e.g. the work area) does this, not one in a box
+        var backside = this.get_parent_of_frontside();
+        var size = box.get_size();
+        var number_of_holes, rest, box_element, rest_element, number_element, backside_element, error;
+        if (!backside || !backside.is_backside()) {
+            return false;
+        }
+        number_of_holes = this.to_float();
+        if (!this.is_integer() || number_of_holes < 0 || number_of_holes > size) {
+            if (options.event && options.event.toontalk_box_did_not_break) {
+                // already explained -- this is the same drop being offered again
+                return false;
+            }
+            if (!this.is_integer() || number_of_holes < 0) {
+                error = "A box can only be broken in two by a whole number that isn't negative. " + this + " isn't.";
+            } else {
+                error = "The box has only " + size + " hole" + (size === 1 ? "" : "s") + " so it can't be broken after " + this + " holes.";
+            }
+            if (options.robot) {
+                error += " Caused by the robot who " + options.robot;
+            }
+            TT.UTILITIES.display_message(error);
+            if (options.event) {
+                // it lands on the work area as it did before
+                options.event.toontalk_box_did_not_break = true;
+                return false;
+            }
+            // a robot's box is left where the number is
+            backside.widget_side_dropped_on_me(box, {robot: options.robot, ignore_training: true});
+            return true;
+        }
+        if (options.event && this.robot_in_training()) {
+            this.robot_in_training().dropped_on(box, this);
+        }
+        // the box lands where it was dropped on the backside the number is on
+        backside.widget_side_dropped_on_me(box, {event: options.event, robot: options.robot, ignore_training: true});
+        if (number_of_holes === size) {
+            // nothing to break off
+            return true;
+        }
+        rest = box.break_after(number_of_holes);
+        // the new box can be used by the robot's later steps
+        if (options.robot) {
+            options.robot.add_newly_created_widget(rest);
+        }
+        if (options.event && this.robot_in_training()) {
+            this.robot_in_training().add_newly_created_widget(rest);
+        }
+        backside.widget_side_dropped_on_me(rest, {ignore_training: true});
+        box_element = box.get_frontside_element();
+        if (backside.visible() && box_element) {
+            number_element   = this.get_frontside_element();
+            backside_element = backside.get_element();
+            if (options.robot && number_element && number_element.parentElement === box_element.parentElement) {
+                // a robot leaves it where the number is (as a user's drop does) rather than where the robot stands
+                $(box_element).css({left: number_element.offsetLeft,
+                                    top:  number_element.offsetTop});
+            }
+            // keep it inside what it is on so both parts can be seen (desktop ToonTalk does this too)
+            $(box_element).css({left: Math.max(0, Math.min(box_element.offsetLeft, backside_element.clientWidth -box_element.offsetWidth)),
+                                top:  Math.max(0, Math.min(box_element.offsetTop,  backside_element.clientHeight-box_element.offsetHeight))});
+            // just after the part that was kept
+            rest_element = rest.get_frontside_element(true);
+            if (box.get_horizontal()) {
+                $(rest_element).css({left:   box_element.offsetLeft+box_element.offsetWidth+6,
+                                     top:    box_element.offsetTop,
+                                     width:  rest.saved_width,
+                                     height: rest.saved_height});
+            } else {
+                $(rest_element).css({left:   box_element.offsetLeft,
+                                     top:    box_element.offsetTop+box_element.offsetHeight+6,
+                                     width:  rest.saved_width,
+                                     height: rest.saved_height});
+            }
+            rest.rerender();
+            if (TT.sounds && (options.event || (options.robot && options.robot.visible()))) {
+                // desktop ToonTalk plays a click as the box cracks
+                TT.sounds.click.play();
+            }
+        }
+        if (options.event) {
+            box.backup_all();
+        }
+        return true;
+    };
+
     number.number_dropped_on_me_semantics = function (other_number, options) {
+        var number_of_holes;
         if (options && options.event && this.robot_in_training()) {
             this.robot_in_training().dropped_on(other_number, this);
+        }
+        if (other_number.is_box()) {
+            // a box smashed into an erased number (issue #501) -- see widget_side_dropped_on_me
+            number_of_holes = other_number.get_size();
+            other_number.remove({remove_backside: true});
+            this.set_erased(false);
+            this.set_value(bigrat.fromInteger(number_of_holes), true);
+            return this;
         }
         if (other_number.get_approximate()) {
             this.set_approximate(true);
@@ -1109,6 +1207,17 @@ window.TOONTALK.number = (function () {
         if (side_of_other.number_dropped_on_me) {
             // this can happen if this number is on a nest
             return this.number_dropped_on_me(side_of_other, options);
+        }
+        if (!side_of_other.is_backside() && side_of_other.is_box()) {
+            // as in desktop ToonTalk (issue #501)
+            if (this.get_erased()) {
+                // Bammer smashes the box into the number which becomes how many holes the box had
+                // (see number_dropped_on_me_semantics)
+                return this.number_dropped_on_me(side_of_other, options);
+            }
+            if (this.break_box(side_of_other, options)) {
+                return true;
+            }
         }
         frontside_element_of_other = side_of_other.get_frontside_element();
         if (frontside_element_of_other) {

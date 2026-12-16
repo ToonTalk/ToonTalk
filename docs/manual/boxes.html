@@ -306,6 +306,203 @@ Try it:
 You can also drop a number in the input area for the number of holes.
 As always in ToonTalk whatever you can do you can also train a <a href='robots.html'>robot</a> to do.
 </p>
+<h3>Breaking a box in two</h3>
+<p>
+If you drop a box on a number then the box breaks in two.
+The number says how many holes stay in the box.
+The rest of the holes, and whatever is in them, become a new box right next to it.
+The number stays where it was.
+Try dropping the box on the <b>3</b> and then dropping the bigger part on the <b>1</b>:
+</p>
+<br>
+<div class='toontalk-json' translate='no'>{
+  "semantic": {
+    "type": "top_level",
+    "backside_widgets": [
+      {
+        "widget": {
+          "semantic": {
+            "type": "box",
+            "size": 4,
+            "contents": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "number",
+                    "operator": "+",
+                    "numerator": [
+                      "1"
+                    ],
+                    "denominator": [
+                      "1"
+                    ],
+                    "format": "mixed_number"
+                  },
+                  "view": {},
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "number",
+                    "operator": "+",
+                    "numerator": [
+                      "2"
+                    ],
+                    "denominator": [
+                      "1"
+                    ],
+                    "format": "mixed_number"
+                  },
+                  "view": {},
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "number",
+                    "operator": "+",
+                    "numerator": [
+                      "3"
+                    ],
+                    "denominator": [
+                      "1"
+                    ],
+                    "format": "mixed_number"
+                  },
+                  "view": {},
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "number",
+                    "operator": "+",
+                    "numerator": [
+                      "4"
+                    ],
+                    "denominator": [
+                      "1"
+                    ],
+                    "format": "mixed_number"
+                  },
+                  "view": {},
+                  "version": 1
+                }
+              }
+            ],
+            "horizontal": true
+          },
+          "view": {
+            "frontside_width": 340,
+            "frontside_height": 80,
+            "frontside_left": 200,
+            "frontside_top": 170
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "number",
+            "operator": "+",
+            "numerator": [
+              "3"
+            ],
+            "denominator": [
+              "1"
+            ],
+            "format": "mixed_number"
+          },
+          "view": {
+            "frontside_width": 76,
+            "frontside_height": 55,
+            "frontside_left": 30,
+            "frontside_top": 20
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "number",
+            "operator": "+",
+            "numerator": [
+              "1"
+            ],
+            "denominator": [
+              "1"
+            ],
+            "format": "mixed_number"
+          },
+          "view": {
+            "frontside_width": 76,
+            "frontside_height": 55,
+            "frontside_left": 30,
+            "frontside_top": 170
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "number",
+            "operator": "+",
+            "numerator": [
+              "0"
+            ],
+            "denominator": [
+              "1"
+            ],
+            "format": "mixed_number",
+            "erased": true
+          },
+          "view": {
+            "frontside_width": 76,
+            "frontside_height": 55,
+            "frontside_left": 30,
+            "frontside_top": 320
+          },
+          "version": 1
+        }
+      }
+    ]
+  },
+  "view": {
+    "background_color": "rgba(245, 240, 240, 0.941176)",
+    "frontside_width": 0,
+    "frontside_height": 0,
+    "backside_width": 705,
+    "backside_height": 400,
+    "backside_geometry": {
+      "x_scale": 1,
+      "y_scale": 1,
+      "original_width": 705,
+      "original_height": 400
+    },
+    "backside": true
+  },
+  "version": 1
+}</div>
+<p>
+This only works when the number is lying on a work area (not when it is in a box).
+A box can't be broken by a number that is negative, that isn't a whole number, or that is bigger than the number of holes in the box.
+</p>
+<p>
+If you drop a box on a number that <a href='vacuum.html'>Dusty the Vacuum</a> has erased (the blank one at the bottom)
+then the number becomes the number of holes in the box.
+The box is used up so make a copy of it first if you still need it.
+</p>
+<p>
+These are the same as in the desktop version of ToonTalk and you can train a <a href='robots.html'>robot</a> to do either of them.
+The <b>split box</b> and <b>count holes</b> <a href='function-birds.html'>function birds</a> can do these things too.
+</p>
 <h3>Changing the size of a box</h3>
 <p>
 You can change the size of a box by dragging the edges.
