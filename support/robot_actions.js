@@ -193,10 +193,17 @@ window.TOONTALK.actions =
                         // may not have parent if stopped
                         robot.get_parent_of_frontside().get_frontside_element(true).appendChild(frontside_element);
                     }
-                    TT.UTILITIES.animate_to_absolute_position(frontside_element,
-                                                              robot_home,
-                                                              continuation,
-                                                              robot && robot.transform_animation_speed(TT.animation_settings.ROBOT_ANIMATION_SPEED));
+                    if ($(frontside_element).is(":visible")) {
+                        TT.UTILITIES.animate_to_absolute_position(frontside_element,
+                                                                  robot_home,
+                                                                  continuation,
+                                                                  robot && robot.transform_animation_speed(TT.animation_settings.ROBOT_ANIMATION_SPEED));
+                    } else {
+                        // e.g. a team member whose home is on the back of the first robot after that backside has closed
+                        // where it is can't be measured (it is taken to be the top left corner of the page)
+                        // so animating it home could take minutes and the team would wait all that time (issue #506)
+                        continuation();
+                    }
                 } else {
                     robot.set_animating(false);
                     continuation();

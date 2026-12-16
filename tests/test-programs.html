@@ -29394,5 +29394,1027 @@ top level widget
     "%3Cp%20class%3DMsoNormal%3E%3Cb%3E%3Cspan%20lang%3DEN%20style%3D'font-size%3A16.0pt%3Bline-height%3A107%25%3B%0D%0Amso-ascii-font-family%3ACalibri%3Bmso-hansi-font-family%3ACalibri%3Bmso-bidi-font-family%3A%0D%0ACalibri%3Bcolor%3A%239B00D3%3Bbackground%3Ayellow%3Bmso-highlight%3Ayellow%3Bmso-ansi-language%3A%0D%0AEN'%3EClick%20for%20a%20hint%3C%2Fspan%3E%3C%2Fb%3E%3Co%3Ap%3E%3C%2Fo%3Ap%3E%3C%2Fp%3E"
   ]
 }</div></div>
+<p>A score keeper: its robots take 'change' and 'get' messages off the nest in its box. Should end with 3 in the box, 5 on the first nest, and 3 on the second (watched):</p>
+<div class='toontalk-json notranslate' translate='no' style='display:none'>
+This will be replaced by a work area containing a score keeper.
+top level widget
+<div style='display:none;'>{
+  "semantic": {
+    "type": "top_level",
+    "backside_widgets": [
+      {
+        "widget": {
+          "shared_widget_index": 0
+        }
+      },
+      {
+        "widget": {
+          "shared_widget_index": 0
+        },
+        "is_backside": true
+      },
+      {
+        "widget": {
+          "shared_widget_index": 2
+        }
+      },
+      {
+        "widget": {
+          "shared_widget_index": 3
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "bird",
+            "nest": {
+              "shared_widget_index": 1
+            }
+          },
+          "view": {
+            "frontside_left": 290,
+            "frontside_top": 20
+          },
+          "version": 1
+        }
+      }
+    ]
+  },
+  "view": {
+    "background_color": "rgb(245, 240, 240)",
+    "backside_width": 760,
+    "backside_height": 420
+  },
+  "version": 1,
+  "shared_widgets": [
+    {
+      "semantic": {
+        "type": "box",
+        "size": 2,
+        "horizontal": true,
+        "contents": [
+          {
+            "widget": {
+              "semantic": {
+                "type": "number",
+                "operator": "+",
+                "numerator": "0",
+                "denominator": "1",
+                "format": "improper_fraction"
+              },
+              "version": 1
+            }
+          },
+          {
+            "widget": {
+              "shared_widget_index": 1
+            }
+          }
+        ],
+        "backside_widgets": [
+          {
+            "widget": {
+              "semantic": {
+                "type": "robot",
+                "speed": 1,
+                "frontside_conditions": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 2,
+                    "horizontal": true,
+                    "contents": [
+                      {
+                        "widget": {
+                          "semantic": {
+                            "type": "number",
+                            "operator": "+",
+                            "numerator": "0",
+                            "denominator": "1",
+                            "format": "improper_fraction",
+                            "erased": true
+                          },
+                          "version": 1
+                        }
+                      },
+                      {
+                        "widget": {
+                          "semantic": {
+                            "type": "box",
+                            "size": 2,
+                            "horizontal": true,
+                            "contents": [
+                              {
+                                "widget": {
+                                  "semantic": {
+                                    "type": "element",
+                                    "html": "change",
+                                    "attributes": [],
+                                    "attribute_values": []
+                                  },
+                                  "version": 1
+                                }
+                              },
+                              {
+                                "widget": {
+                                  "semantic": {
+                                    "type": "number",
+                                    "operator": "+",
+                                    "numerator": "0",
+                                    "denominator": "1",
+                                    "format": "improper_fraction",
+                                    "erased": true
+                                  },
+                                  "version": 1
+                                }
+                              }
+                            ]
+                          },
+                          "version": 1
+                        }
+                      }
+                    ]
+                  },
+                  "version": 1
+                },
+                "body": {
+                  "type": "body",
+                  "steps": [
+                    {
+                      "type": "robot_action",
+                      "action_name": "pick up",
+                      "path": {
+                        "type": "path.to_entire_context",
+                        "next_path": {
+                          "type": "box_path",
+                          "index": 1,
+                          "next_path": {
+                            "type": "path.to_widget_on_nest",
+                            "next_path": {
+                              "type": "box_path",
+                              "index": 1,
+                              "removing_widget": true
+                            }
+                          }
+                        }
+                      },
+                      "additional_info": {
+                        "time": 1000
+                      }
+                    },
+                    {
+                      "type": "robot_action",
+                      "action_name": "drop it on",
+                      "path": {
+                        "type": "path.to_entire_context",
+                        "next_path": {
+                          "type": "box_path",
+                          "index": 0
+                        }
+                      },
+                      "additional_info": {
+                        "time": 1000
+                      }
+                    },
+                    {
+                      "type": "robot_action",
+                      "action_name": "remove",
+                      "path": {
+                        "type": "path.to_entire_context",
+                        "next_path": {
+                          "type": "box_path",
+                          "index": 1,
+                          "next_path": {
+                            "type": "path.to_widget_on_nest",
+                            "removing_widget": true
+                          }
+                        }
+                      },
+                      "additional_info": {
+                        "time": 1000
+                      }
+                    }
+                  ]
+                },
+                "name": "change",
+                "description": "a robot who adds the number in a 'change' message to the score.",
+                "next_robot": {
+                  "semantic": {
+                    "type": "robot",
+                    "speed": 1,
+                    "frontside_conditions": {
+                      "semantic": {
+                        "type": "box",
+                        "size": 2,
+                        "horizontal": true,
+                        "contents": [
+                          {
+                            "widget": {
+                              "semantic": {
+                                "type": "number",
+                                "operator": "+",
+                                "numerator": "0",
+                                "denominator": "1",
+                                "format": "improper_fraction",
+                                "erased": true
+                              },
+                              "version": 1
+                            }
+                          },
+                          {
+                            "widget": {
+                              "semantic": {
+                                "type": "box",
+                                "size": 2,
+                                "horizontal": true,
+                                "contents": [
+                                  {
+                                    "widget": {
+                                      "semantic": {
+                                        "type": "element",
+                                        "html": "get",
+                                        "attributes": [],
+                                        "attribute_values": []
+                                      },
+                                      "version": 1
+                                    }
+                                  },
+                                  {
+                                    "widget": {
+                                      "semantic": {
+                                        "type": "bird"
+                                      },
+                                      "version": 1
+                                    }
+                                  }
+                                ]
+                              },
+                              "version": 1
+                            }
+                          }
+                        ]
+                      },
+                      "version": 1
+                    },
+                    "body": {
+                      "type": "body",
+                      "steps": [
+                        {
+                          "type": "robot_action",
+                          "action_name": "pick up a copy of",
+                          "path": {
+                            "type": "path.to_entire_context",
+                            "next_path": {
+                              "type": "box_path",
+                              "index": 0
+                            }
+                          },
+                          "additional_info": {
+                            "time": 1000
+                          }
+                        },
+                        {
+                          "type": "robot_action",
+                          "action_name": "drop it on",
+                          "path": {
+                            "type": "path.to_entire_context",
+                            "next_path": {
+                              "type": "box_path",
+                              "index": 1,
+                              "next_path": {
+                                "type": "path.to_widget_on_nest",
+                                "next_path": {
+                                  "type": "box_path",
+                                  "index": 1
+                                }
+                              }
+                            }
+                          },
+                          "additional_info": {
+                            "time": 1000
+                          }
+                        },
+                        {
+                          "type": "robot_action",
+                          "action_name": "remove",
+                          "path": {
+                            "type": "path.to_entire_context",
+                            "next_path": {
+                              "type": "box_path",
+                              "index": 1,
+                              "next_path": {
+                                "type": "path.to_widget_on_nest",
+                                "removing_widget": true
+                              }
+                            }
+                          },
+                          "additional_info": {
+                            "time": 1000
+                          }
+                        }
+                      ]
+                    },
+                    "name": "get",
+                    "description": "a robot who gives a copy of the score to the bird in a 'get' message."
+                  },
+                  "version": 1
+                }
+              },
+              "view": {
+                "frontside_left": 360,
+                "frontside_top": 40
+              },
+              "version": 1
+            }
+          }
+        ]
+      },
+      "view": {
+        "frontside_left": 20,
+        "frontside_top": 20,
+        "backside_left": 20,
+        "backside_top": 180
+      },
+      "version": 1
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [
+          {
+            "widget": {
+              "semantic": {
+                "type": "box",
+                "size": 2,
+                "horizontal": true,
+                "contents": [
+                  {
+                    "widget": {
+                      "semantic": {
+                        "type": "element",
+                        "html": "change",
+                        "attributes": [],
+                        "attribute_values": []
+                      },
+                      "version": 1
+                    }
+                  },
+                  {
+                    "widget": {
+                      "semantic": {
+                        "type": "number",
+                        "operator": "+",
+                        "numerator": "5",
+                        "denominator": "1",
+                        "format": "improper_fraction"
+                      },
+                      "version": 1
+                    }
+                  }
+                ]
+              },
+              "version": 1
+            }
+          },
+          {
+            "widget": {
+              "semantic": {
+                "type": "box",
+                "size": 2,
+                "horizontal": true,
+                "contents": [
+                  {
+                    "widget": {
+                      "semantic": {
+                        "type": "element",
+                        "html": "get",
+                        "attributes": [],
+                        "attribute_values": []
+                      },
+                      "version": 1
+                    }
+                  },
+                  {
+                    "widget": {
+                      "semantic": {
+                        "type": "bird",
+                        "nest": {
+                          "shared_widget_index": 2
+                        }
+                      },
+                      "version": 1
+                    }
+                  }
+                ]
+              },
+              "version": 1
+            }
+          },
+          {
+            "widget": {
+              "semantic": {
+                "type": "box",
+                "size": 2,
+                "horizontal": true,
+                "contents": [
+                  {
+                    "widget": {
+                      "semantic": {
+                        "type": "element",
+                        "html": "change",
+                        "attributes": [],
+                        "attribute_values": []
+                      },
+                      "version": 1
+                    }
+                  },
+                  {
+                    "widget": {
+                      "semantic": {
+                        "type": "number",
+                        "operator": "+",
+                        "numerator": "-2",
+                        "denominator": "1",
+                        "format": "improper_fraction"
+                      },
+                      "version": 1
+                    }
+                  }
+                ]
+              },
+              "version": 1
+            }
+          },
+          {
+            "widget": {
+              "semantic": {
+                "type": "box",
+                "size": 2,
+                "horizontal": true,
+                "contents": [
+                  {
+                    "widget": {
+                      "semantic": {
+                        "type": "element",
+                        "html": "get",
+                        "attributes": [],
+                        "attribute_values": []
+                      },
+                      "version": 1
+                    }
+                  },
+                  {
+                    "widget": {
+                      "semantic": {
+                        "type": "bird",
+                        "nest": {
+                          "shared_widget_index": 3
+                        }
+                      },
+                      "version": 1
+                    }
+                  }
+                ]
+              },
+              "version": 1
+            }
+          }
+        ],
+        "guid": "score_keeper_watched_nest_1"
+      },
+      "version": 1
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "score_keeper_watched_nest_2"
+      },
+      "version": 1,
+      "view": {
+        "frontside_left": 420,
+        "frontside_top": 20
+      }
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "score_keeper_watched_nest_3"
+      },
+      "version": 1,
+      "view": {
+        "frontside_left": 560,
+        "frontside_top": 20
+      }
+    }
+  ]
+}</div></div>
+<p>A score keeper: its robots take 'change' and 'get' messages off the nest in its box. Should end with 3 in the box, 5 on the first nest, and 3 on the second (unwatched):</p>
+<div class='toontalk-json notranslate' translate='no' style='display:none'>
+This will be replaced by a work area containing a score keeper.
+top level widget
+<div style='display:none;'>{
+  "semantic": {
+    "type": "top_level",
+    "backside_widgets": [
+      {
+        "widget": {
+          "shared_widget_index": 0
+        }
+      },
+      {
+        "widget": {
+          "shared_widget_index": 2
+        }
+      },
+      {
+        "widget": {
+          "shared_widget_index": 3
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "bird",
+            "nest": {
+              "shared_widget_index": 1
+            }
+          },
+          "view": {
+            "frontside_left": 290,
+            "frontside_top": 20
+          },
+          "version": 1
+        }
+      }
+    ]
+  },
+  "view": {
+    "background_color": "rgb(245, 240, 240)",
+    "backside_width": 760,
+    "backside_height": 160
+  },
+  "version": 1,
+  "shared_widgets": [
+    {
+      "semantic": {
+        "type": "box",
+        "size": 2,
+        "horizontal": true,
+        "contents": [
+          {
+            "widget": {
+              "semantic": {
+                "type": "number",
+                "operator": "+",
+                "numerator": "0",
+                "denominator": "1",
+                "format": "improper_fraction"
+              },
+              "version": 1
+            }
+          },
+          {
+            "widget": {
+              "shared_widget_index": 1
+            }
+          }
+        ],
+        "backside_widgets": [
+          {
+            "widget": {
+              "semantic": {
+                "type": "robot",
+                "speed": 1,
+                "frontside_conditions": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 2,
+                    "horizontal": true,
+                    "contents": [
+                      {
+                        "widget": {
+                          "semantic": {
+                            "type": "number",
+                            "operator": "+",
+                            "numerator": "0",
+                            "denominator": "1",
+                            "format": "improper_fraction",
+                            "erased": true
+                          },
+                          "version": 1
+                        }
+                      },
+                      {
+                        "widget": {
+                          "semantic": {
+                            "type": "box",
+                            "size": 2,
+                            "horizontal": true,
+                            "contents": [
+                              {
+                                "widget": {
+                                  "semantic": {
+                                    "type": "element",
+                                    "html": "change",
+                                    "attributes": [],
+                                    "attribute_values": []
+                                  },
+                                  "version": 1
+                                }
+                              },
+                              {
+                                "widget": {
+                                  "semantic": {
+                                    "type": "number",
+                                    "operator": "+",
+                                    "numerator": "0",
+                                    "denominator": "1",
+                                    "format": "improper_fraction",
+                                    "erased": true
+                                  },
+                                  "version": 1
+                                }
+                              }
+                            ]
+                          },
+                          "version": 1
+                        }
+                      }
+                    ]
+                  },
+                  "version": 1
+                },
+                "body": {
+                  "type": "body",
+                  "steps": [
+                    {
+                      "type": "robot_action",
+                      "action_name": "pick up",
+                      "path": {
+                        "type": "path.to_entire_context",
+                        "next_path": {
+                          "type": "box_path",
+                          "index": 1,
+                          "next_path": {
+                            "type": "path.to_widget_on_nest",
+                            "next_path": {
+                              "type": "box_path",
+                              "index": 1,
+                              "removing_widget": true
+                            }
+                          }
+                        }
+                      },
+                      "additional_info": {
+                        "time": 1000
+                      }
+                    },
+                    {
+                      "type": "robot_action",
+                      "action_name": "drop it on",
+                      "path": {
+                        "type": "path.to_entire_context",
+                        "next_path": {
+                          "type": "box_path",
+                          "index": 0
+                        }
+                      },
+                      "additional_info": {
+                        "time": 1000
+                      }
+                    },
+                    {
+                      "type": "robot_action",
+                      "action_name": "remove",
+                      "path": {
+                        "type": "path.to_entire_context",
+                        "next_path": {
+                          "type": "box_path",
+                          "index": 1,
+                          "next_path": {
+                            "type": "path.to_widget_on_nest",
+                            "removing_widget": true
+                          }
+                        }
+                      },
+                      "additional_info": {
+                        "time": 1000
+                      }
+                    }
+                  ]
+                },
+                "name": "change",
+                "description": "a robot who adds the number in a 'change' message to the score.",
+                "next_robot": {
+                  "semantic": {
+                    "type": "robot",
+                    "speed": 1,
+                    "frontside_conditions": {
+                      "semantic": {
+                        "type": "box",
+                        "size": 2,
+                        "horizontal": true,
+                        "contents": [
+                          {
+                            "widget": {
+                              "semantic": {
+                                "type": "number",
+                                "operator": "+",
+                                "numerator": "0",
+                                "denominator": "1",
+                                "format": "improper_fraction",
+                                "erased": true
+                              },
+                              "version": 1
+                            }
+                          },
+                          {
+                            "widget": {
+                              "semantic": {
+                                "type": "box",
+                                "size": 2,
+                                "horizontal": true,
+                                "contents": [
+                                  {
+                                    "widget": {
+                                      "semantic": {
+                                        "type": "element",
+                                        "html": "get",
+                                        "attributes": [],
+                                        "attribute_values": []
+                                      },
+                                      "version": 1
+                                    }
+                                  },
+                                  {
+                                    "widget": {
+                                      "semantic": {
+                                        "type": "bird"
+                                      },
+                                      "version": 1
+                                    }
+                                  }
+                                ]
+                              },
+                              "version": 1
+                            }
+                          }
+                        ]
+                      },
+                      "version": 1
+                    },
+                    "body": {
+                      "type": "body",
+                      "steps": [
+                        {
+                          "type": "robot_action",
+                          "action_name": "pick up a copy of",
+                          "path": {
+                            "type": "path.to_entire_context",
+                            "next_path": {
+                              "type": "box_path",
+                              "index": 0
+                            }
+                          },
+                          "additional_info": {
+                            "time": 1000
+                          }
+                        },
+                        {
+                          "type": "robot_action",
+                          "action_name": "drop it on",
+                          "path": {
+                            "type": "path.to_entire_context",
+                            "next_path": {
+                              "type": "box_path",
+                              "index": 1,
+                              "next_path": {
+                                "type": "path.to_widget_on_nest",
+                                "next_path": {
+                                  "type": "box_path",
+                                  "index": 1
+                                }
+                              }
+                            }
+                          },
+                          "additional_info": {
+                            "time": 1000
+                          }
+                        },
+                        {
+                          "type": "robot_action",
+                          "action_name": "remove",
+                          "path": {
+                            "type": "path.to_entire_context",
+                            "next_path": {
+                              "type": "box_path",
+                              "index": 1,
+                              "next_path": {
+                                "type": "path.to_widget_on_nest",
+                                "removing_widget": true
+                              }
+                            }
+                          },
+                          "additional_info": {
+                            "time": 1000
+                          }
+                        }
+                      ]
+                    },
+                    "name": "get",
+                    "description": "a robot who gives a copy of the score to the bird in a 'get' message."
+                  },
+                  "version": 1
+                }
+              },
+              "view": {
+                "frontside_left": 360,
+                "frontside_top": 40
+              },
+              "version": 1
+            }
+          }
+        ]
+      },
+      "view": {
+        "frontside_left": 20,
+        "frontside_top": 20
+      },
+      "version": 1
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [
+          {
+            "widget": {
+              "semantic": {
+                "type": "box",
+                "size": 2,
+                "horizontal": true,
+                "contents": [
+                  {
+                    "widget": {
+                      "semantic": {
+                        "type": "element",
+                        "html": "change",
+                        "attributes": [],
+                        "attribute_values": []
+                      },
+                      "version": 1
+                    }
+                  },
+                  {
+                    "widget": {
+                      "semantic": {
+                        "type": "number",
+                        "operator": "+",
+                        "numerator": "5",
+                        "denominator": "1",
+                        "format": "improper_fraction"
+                      },
+                      "version": 1
+                    }
+                  }
+                ]
+              },
+              "version": 1
+            }
+          },
+          {
+            "widget": {
+              "semantic": {
+                "type": "box",
+                "size": 2,
+                "horizontal": true,
+                "contents": [
+                  {
+                    "widget": {
+                      "semantic": {
+                        "type": "element",
+                        "html": "get",
+                        "attributes": [],
+                        "attribute_values": []
+                      },
+                      "version": 1
+                    }
+                  },
+                  {
+                    "widget": {
+                      "semantic": {
+                        "type": "bird",
+                        "nest": {
+                          "shared_widget_index": 2
+                        }
+                      },
+                      "version": 1
+                    }
+                  }
+                ]
+              },
+              "version": 1
+            }
+          },
+          {
+            "widget": {
+              "semantic": {
+                "type": "box",
+                "size": 2,
+                "horizontal": true,
+                "contents": [
+                  {
+                    "widget": {
+                      "semantic": {
+                        "type": "element",
+                        "html": "change",
+                        "attributes": [],
+                        "attribute_values": []
+                      },
+                      "version": 1
+                    }
+                  },
+                  {
+                    "widget": {
+                      "semantic": {
+                        "type": "number",
+                        "operator": "+",
+                        "numerator": "-2",
+                        "denominator": "1",
+                        "format": "improper_fraction"
+                      },
+                      "version": 1
+                    }
+                  }
+                ]
+              },
+              "version": 1
+            }
+          },
+          {
+            "widget": {
+              "semantic": {
+                "type": "box",
+                "size": 2,
+                "horizontal": true,
+                "contents": [
+                  {
+                    "widget": {
+                      "semantic": {
+                        "type": "element",
+                        "html": "get",
+                        "attributes": [],
+                        "attribute_values": []
+                      },
+                      "version": 1
+                    }
+                  },
+                  {
+                    "widget": {
+                      "semantic": {
+                        "type": "bird",
+                        "nest": {
+                          "shared_widget_index": 3
+                        }
+                      },
+                      "version": 1
+                    }
+                  }
+                ]
+              },
+              "version": 1
+            }
+          }
+        ],
+        "guid": "score_keeper_unwatched_nest_1"
+      },
+      "version": 1
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "score_keeper_unwatched_nest_2"
+      },
+      "version": 1,
+      "view": {
+        "frontside_left": 420,
+        "frontside_top": 20
+      }
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "score_keeper_unwatched_nest_3"
+      },
+      "version": 1,
+      "view": {
+        "frontside_left": 560,
+        "frontside_top": 20
+      }
+    }
+  ]
+}</div></div>
 </body>
 </html>

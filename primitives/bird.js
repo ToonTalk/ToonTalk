@@ -1136,8 +1136,16 @@ window.TOONTALK.nest = (function (TT) {
                 this.to_run_when_unlocked = [listener];
             }
         };
-        new_nest.removed_from_container = function (part_side, event, report_error_if_nothing_removed) {
-            var removed = contents.shift();
+        new_nest.removed_from_container = function (part_side, event, report_error_if_nothing_removed, ignore_if_not_on_top) {
+            var removed;
+            if (ignore_if_not_on_top && part_side &&
+                !(contents.length > 0 && (contents[0] === part_side || contents[0].dereference() === part_side))) {
+                // a watched robot that vacuums up what is on the nest removes it during the step
+                // and then again when the step ends -- the second time it is no longer on top
+                // so leave what is now on top alone (issue #506)
+                return;
+            }
+            removed = contents.shift();
             if (TT.logging && TT.logging.indexOf("nest") >= 0) {
                 if (removed) {
                     console.log(this.to_debug_string(50) + " removed " + removed.to_debug_string() + " remaining widgets is " + contents.length);
