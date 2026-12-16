@@ -4236,10 +4236,13 @@ window.TOONTALK.UTILITIES =
                                    if (not_in_a_hole_or_nest(element.parentElement)) {
                                        $(element).removeClass("toontalk-not-observable");
                                        callback(original_parent);
-                                       if (original_parent) {
+                                       if (element.parentElement !== document.body) {
+                                           // something has put it somewhere else in the meanwhile (e.g. its backside table was rebuilt)
+                                           // so putting it back in original_parent would take it from where it now belongs (issue #513)
+                                       } else if (original_parent) {
                                            original_parent.appendChild(element);
                                            TT.UTILITIES.widget_side_of_element(element).rerender();
-                                       } else if (element.parentElement === document.body) {
+                                       } else {
                                            $(element).remove();
                                        }
                                    } else {

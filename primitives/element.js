@@ -26,6 +26,30 @@ var attribute_type = function (attribute) {
     return 'number';
 };
 
+var repaired_string_attribute = function (attribute, value) {
+    // programs saved before issue #513 was fixed have a "0" added to the end of their colors
+    // for each time they were saved, e.g. "rgb(255, 128, 0)0"
+    if (typeof value !== 'string' || !(window.CSS && CSS.supports)) {
+        return value;
+    }
+    while (!CSS.supports(attribute, value) && value[value.length-1] === '0' && value.length > 1) {
+        value = value.substring(0, value.length-1);
+    }
+    return value;
+};
+
+var color_for_color_chooser = function (color) {
+    // returns color as #rrggbb, the only kind of value a color input accepts
+    var context = document.createElement('canvas').getContext('2d');
+    context.fillStyle = '#000000';
+    context.fillStyle = color; // ignored if color isn't a color
+    if (context.fillStyle[0] === '#') {
+        return context.fillStyle;
+    }
+    // rgba(...) since partly or fully transparent
+    return '#ffffff';
+};
+
 var documentation_source = function (attribute) {
     if (attribute === 'transform-origin-x' || attribute === 'transform-origin-y') {
         // # added so rest is ignored
@@ -1104,6 +1128,14 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
     element.get_attribute = function (attribute) {
         var value = this.get_attribute_from_pending_css(attribute);
         var adjustment, frontside_element;
+        if (attribute_type(attribute) === 'string') {
+            // a color is a string -- adding the position adjustment below turned "red" into "red0" (issue #513)
+            if (typeof value === 'undefined') {
+                frontside_element = this.get_frontside_element();
+                value = (frontside_element && $(frontside_element).css(attribute)) || "";
+            }
+            return value;
+        }
         if (attribute === 'left') {
             frontside_element = this.get_frontside_element();
             adjustment = TT.UTILITIES.translate_x(frontside_element);
@@ -1137,6 +1169,9 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
         var adjustment, style_attributes;
         if (!frontside_element) {
             return false;
+        }
+        if (attribute_type(attribute) === 'string') {
+            return this.set_string_attribute(attribute, new_value, handle_training, add_to_style_attributes);
         }
         if (attribute === 'left') {
             adjustment = TT.UTILITIES.translate_x(frontside_element);
@@ -1193,6 +1228,42 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                 }
             }
             this.rerender();
+        }
+        return true;
+    };
+
+    element.set_string_attribute = function (attribute, new_value, handle_training, add_to_style_attributes) {
+        // colors are strings so they mustn't have a position adjustment subtracted
+        // or be turned into a number of pixels (which made every new color 0: issue #513)
+        var style_attributes;
+        new_value = String(new_value).trim();
+        if (new_value === this.get_attribute(attribute)) {
+            return false;
+        }
+        if (window.CSS && CSS.supports && !CSS.supports(attribute, new_value)) {
+            // not a color (e.g. misspelled) so ignore it
+            return false;
+        }
+        if (handle_training && this.robot_in_training()) {
+            this.robot_in_training().edited(this, {setter_name: "set_attribute",
+                                                   argument_1: attribute,
+                                                   argument_2: new_value,
+                                                   toString: "change the '" + attribute + "' style to " + new_value + " of",
+                                                   button_selector: ".toontalk-element-" + attribute + "-attribute-input"});
+        }
+        if (!(this.constrained_by_container())) {
+            this.add_to_css(attribute, new_value);
+            if (add_to_style_attributes) {
+                style_attributes = this.get_style_attributes();
+                if (style_attributes.indexOf(attribute) < 0) {
+                    style_attributes.push(attribute);
+                }
+            }
+            this.rerender();
+            // and show the new value in its attribute widgets
+            (this.get_original_copies()[attribute] || []).forEach(function (attribute_widget) {
+                attribute_widget.set_HTML_from_sub_classes(new_value);
+            });
         }
         return true;
     };
@@ -1286,11 +1357,16 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                 return widget_to_string.call(this) + " (" + this.attribute + " of " + this.get_attribute_owner() + ")";
             };
             attribute_widget.get_default_description = function () {
-                return "a number that is the " + this.attribute + " of " + this.get_attribute_owner().toString({plain_text: true}) + ".";
+                return (attribute_type(this.attribute) === 'string' ? "the " : "a number that is the ") +
+                       this.attribute + " of " + this.get_attribute_owner().toString({plain_text: true}) + ".";
             };
             attribute_widget.get_custom_title_prefix = function () {
                 return "I'm the '" + this.attribute + "' attribute of " + this.get_attribute_owner().toString({inside_tool_tip: true}) + " \n" +
-                       "Drop a number on me or edit my backside to change my value. My backside has an info button to learn more.";
+                       (attribute_type(this.attribute) === 'string' ?
+                        // a color (issue #513)
+                        "Drop text such as red or #ff8000 on me or edit my backside to change the color. " :
+                        "Drop a number on me or edit my backside to change my value. ") +
+                       "My backside has an info button to learn more.";
             };
             attribute_widget.equals = function (other) {
                 if (attribute_name === other.attribute) {
@@ -1451,7 +1527,17 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
         }.bind(this);
         var create_string_attribute_widget = function (attribute_name, attribute_value) {
             var attribute_widget = TT.element.create(attribute_value);
+            var widget_side_dropped_on_me = attribute_widget.widget_side_dropped_on_me;
             add_attribute_widget_functionality(attribute_name, attribute_widget);
+            // its size should follow its text (e.g. "red" or "rgb(250, 200, 200)")
+            // rather than stay the size of the first color and shrink the text to fit (issue #513)
+            ['width', 'height'].forEach(function (dimension) {
+                var style_attributes = attribute_widget.get_style_attributes();
+                var index = style_attributes.indexOf(dimension);
+                if (index >= 0) {
+                    style_attributes.splice(index, 1);
+                }
+            });
             attribute_widget.set_HTML = function (new_value) {
                 var copies = this_element_widget.get_original_copies()[attribute_name];
                 var return_value;
@@ -1469,6 +1555,20 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                     return 'elements';
                 }
                 return 'element';
+            };
+            attribute_widget.widget_side_dropped_on_me = function (side_of_other, options) {
+                // dropping text such as "red" or "#ff8000" on a color changes the color (issue #513)
+                if (side_of_other.is_backside() || !side_of_other.is_element()) {
+                    return widget_side_dropped_on_me.call(this, side_of_other, options);
+                }
+                if (options && options.event && this.robot_in_training()) {
+                    this.robot_in_training().dropped_on(side_of_other, this);
+                }
+                this.set_HTML(side_of_other.get_text());
+                if (!side_of_other.get_infinite_stack()) {
+                    side_of_other.remove();
+                }
+                return true;
             };
             attribute_widget.set_additional_classes("toontalk-string-attribute-widget");
             return attribute_widget;
@@ -1795,7 +1895,11 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                 if (value === 0 && (attribute_name === 'width' || attribute_name === 'height')) {
                     // ignore 0 values for width or height
                 } else {
-                    reconstructed_element.add_to_css(attribute_name, value_in_pixels(value) || value);
+                    if (attribute_type(attribute_name) === 'string') {
+                        reconstructed_element.add_to_css(attribute_name, repaired_string_attribute(attribute_name, value));
+                    } else {
+                        reconstructed_element.add_to_css(attribute_name, value_in_pixels(value) || value);
+                    }
                 }
             }
             if (backside_widgets_of_attribute_json) {
@@ -1976,12 +2080,28 @@ window.TOONTALK.element_backside =
             table.appendChild(row);
             row.appendChild(td);
             td.appendChild(TT.UTILITIES.create_text_element(attribute));
+            if (attribute_type(attribute) === 'string') {
+                // colors can also be picked (issue #513)
+                td.appendChild(create_color_chooser(attribute, element_widget, classes));
+            }
             td = document.createElement("td");
             row.appendChild(td);
             attribute_widget.set_visible(true);
             $(attribute_frontside_element).addClass("toontalk-element-attribute");
             td.appendChild(attribute_frontside_element);
         });
+    };
+
+    var create_color_chooser = function (attribute, element_widget, classes) {
+        var color_chooser = document.createElement("input");
+        color_chooser.type = "color";
+        color_chooser.className = classes + " toontalk-color-chooser";
+        color_chooser.value = color_for_color_chooser(element_widget.get_attribute(attribute));
+        color_chooser.addEventListener('input', function () {
+            element_widget.set_attribute(attribute, color_chooser.value, true);
+        });
+        TT.UTILITIES.give_tooltip(color_chooser, "Click to choose my " + (attribute === 'color' ? "text color" : attribute) + ".");
+        return color_chooser;
     };
 
     var create_show_attributes_chooser = function (attributes_chooser, element_widget) {

@@ -602,8 +602,18 @@ table.toontalk-documentation-table {
 .toontalk-element-attribute {
 	position: relative;
 }
+.toontalk-color-chooser {
+	width: 2em;
+	height: 1.4em;
+	margin-left: 0.3em;
+	padding: 0;
+	vertical-align: middle;
+	cursor: pointer;
+}
 .toontalk-string-attribute-widget {
 	background-color: rgb(238, 169, 244);
+/* 	so it is measured as wide as its text, not as wide as the page (issue #513) */
+	display: inline-block;
 }
 .toontalk-erased-element {
 	background-color: white;
