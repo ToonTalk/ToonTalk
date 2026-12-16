@@ -442,11 +442,17 @@ window.TOONTALK.box = (function (TT) {
     box.toString = function (to_string_info) {
         var contents = "";
         var size = this.get_size();
-        var i, hole;
+        var nesting = (to_string_info && to_string_info.box_nesting) || 0;
+        var i, hole, hole_to_string_info;
         var extra_text = this.get_type_name() + " that looks like ";
+        if (nesting >= maximum_box_nesting_to_describe) {
+            // describing boxes nested thousands deep used all of the stack (issue #530) and so many levels can't be read anyway
+            return extra_text + "[...]";
+        }
+        hole_to_string_info = Object.assign({}, to_string_info, {box_nesting: nesting+1});
         for (i = 0; i < size; i++) {
             hole = this.get_hole(i);
-            contents += hole.get_full_description(to_string_info);
+            contents += hole.get_full_description(hole_to_string_info);
             if (i < size - 1) {
                 contents += " | ";
             }
@@ -454,6 +460,8 @@ window.TOONTALK.box = (function (TT) {
         // only want the extra_text on the topmost level
         return extra_text + "[" + contents.replace(extra_text, "") + ']';
     };
+
+    var maximum_box_nesting_to_describe = 100;
 
     box.get_type_name = function  (plural) {
         if (plural) {
@@ -535,12 +543,39 @@ window.TOONTALK.box = (function (TT) {
         }
     };
 
+    // boxes nested more deeply than this are filled in a moment later when loaded (issue #530)
+    // since creating each level uses the stack and about 1,000 levels used all of it
+    var box_nesting_to_create_at_once = 200;
+
     TT.creators_from_json['box'] = function (json, additional_info) {
+        var new_box, contents_json;
         if (!json) {
             // no possibility of cyclic references so don't split its creation into two phases
             return;
         }
-        return box.create(json.size, json.horizontal, TT.UTILITIES.create_array_from_json(json.contents, additional_info), json.description, json.name);
+        if (!additional_info) {
+            additional_info = {};
+        }
+        additional_info.box_nesting = (additional_info.box_nesting || 0) + 1;
+        try {
+            if (additional_info.box_nesting <= box_nesting_to_create_at_once) {
+                return box.create(json.size, json.horizontal, TT.UTILITIES.create_array_from_json(json.contents, additional_info), json.description, json.name);
+            }
+            new_box = box.create(json.size, json.horizontal, [], json.description, json.name);
+            contents_json = json.contents;
+            TT.UTILITIES.avoid_stack_overflow(function () {
+                // starts with an empty stack so another box_nesting_to_create_at_once levels can be created
+                additional_info.box_nesting = 0;
+                TT.UTILITIES.create_array_from_json(contents_json, additional_info).forEach(function (contents, index) {
+                    if (contents) {
+                        new_box.set_hole(index, contents);
+                    }
+                });
+            });
+            return new_box;
+        } finally {
+            additional_info.box_nesting--;
+        }
     };
 
     box.update_display = function () {

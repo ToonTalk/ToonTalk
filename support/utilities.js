@@ -1204,9 +1204,15 @@ window.TOONTALK.UTILITIES =
                 try {
                     widget_side = TT.creators_from_json[json_semantic.type](json_semantic, additional_info, uninitialised_widget);
                 } catch (e) {
-                    console.error(e.stack);
                     let message = "Unable to recreate a " + json_semantic.type + ". Error is " + e + ".";
-                    utilities.report_internal_error(message + " JSON is " + JSON.stringify(json, utilities.clean_json, '  '));
+                    if (utilities.is_stack_overflow(e)) {
+                        // leave out the JSON: the levels above each printed a bigger copy of it,
+                        // which took 15 seconds for boxes nested 1,000 deep (issue #530)
+                        utilities.report_internal_error(message);
+                    } else {
+                        console.error(e.stack);
+                        utilities.report_internal_error(message + " JSON is " + JSON.stringify(json, utilities.clean_json, '  '));
+                    }
                     // is the best we can do to leave an error message at this depth in the widget?
                     widget_side = utilities.create_text_element(message);
                 }
@@ -1686,7 +1692,7 @@ window.TOONTALK.UTILITIES =
             }
         }
         try {
-            return div_json + "\nThis will be replaced by " + type_description + ".\n" + (title ? title + "\n" : "") + div_hidden + JSON.stringify(json, utilities.clean_json, '  ') + div_close + div_close;
+            return div_json + "\nThis will be replaced by " + type_description + ".\n" + (title ? title + "\n" : "") + div_hidden + utilities.json_to_string(json, '  ') + div_close + div_close;
         } catch (error) {
             if (utilities.is_stack_overflow(error)) {
                 return "<div>\n" + type_description + " is nested too deep to create a JSON string to save it.\n" + "You may be able to launch your browser with a larger stack.\n" + (title ? title + "\n" : "") + div_close;
@@ -1750,6 +1756,19 @@ window.TOONTALK.UTILITIES =
             return parseFloat(value.toPrecision(3));
         }
         return value;
+    };
+
+    utilities.json_to_string = function (json, indentation) {
+        // JSON.stringify given clean_json (or indentation) used all of the stack on boxes nested about 1,000 deep
+        // while without them it managed 20,000 levels, so a program with deeply nested boxes wasn't saved (issue #530)
+        try {
+            return JSON.stringify(json, utilities.clean_json, indentation);
+        } catch (error) {
+            if (utilities.is_stack_overflow(error)) {
+                return JSON.stringify(json);
+            }
+            throw error;
+        }
     };
 
     utilities.create_widget_from_URL = function (url, widget_callback, error_callback, original_url) {
@@ -4528,7 +4547,7 @@ window.TOONTALK.UTILITIES =
                 if (TT.logging && TT.logging.indexOf('store') >= 0) {
                     console.log("Storing " + object + " with key " + key);
                 }
-                store[key] = JSON.stringify(object, utilities.clean_json);
+                store[key] = utilities.json_to_string(object);
                 chrome.storage.local.set(store, callback);
                 if (chrome.runtime.lastError) {
                     console.error(chrome.runtime.lastError + " caused by set " + key);
@@ -4588,7 +4607,7 @@ window.TOONTALK.UTILITIES =
                     console.log("Storing " + object + " with key " + key);
                 }
                 try {
-                    json_string = JSON.stringify(object, utilities.clean_json)
+                    json_string = utilities.json_to_string(object)
                 } catch (error) {
                     if (utilities.is_stack_overflow(error)) {
                         TT.UTILITIES.display_message("Unable to store your project because the depth of widget nesting exceeds the size of the stack.  " +

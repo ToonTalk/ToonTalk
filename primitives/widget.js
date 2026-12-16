@@ -838,7 +838,7 @@ window.TOONTALK.widget = (function (TT) {
                     try {
                         return parent.has_ancestor_either_side(other);
                     } catch (e) {
-                        if (TT.UTILITIES.is_stack_overflow(error)) {
+                        if (TT.UTILITIES.is_stack_overflow(e)) {
                             // if contains itself then doesn't have other as ancestor
                             return false;
                         }
@@ -2162,7 +2162,7 @@ window.TOONTALK.widget = (function (TT) {
                 var key =           TT.UTILITIES.local_storage_program_key(program_name);
                 var meta_data_key = TT.UTILITIES.local_storage_program_meta_data_key(program_name);
                 var meta_data_callback = function (meta_data) {
-                    json_string = JSON.stringify(json, TT.UTILITIES.clean_json);
+                    json_string = TT.UTILITIES.json_to_string(json);
                     if (!meta_data) {
                         meta_data = {created: time_stamp};
                     }

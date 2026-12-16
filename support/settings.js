@@ -26,7 +26,7 @@ window.TOONTALK.SETTINGS =
             var link = document.createElement('a');
             var json_string;
             try {
-                json_string = JSON.stringify(json, TT.UTILITIES.clean_json);
+                json_string = TT.UTILITIES.json_to_string(json);
             } catch (error) {
                 widget.display_message("Unable to save your program to a file because of the error: " + error.message);
                 return;
