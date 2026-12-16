@@ -1473,10 +1473,16 @@ window.TOONTALK.UTILITIES =
                 shared_widgets_sorted.map(function(shared_widget) {
                     var shared_widget_index = json_history.shared_widgets.indexOf(shared_widget);
                     var json_of_widget = json_of_widgets[shared_widget_index];
-                    if (!utilities.tree_replace_once(json_top_level.semantic, json_of_widget, {
-                        shared_widget_index: shared_widget_index
-                    }, get_json_of_widget_from_shared_widget_index, utilities.generate_unique_number())) {// TODO: determine why this sometimes returns false -- sees to work fine anyway
-                    //                            console.log("didn't replace");
+                    var replacement = {shared_widget_index: shared_widget_index};
+                    var task_id = utilities.generate_unique_number();
+                    if (!utilities.tree_replace_once(json_top_level.semantic, json_of_widget, replacement, get_json_of_widget_from_shared_widget_index, task_id)) {
+                        // its JSON is inside another shared widget's JSON which was already replaced in the tree above
+                        // e.g. a nest holding a bird whose nest is also elsewhere
+                        // left there it was loaded as a second widget, so the bird delivered to a different nest (issue #522)
+                        json_top_level.shared_widgets.some(function (json_of_other_widget, other_index) {
+                            return other_index !== shared_widget_index && json_of_other_widget &&
+                                   utilities.tree_replace_once(json_of_other_widget, json_of_widget, replacement, get_json_of_widget_from_shared_widget_index, task_id);
+                        });
                     }
                 });
                 if (widget_side === shared_widgets_sorted[shared_widgets_sorted.length - 1]) {
