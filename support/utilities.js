@@ -88,17 +88,7 @@ window.TOONTALK.UTILITIES =
                                             mutations.forEach(mutation_observer);
                                         });
     var enable_translation = function () {
-        var translation_observer = new MutationObserver(function (mutations) {
-                                                            mutations.forEach(function (mutation) {
-                                                                var translation_element = $(mutation.target).closest(".toontalk-translation-element").get(0);
-                                                                if (translation_element && translation_element.toontalk_callback) {
-                                                                    translation_element.toontalk_callback(translation_element.innerText);
-                                                                    translation_element.innerText = '';
-                                                                    translation_element.toontalk_callback = undefined;
-                                                                }
-                                                            });
-                                    });
-        var translation_div, translation_element;
+        var translation_div;
             $("a").each(function (index, element) {
                             element.href = utilities.add_URL_parameter(element.href, "translate", "1");
                         });
@@ -113,17 +103,37 @@ window.TOONTALK.UTILITIES =
                 // tried to load it since the following triggers Chrome App errors but so did loading it earlier
                 load_script("https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit");
             }
-            // need an element that triggers Google translate to speak arbitrary text
-            translation_element = document.createElement('div');
-            translation_element.className = 'toontalk-translation-element';
-            document.body.appendChild(translation_element);
-            translation_observer.observe(translation_element, {characterData: true,
-                                                               subtree: true});
             utilities.translate = function (text, callback) {
-                                      var original;
-                                      translation_element.innerHTML = text;
-                                      original = translation_element.innerText;
-                                      translation_element.toontalk_callback = callback;
+                // Google Translate translates text added to the page, so each text gets an element of its own to watch
+                // (when one element was shared a second request replaced the first, whose callback then never ran)
+                var translation_element = document.createElement('div');
+                var answered = false;
+                var translation_observer, timer;
+                var answer = function () {
+                    var translated_text;
+                    if (answered) {
+                        return;
+                    }
+                    answered = true;
+                    clearTimeout(timer);
+                    translation_observer.disconnect();
+                    translated_text = translation_element.innerText;
+                    $(translation_element).remove();
+                    callback(translated_text);
+                };
+                translation_element.className = 'toontalk-translation-element';
+                translation_element.innerHTML = text;
+                if (!utilities.translation_language_code()) {
+                    // no language has been chosen (or the original is shown) so Google won't change it (issue #546)
+                    callback(translation_element.textContent);
+                    return;
+                }
+                translation_observer = new MutationObserver(answer);
+                document.body.appendChild(translation_element);
+                translation_observer.observe(translation_element, {characterData: true,
+                                                                   subtree: true});
+                // usually translated in a fraction of a second but if Google doesn't answer carry on in English
+                timer = setTimeout(answer, 5000);
             };
     };
 
@@ -2917,6 +2927,15 @@ window.TOONTALK.UTILITIES =
             }
             if (utilities.translate && !options.no_translation) {
                 // default is to translate if translation enabled
+                language_code = utilities.translation_language_code();
+                if (language_code && !options.voice_number && !voice_number_for_language(language_code)) {
+                    // an English voice can't read the translation so speak the English
+                    tell_once_that_there_is_no_voice_for(language_code);
+                    options.no_translation = true;
+                    options.language = 'en';
+                    utilities.speak(text, options);
+                    return;
+                }
                 utilities.translate(text, function (translated_text) {
                                               options.no_translation = true;
                                               utilities.speak(translated_text, options);
@@ -2941,9 +2960,12 @@ window.TOONTALK.UTILITIES =
             let volume = options.volume === undefined ? Math.min(1, 3*TT.volume) : options.volume;
             let rate   = options.rate   === undefined ? .75 : options.rate;
             let voice_number = options.voice_number   === undefined ? 0 : options.voice_number;
-            let language = options.language || 
-                           (document.getElementsByClassName("goog-te-menu-value").length > 0 && 
-                            document.getElementsByClassName("goog-te-menu-value")[0].firstChild.innerText);
+            let language = options.language || utilities.translation_language_code();
+            if (!voice_number && language && /^[a-z]{2,3}(-[a-z0-9]+)*$/i.test(language)) {
+                // a language code (rather than a name such as Italian) so choose a voice for it here
+                // since ecraft2learn matches it against voice names (and 'it' is in 'Great Britain')
+                voice_number = voice_number_for_language(language);
+            }
             ecraft2learn.speak(text, pitch, rate, voice_number, volume, language, options.when_finished);
             // following is how it worked before using the ecraft2learn library
 //             speech_utterance_index = speech_utterances.push(speech_utterance)-1;
@@ -2985,12 +3007,50 @@ window.TOONTALK.UTILITIES =
         };
 
         utilities.translation_language_code = function () {
-            if (TT.TRANSLATION_ENABLED && google && google.translate && google.translate.TranslateElement) {
-                // c seems to be the result of minification so new versions may have a different key - not clear how to avoid this problem
-               return google.translate.TranslateElement().c;
-            } else {
-                return navigator.language;
+            // the language Google Translate is showing the page in, such as 'it', or undefined if it is showing the original English
+            // read from the cookie that Google's widget keeps (e.g. "/en/it") since the widget's elements and fields
+            // have been renamed since this was written (issue #546)
+            var match = TT.TRANSLATION_ENABLED && /(?:^|;\s*)googtrans=\/[^\/;]*\/([^;]*)/.exec(document.cookie);
+            var language_code = match && decodeURIComponent(match[1]);
+            // Google Translate still uses some older codes
+            var current_codes = {iw: 'he', jw: 'jv', tl: 'fil', no: 'nb'};
+            if (language_code && language_code !== 'en' && language_code !== 'auto') {
+                return current_codes[language_code] || language_code;
             }
+        };
+
+        var voice_number_for_language = function (language_code) {
+            // the voice number (counting from 1) that ecraft2learn.speak expects for a voice for the language, or 0 if there is none
+            var voices = window.speechSynthesis.getVoices();
+            var normalize = function (code) {
+                return code.toLowerCase().replace('_', '-');
+            };
+            var code = normalize(language_code);
+            var index = voices.findIndex(function (voice) {
+                                             return normalize(voice.lang) === code;
+                                         });
+            if (index < 0) {
+                // e.g. 'it' and 'it-IT'
+                index = voices.findIndex(function (voice) {
+                                             return normalize(voice.lang).split('-')[0] === code.split('-')[0];
+                                         });
+            }
+            return index+1;
+        };
+
+        var languages_without_voices = [];
+        var tell_once_that_there_is_no_voice_for = function (language_code) {
+            var language_name = language_code;
+            if (languages_without_voices.indexOf(language_code) >= 0) {
+                return;
+            }
+            languages_without_voices.push(language_code);
+            try {
+                language_name = new Intl.DisplayNames(['en'], {type: 'language'}).of(language_code);
+            } catch (ignore) {
+                // the code will do
+            }
+            utilities.display_message("This browser has no " + language_name + " voice so ToonTalk will speak in English.");
         };
 
         utilities.encode_HTML_for_title = function (html) {
@@ -5660,9 +5720,20 @@ Edited by Ken Kahn for better integration with the rest of the ToonTalk code
                 options.success_callback(spoken, event);
             }
         };
-        let language = options.language || 
-                       (document.getElementsByClassName("goog-te-menu-value").length > 0 && 
-                        document.getElementsByClassName("goog-te-menu-value")[0].firstChild.innerText);
+        let language = options.language;
+        // ecraft2learn lists Mandarin under the codes of its spoken language rather than its writing
+        let translation_language = {'zh-CN': 'cmn-Hans-CN', 'zh-TW': 'cmn-Hant-TW'}[utilities.translation_language_code()] ||
+                                   utilities.translation_language_code();
+        if (!language && translation_language && ecraft2learn.chrome_languages) {
+            // ecraft2learn's speech recognition wants a code it lists, such as 'it-IT' rather than 'it'
+            let entry = ecraft2learn.chrome_languages.find(function (entry) {
+                                                               return entry[1].toLowerCase() === translation_language.toLowerCase();
+                                                           }) ||
+                        ecraft2learn.chrome_languages.find(function (entry) {
+                                                               return entry[1].toLowerCase().indexOf(translation_language.split('-')[0].toLowerCase() + '-') === 0;
+                                                           });
+            language = entry && entry[1];
+        }
         ecraft2learn.start_speech_recognition(success_callback,
                                               options.fail_callback, 
                                               undefined, // interim_spoken_callback,
