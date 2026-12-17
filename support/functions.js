@@ -331,7 +331,13 @@ window.TOONTALK.create_function_table =
         var and_on_my_back = "\nOn my backside you can change me to compute other functions.";
         var get_description;
         if (types) {
-           if (types.length === 1) {
+           if (types.length === 0) {
+               // e.g. 'clear drawing' (issue #411)
+               get_description = function () {
+                   return "If you give me a box with another bird in it then " +
+                          TT.UTILITIES.lower_case_first_letter(this.title) + and_on_my_back;
+               };
+           } else if (types.length === 1) {
                get_description = function () {
                    return "If you give me a box with another bird and " + TT.UTILITIES.add_a_or_an(types[0]) + " then " +
                           TT.UTILITIES.lower_case_first_letter(this.title) + and_on_my_back;

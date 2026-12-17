@@ -18,8 +18,15 @@ var is_transformation_option = function (attribute) {
             attribute === 'transform-origin-y');
 };
 
+// a picture's pen draws a line wherever robots move it while the pen is down (issue #411)
+// these are not CSS so they are kept by the element rather than in its style
+var pen_attributes = ['pen-down', 'pen-color', 'pen-width'];
+var is_pen_attribute = function (attribute) {
+    return pen_attributes.indexOf(attribute) >= 0;
+};
+
 var attribute_type = function (attribute) {
-    if (['background-color', 'color'].indexOf(attribute) >= 0) {
+    if (['background-color', 'color', 'pen-color'].indexOf(attribute) >= 0) {
         return 'string';
     }
     // more to come
@@ -51,6 +58,9 @@ var color_for_color_chooser = function (color) {
 };
 
 var documentation_source = function (attribute) {
+    if (is_pen_attribute(attribute)) {
+        return window.TOONTALK.TOONTALK_URL + "docs/manual/elements.html#drawing";
+    }
     if (attribute === 'transform-origin-x' || attribute === 'transform-origin-y') {
         // # added so rest is ignored
         return "https://developer.mozilla.org/en-US/docs/Web/CSS/transform-origin#" + attribute;
@@ -103,6 +113,44 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
             return new_value;
         }
         return value;
+    };
+
+    var drawing_context = function (backside_element) {
+        // a see-through canvas on a backside, under everything on it, where pens draw (issue #411)
+        var canvas = $(backside_element).children("canvas.toontalk-drawing").get(0);
+        var ratio  = window.devicePixelRatio || 1;
+        var width  = backside_element.clientWidth;
+        var height = backside_element.clientHeight;
+        var context, old_drawing;
+        if (!canvas) {
+            canvas = document.createElement("canvas");
+            canvas.className = "toontalk-drawing";
+            // z-index -1 puts it above the backside's background and below everything else on it
+            canvas.style.cssText = "position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none;";
+            backside_element.style.isolation = "isolate";
+            backside_element.insertBefore(canvas, backside_element.firstChild);
+        }
+        if (canvas.width < width*ratio || canvas.height < height*ratio) {
+            // grow it, keeping what has already been drawn
+            if (canvas.width > 0 && canvas.height > 0) {
+                old_drawing = document.createElement("canvas");
+                old_drawing.width  = canvas.width;
+                old_drawing.height = canvas.height;
+                old_drawing.getContext("2d").drawImage(canvas, 0, 0);
+            }
+            canvas.width  = Math.max(canvas.width,  Math.ceil(width*ratio));
+            canvas.height = Math.max(canvas.height, Math.ceil(height*ratio));
+            canvas.style.width  = canvas.width/ratio  + "px";
+            canvas.style.height = canvas.height/ratio + "px";
+            if (old_drawing) {
+                canvas.getContext("2d").drawImage(old_drawing, 0, 0);
+            }
+        }
+        // only the part over the backside shows
+        canvas.style.clip = "rect(0px, " + width + "px, " + height + "px, 0px)";
+        context = canvas.getContext("2d");
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+        return context;
     };
 
     var wrap_location = function (widget, css) {
@@ -171,7 +219,7 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
         var sound_effect, video_object;
         var source_URL;
         var html, text, initialized, original_width, original_height, current_width, current_height,
-            pending_css, transform_css, on_update_display_handlers, widget_set_running, widget_can_run;
+            pending_css, transform_css, on_update_display_handlers, widget_set_running, widget_can_run, pen;
         if (!style_attributes) {
             style_attributes = ['left', 'top', 'width', 'height'];
         }
@@ -333,6 +381,18 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
         };
         new_element.get_pending_css = function () {
             return pending_css;
+        };
+        new_element.get_pen = function () {
+            // undefined until a pen attribute is set (issue #411)
+            // a copy so saving (which marks the objects it visits) leaves the pen alone
+            return pen && {down:  pen.down,
+                           color: pen.color,
+                           width: pen.width};
+        };
+        new_element.set_pen = function (new_pen) {
+            pen = new_pen && {down:  new_pen.down,
+                              color: new_pen.color,
+                              width: new_pen.width};
         };
         new_element.get_transform_css = function () {
             return transform_css;
@@ -938,6 +998,7 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
         var attribute_widgets_in_backside_table_copy = {};
         var backside = copy.get_backside(this.visible());
         copy.set_source_URL(this.get_source_URL());
+        copy.set_pen(this.get_pen());
         if (parameters) {
             if (!parameters.elements_copied) {
                 parameters.elements_copied = {};
@@ -1123,8 +1184,11 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
     };
 
     element.get_attribute = function (attribute) {
-        var value = this.get_attribute_from_pending_css(attribute);
-        var adjustment, frontside_element;
+        var value, adjustment, frontside_element;
+        if (is_pen_attribute(attribute)) {
+            return this.get_pen_attribute(attribute);
+        }
+        value = this.get_attribute_from_pending_css(attribute);
         if (attribute_type(attribute) === 'string') {
             // a color is a string -- adding the position adjustment below turned "red" into "red0" (issue #513)
             if (typeof value === 'undefined') {
@@ -1163,7 +1227,10 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
             }
         }.bind(this);
         var current_value, new_value_number;
-        var adjustment, style_attributes;
+        var adjustment, style_attributes, pen_was_at;
+        if (is_pen_attribute(attribute)) {
+            return this.set_pen_attribute(attribute, new_value, handle_training, add_to_style_attributes);
+        }
         if (!frontside_element) {
             return false;
         }
@@ -1217,7 +1284,13 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                                                    button_selector: ".toontalk-element-" + attribute + "-attribute-input"});
         }
         if (!(this.constrained_by_container())) {
+            if ((attribute === 'left' || attribute === 'top') && this.pen_is_down() && !this.pen_lifted) {
+                pen_was_at = this.pen_location();
+            }
             this.add_to_css(attribute, new_value);
+            if (pen_was_at) {
+                this.queue_pen_line(pen_was_at, this.pen_location(), attribute);
+            }
             if (add_to_style_attributes) {
                 style_attributes = this.get_style_attributes();
                 if (style_attributes.indexOf(attribute) < 0) {
@@ -1227,6 +1300,148 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
             this.rerender();
         }
         return true;
+    };
+
+    element.get_pen_attribute = function (attribute) {
+        var pen = this.get_pen();
+        switch (attribute) {
+            case 'pen-down':
+            return pen ? pen.down : 0;
+            case 'pen-color':
+            return pen ? pen.color : "black";
+            case 'pen-width':
+            return pen ? pen.width : 2;
+        }
+    };
+
+    element.set_pen_attribute = function (attribute, new_value, handle_training, add_to_style_attributes) {
+        // pen-down is 1 for down and 0 for up, pen-color is a color such as red, and pen-width is in pixels (issue #411)
+        var pen = this.get_pen() || {down: 0, color: "black", width: 2};
+        var style_attributes;
+        if (attribute === 'pen-color') {
+            new_value = String(new_value).trim();
+            if (window.CSS && CSS.supports && !CSS.supports('color', new_value)) {
+                // not a color (e.g. misspelled) so ignore it
+                return false;
+            }
+        } else {
+            new_value = typeof new_value === 'number' ? new_value : parseFloat(new_value);
+            if (isNaN(new_value)) {
+                return false;
+            }
+            if (attribute === 'pen-width') {
+                new_value = Math.max(0, new_value);
+            }
+        }
+        if (new_value === this.get_pen_attribute(attribute)) {
+            return false;
+        }
+        if (handle_training && this.robot_in_training()) {
+            this.robot_in_training().edited(this, {setter_name: "set_attribute",
+                                                   argument_1: attribute,
+                                                   argument_2: new_value,
+                                                   toString: "change the '" + attribute + "' to " + new_value + " of",
+                                                   button_selector: ".toontalk-element-" + attribute + "-attribute-input"});
+        }
+        pen[attribute.substring(4)] = new_value; // down, color, or width
+        this.set_pen(pen);
+        if (add_to_style_attributes) {
+            style_attributes = this.get_style_attributes();
+            if (style_attributes.indexOf(attribute) < 0) {
+                style_attributes.push(attribute);
+            }
+        }
+        // show the new value in its attribute widgets
+        (this.get_original_copies()[attribute] || []).forEach(function (attribute_widget) {
+            if (attribute === 'pen-color') {
+                attribute_widget.set_HTML_from_sub_classes(new_value);
+            } else {
+                attribute_widget.set_value_from_sub_classes(bigrat.fromDecimal(new_value));
+            }
+        });
+        return true;
+    };
+
+    element.pen_is_down = function () {
+        var pen = this.get_pen();
+        return pen && pen.down > 0 && pen.width > 0;
+    };
+
+    element.pen_location = function () {
+        // where the center of this element is according to its left and top attributes
+        // and where it is shown, which differs once it has gone past an edge and come back on the other side
+        var number = function (attribute) {
+            return parseFloat(this.get_attribute(attribute));
+        }.bind(this);
+        var left = number('left'), top = number('top'), width = number('width'), height = number('height');
+        var shown = {left: left, top: top};
+        if ([left, top, width, height].some(isNaN)) {
+            return;
+        }
+        wrap_location(this, shown);
+        return {x:       left       + width/2,
+                y:       top        + height/2,
+                shown_x: shown.left + width/2,
+                shown_y: shown.top  + height/2};
+    };
+
+    element.queue_pen_line = function (from, to, attribute) {
+        // lines are drawn soon after rather than immediately
+        // so that a robot changing left and then top makes one line rather than two
+        var lines, last;
+        if (!from || !to) {
+            return;
+        }
+        if (!this.pen_lines_to_draw) {
+            this.pen_lines_to_draw = [];
+        }
+        lines = this.pen_lines_to_draw;
+        last = lines[lines.length-1];
+        if (last && last.changed && last.changed !== attribute && last.to.x === from.x && last.to.y === from.y) {
+            // e.g. left then top: one move
+            last.to = to;
+            last.changed = undefined;
+        } else {
+            lines.push({from: from,
+                        to: to,
+                        changed: attribute,
+                        color: this.get_pen_attribute('pen-color'),
+                        width: this.get_pen_attribute('pen-width')});
+        }
+        if (!this.pen_drawing_scheduled) {
+            this.pen_drawing_scheduled = true;
+            setTimeout(function () {
+                this.pen_drawing_scheduled = false;
+                this.draw_pen_lines();
+            }.bind(this));
+        }
+    };
+
+    element.draw_pen_lines = function () {
+        var lines = this.pen_lines_to_draw;
+        var parent = this.get_parent_of_frontside();
+        var context;
+        this.pen_lines_to_draw = [];
+        if (!lines || lines.length === 0 || !parent || !parent.is_backside() || !parent.get_element()) {
+            // only draws on a backside such as a work area
+            return;
+        }
+        context = drawing_context(parent.get_element());
+        context.lineCap  = "round";
+        context.lineJoin = "round";
+        lines.forEach(function (line) {
+            if (Math.abs((line.to.x-line.from.x)-(line.to.shown_x-line.from.shown_x)) > 0.5 ||
+                Math.abs((line.to.y-line.from.y)-(line.to.shown_y-line.from.shown_y)) > 0.5) {
+                // went past an edge and came back on the other side so no line across the middle
+                return;
+            }
+            context.strokeStyle = line.color;
+            context.lineWidth   = line.width;
+            context.beginPath();
+            context.moveTo(line.from.shown_x, line.from.shown_y);
+            context.lineTo(line.to.shown_x,   line.to.shown_y);
+            context.stroke();
+        });
     };
 
     element.set_string_attribute = function (attribute, new_value, handle_training, add_to_style_attributes) {
@@ -1811,7 +2026,8 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                                   sound_effect:          this.get_sound_effect() && TT.UTILITIES.string_to_array(this.get_sound_effect().src, 100),
                                   video:                 this.get_video_object() && TT.UTILITIES.string_to_array(this.get_video_object().src, 100),
                                   ignore_pointer_events: this.get_ignore_pointer_events() ? true : undefined, // undefined means no attribute value pair saving space
-                                  source_URL:            this.get_source_URL()
+                                  source_URL:            this.get_source_URL(),
+                                  pen:                   this.get_pen()
                                  },
                                  start_time,
                                  depth+1,
@@ -1888,7 +2104,12 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
             var attribute_name = json.attributes[index];
             var backside_widgets_of_attribute_json = json.attributes_backsides && json.attributes_backsides[index];
             var attribute_widget;
-            if (additional_info.is_child || ignore_attributes.indexOf(attribute_name) < 0) {
+            if (is_pen_attribute(attribute_name)) {
+                if (!json.pen) {
+                    // e.g. written by hand -- otherwise restored from json.pen below
+                    reconstructed_element.set_pen_attribute(attribute_name, value);
+                }
+            } else if (additional_info.is_child || ignore_attributes.indexOf(attribute_name) < 0) {
                 if (value === 0 && (attribute_name === 'width' || attribute_name === 'height')) {
                     // ignore 0 values for width or height
                 } else {
@@ -1904,6 +2125,9 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                 TT.UTILITIES.add_backside_widgets_from_json(attribute_widget, backside_widgets_of_attribute_json, additional_info);
             }
         }.bind(this));
+        if (json.pen) {
+            reconstructed_element.set_pen(json.pen);
+        }
         if (json.additional_classes) {
             reconstructed_element.set_additional_classes(json.additional_classes);
         }
@@ -1988,8 +2212,14 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
     };
 
     element.set_location_attributes = function (left, top) {
-        this.set_attribute('left', left);
-        this.set_attribute('top',  top);
+        // placing a picture (e.g. dropping it after dragging it) doesn't draw (issue #411)
+        this.pen_lifted = true;
+        try {
+            this.set_attribute('left', left);
+            this.set_attribute('top',  top);
+        } finally {
+            this.pen_lifted = false;
+        }
     };
 
     element.receive_HTML_from_dropped = function (dropped) {
@@ -2244,7 +2474,9 @@ window.TOONTALK.element_backside =
                                {label: "Visibility",
                                 sub_menus: ["display", "visibility"]},
                                {label: "Transformations",
-                                sub_menus: ["rotate", "skewX", "skewY", "transform-origin-x", "transform-origin-y"]}];
+                                sub_menus: ["rotate", "skewX", "skewY", "transform-origin-x", "transform-origin-y"]},
+                               {label: "Drawing",
+                                sub_menus: ["pen-down", "pen-color", "pen-width"]}];
                 var process_menu_item = function (option, menu_list, element_widget) {
                     var style_attributes = element_widget.get_style_attributes();
                     var already_added = style_attributes.indexOf(option) >= 0;
@@ -2652,6 +2884,31 @@ window.TOONTALK.element.function =
         "The bird will return with an element containing the tool tip of what is in the second box hole. A tool tip is the help shown when the mouse is over something.",
         "tool tip",
         ['a widget']);
+    functions.add_function_object(
+        'clear drawing',
+        // wipes what pens have drawn (issue #411)
+        function (message, options) {
+            var clear = function () {
+                var work_area_of = function (widget) {
+                    var top_level = widget && widget.top_level_widget && widget.top_level_widget();
+                    return top_level && top_level.get_backside_element && top_level.get_backside_element();
+                };
+                // the work area of the robot or bird that gave the message, or where the message was dropped
+                var work_area = work_area_of(options && options.robot) ||
+                                work_area_of(options && options.delivery_bird) ||
+                                (options && options.event && options.event.target &&
+                                 $(options.event.target).closest(".toontalk-backside-of-top-level").get(0));
+                $(work_area || document).find("canvas.toontalk-drawing").each(function () {
+                    // setting its width clears it
+                    this.width = this.width;
+                });
+                // nothing is given to the bird
+            };
+            return functions.process_message(message, clear, options);
+        },
+        "The bird will wipe away everything that pens have drawn in this work area. Pictures draw when their 'pen-down' attribute is 1 and robots move them.",
+        "clear",
+        []);
     return functions.get_function_table();
 
 }(window.TOONTALK));

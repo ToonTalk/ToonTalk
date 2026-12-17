@@ -18,6 +18,11 @@ Here is a turtle that responds to <b>go forward</b> and <b>turn right</b> messag
 Give the bird messages.<br>
 Click on the turtle to watch how he works.
 </p>
+<p>
+The turtle's pen is down, so like a Logo turtle he draws a line wherever he goes.
+On his back, <i>pen-down</i> is 1; drop a 0 on it to lift the pen.
+<a href='elements.html#drawing'>Pictures that draw</a> tells you how to change the pen's color and width and how to wipe the drawing away.
+</p>
 <br>
 <div class='toontalk-json' translate='no'>
 This will be replaced by a work area containing 2 things: a box, and an element.
@@ -183,16 +188,19 @@ top level widget
               "top",
               "width",
               "height",
-              "rotate"
+              "rotate",
+              "pen-down"
             ],
             "attribute_values": [
               468,
               271,
               44,
               68,
-              180
+              180,
+              1
             ],
             "attributes_backsides": [
+              [],
               [],
               [],
               [],
@@ -1180,7 +1188,7 @@ top level widget
 }</div></div>
 <br>
 <h3>A turtle that goes round in a circle (one robot)</h3>
-<p>Click on <b>Keep going round</b> to see its back. On it is a box, and on the back of the box a robot who keeps giving the turtle's bird a <b>go forward</b> 5 message and then a <b>turn right</b> 3 message. Going forward a little and turning a little, again and again, takes the turtle round in a circle: 120 turns of 3 degrees make a whole turn. Each time round, the robot first gives the <a href='function-birds.html'>'delay' bird</a> a box saying wait 1/20 of a second, and waits for her to come back to the nest in the box's last hole, so it doesn't send messages faster than the turtle can follow them. While you can see the box, you can watch each bird fly to its nest, so the turtle slows down, but it keeps to its circle. The turtle's own robots are the ones in the example above.</p>
+<p>Click on <b>Keep going round</b> to see its back. On it is a box, and on the back of the box a robot who keeps giving the turtle's bird a <b>go forward</b> 5 message and then a <b>turn right</b> 3 message. Going forward a little and turning a little, again and again, takes the turtle round in a circle: 120 turns of 3 degrees make a whole turn. Each time round, the robot first gives the <a href='function-birds.html'>'delay' bird</a> a box saying wait 1/20 of a second, and waits for her to come back to the nest in the box's last hole, so it doesn't send messages faster than the turtle can follow them. While you can see the box, you can watch each bird fly to its nest, so the turtle slows down, but it keeps to its circle. The turtle's own robots are the ones in the example above. His pen is down, so he draws the circle as he goes.</p>
 <div class='toontalk-json' translate='no' style='display:none'>
 This will be replaced by a work area containing a turtle and a box.
 top level widget
@@ -1546,16 +1554,19 @@ top level widget
               "top",
               "width",
               "height",
-              "rotate"
+              "rotate",
+              "pen-down"
             ],
             "attribute_values": [
               479,
               213,
               44,
               68,
-              150
+              150,
+              1
             ],
             "attributes_backsides": [
+              [],
               [],
               [],
               [],
@@ -2538,7 +2549,7 @@ top level widget
 }</div></div>
 <br>
 <h3>A turtle that goes round in a circle (two robots)</h3>
-<p>Here going forward and turning are two separate processes. On the back of <b>Keep going forward</b> is a box with a robot who keeps sending <b>go forward</b> 5, and on the back of <b>Keep turning</b> one with a robot who keeps sending <b>turn right</b> 3, each waiting 1/20 of a second between messages. Because they wait the same time, their messages take turns, and the turtle goes round in a circle just like the one above. But nothing makes them take turns. Click on <b>Keep turning</b> so you can watch its birds fly: turning slows down but going forward doesn't, so the turtle sets off in a wide curve and leaves the work area (reload the page to bring it back). Without the waits, each robot sends long runs of the same message, and the turtle spins on the spot and then dashes off in a straight line.</p>
+<p>Here going forward and turning are two separate processes. On the back of <b>Keep going forward</b> is a box with a robot who keeps sending <b>go forward</b> 5, and on the back of <b>Keep turning</b> one with a robot who keeps sending <b>turn right</b> 3, each waiting 1/20 of a second between messages. Because they wait the same time, their messages take turns, and the turtle goes round in a circle just like the one above. But nothing makes them take turns. Click on <b>Keep turning</b> so you can watch its birds fly: turning slows down but going forward doesn't, so the turtle sets off in a wide curve, going off one edge of the work area and coming back on the other (reload the page to start again). Without the waits, each robot sends long runs of the same message, and the turtle spins on the spot and then dashes off in a straight line. His pen is down, so you can see where he has been.</p>
 <div class='toontalk-json' translate='no' style='display:none'>
 This will be replaced by a work area containing a turtle and two boxes.
 top level widget
@@ -3098,16 +3109,19 @@ top level widget
               "top",
               "width",
               "height",
-              "rotate"
+              "rotate",
+              "pen-down"
             ],
             "attribute_values": [
               479,
               213,
               44,
               68,
-              150
+              150,
+              1
             ],
             "attributes_backsides": [
+              [],
               [],
               [],
               [],

@@ -257,7 +257,9 @@ window.TOONTALK.bird = (function (TT) {
                             options.delivery_bird = this; // TODO: determine if this should be passed along below
                             nest_recieving_message.add_to_contents(message_side,
                                                                    {ignore_copies: true,
-                                                                    make_message_nests_delivery_targets: nest_recieving_message.is_function_nest()});
+                                                                    make_message_nests_delivery_targets: nest_recieving_message.is_function_nest(),
+                                                                    // as when the bird isn't seen, so a function bird such as 'clear drawing' knows which work area it is in (issue #411)
+                                                                    delivery_bird: this});
                             fly_back_continuation();
                         } catch (nest_or_error) {
                             if (nest_or_error.wait_for_nest_to_receive_something) {
