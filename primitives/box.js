@@ -709,7 +709,10 @@ window.TOONTALK.box = (function (TT) {
                                          {width:  box_width -2*border_size,
                                           height: box_height-2*border_size});
                 } else if (!this.directly_inside_conditions_container() &&
-                           !$(frontside_element).parent().is(".toontalk-scale-half")) {
+                           !$(frontside_element).parent().is(".toontalk-scale-half") &&
+                           // a nest sizes what is on top of it, and box_width may have been measured before it did
+                           // (then this would put back the size the box had before it reached the top -- issue #442)
+                           !$(frontside_element).parent().is(".toontalk-nest")) {
                     if (!too_small_to_display_borders_and_children() && $(frontside_element).parent(".toontalk-box-hole").is("*")) {
                         TT.UTILITIES.set_css(frontside_element,
                                              {width:  '',

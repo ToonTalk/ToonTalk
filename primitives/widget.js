@@ -276,6 +276,13 @@ window.TOONTALK.widget = (function (TT) {
                 widget.restore_dimensions = function () {
                     var frontside_element = this.get_frontside_element(true);
                     var css;
+                    if (!(this.saved_width > 0) && frontside_element && this.get_default_width) {
+                        // never had a size of its own -- e.g. a box made by a robot no one was watching and given to a bird --
+                        // so when taken off the nest (or out of a hole) it gets the usual size
+                        // rather than keeping the size of what it was squeezed into (issue #442)
+                        this.saved_width  = this.get_default_width();
+                        this.saved_height = this.get_default_height();
+                    }
                     if (this.saved_width > 0) {
                        if (!this.ok_to_set_dimensions()) {
                            css = {width:  '',
