@@ -1,6 +1,6 @@
  /**
  * Implements a loader for ToonTalk's JavaScript files 
- * the production version is used unless the URL parameter debugging is set to non-zero
+ * if the URL parameter debugging is set to non-zero the libraries are loaded in their readable (not minified) form
  * Authors: Ken Kahn
  * License: New BSD
  */
@@ -492,11 +492,19 @@ icon.href = path_prefix + 'images/favicon.ico';
 document.head.appendChild(icon);
 
 var file_names;
+var library = function (minified, readable) {
+    // with debugging=1 load the readable version of a library so it is easier to step through (issue #441)
+    return debugging ? readable : minified;
+};
 if (true) { // was if(debugging) but needed to update JQuery UI and compilation isn't worth reviving
-    file_names = ["https://ajax.googleapis.com/ajax/libs/jquery/3.4.0/jquery.min.js",
-                  "https://ajax.googleapis.com/ajax/libs/jqueryui/1.13.2/jquery-ui.min.js",
-                  "https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js",
-                  "libraries/rationaljs.js",
+    file_names = [library("https://ajax.googleapis.com/ajax/libs/jquery/3.4.0/jquery.min.js",
+                          "https://ajax.googleapis.com/ajax/libs/jquery/3.4.0/jquery.js"),
+                  library("https://ajax.googleapis.com/ajax/libs/jqueryui/1.13.2/jquery-ui.min.js",
+                          "https://ajax.googleapis.com/ajax/libs/jqueryui/1.13.2/jquery-ui.js"),
+                  library("https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js",
+                          "https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js"),
+                  library("libraries/rationaljs.js",
+                          "libraries/rationaljs-readable.js"),
                   // (Raven, Sentry's old client, was loaded here: error reports are now asked for first, above)
                   "support/initial.js",
                   "support/functions.js",
@@ -545,7 +553,8 @@ if (together) {
 
 var local_replacements =
     // needed for running off-line
-    {"https://ajax.googleapis.com/ajax/libs/jquery/3.4.0/jquery.min.js": "libraries/jquery-3.4.0.min.js"};
+    {"https://ajax.googleapis.com/ajax/libs/jquery/3.4.0/jquery.min.js": "libraries/jquery-3.4.0.min.js",
+     "https://ajax.googleapis.com/ajax/libs/jquery/3.4.0/jquery.js":     "libraries/jquery-3.4.0.min.js"};
 
 var load_file = function (index, offline) {
                    var script = document.createElement("script");
