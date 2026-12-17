@@ -2146,7 +2146,7 @@ window.TOONTALK.element_backside =
             // default is plain text (displayed and edited) (if there is any -- could be an image or something else)
             // full HTML editing but that is both insecure (could cleanse the HTML) and confusing to non-experts
             // but removing HTML is also confusing -- e.g. drop a link and then open it -- so default changed to true
-            var edit_HTML = TT.UTILITIES.get_current_url_boolean_parameter("elementHTML", true);
+            var edit_HTML = TT.get_boolean_option('element_html', true);
             var getter = edit_HTML ? "get_HTML" : "get_text";
             var generic_backside_update = backside.update_display.bind(backside);
             var generic_add_advanced_settings = backside.add_advanced_settings;

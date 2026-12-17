@@ -1053,12 +1053,12 @@ window.TOONTALK.UTILITIES =
         return urls && urls.length > 0 && urls.indexOf("data:") < 0;
     };
     var replace_body = function (callback) {
-        var encoded_url = utilities.get_current_url_parameter('replace-with-url');
-        if (!encoded_url) {
-            utilities.display_message("Expected a url=... parameter in the URL.");
+        // the option reader has already decoded it (issue #427)
+        var url = TT.get_option('replace_with_url');
+        if (!url) {
+            utilities.display_message("Expected a replace-with-url=... parameter in the URL.");
             return;
         }
-        var url = decodeURIComponent(encoded_url);
         utilities.download_file(url,
                                 function (contents) {
                                     var body, title, div;
@@ -3085,11 +3085,12 @@ window.TOONTALK.UTILITIES =
                 return;
             }
             // using ecraft2learn library - message, pitch, rate, voice_number, volume, language, finished_callback
-            let pitch  = options.pitch  === undefined ? 1.2 : options.pitch;
+            // the pitch, rate and voice options (issue #427) unless the speaker gives its own
+            let pitch  = options.pitch  === undefined ? TT.pitch : options.pitch;
             let volume = options.volume === undefined ? Math.min(1, 3*TT.volume) : options.volume;
-            let rate   = options.rate   === undefined ? .75 : options.rate;
-            let voice_number = options.voice_number   === undefined ? 0 : options.voice_number;
+            let rate   = options.rate   === undefined ? TT.rate  : options.rate;
             let language = options.language || utilities.translation_language_code();
+            let voice_number = options.voice_number   === undefined ? utilities.chosen_voice_number(language) : options.voice_number;
             if (!voice_number && language && /^[a-z]{2,3}(-[a-z0-9]+)*$/i.test(language)) {
                 // a language code (rather than a name such as Italian) so choose a voice for it here
                 // since ecraft2learn matches it against voice names (and 'it' is in 'Great Britain')
@@ -3146,6 +3147,41 @@ window.TOONTALK.UTILITIES =
             if (language_code && language_code !== 'en' && language_code !== 'auto') {
                 return current_codes[language_code] || language_code;
             }
+        };
+
+        utilities.chosen_voice_number = function (language_code) {
+            // the voice chosen with the voice option (its name, part of its name, or its number counting from 1)
+            // as the number ecraft2learn.speak expects, or 0 if none was chosen or it can't speak the language (issue #427)
+            var voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+            var choice = String(TT.voice || '').trim();
+            var lower_case_choice = choice.toLowerCase();
+            var first_part = function (code) {
+                return String(code).toLowerCase().split(/[-_]/)[0];
+            };
+            var index;
+            if (!choice) {
+                return 0;
+            }
+            if (/^\d+$/.test(choice)) {
+                index = parseInt(choice, 10)-1;
+            } else {
+                index = voices.findIndex(function (voice) {
+                                             return voice.name === choice;
+                                         });
+                if (index < 0) {
+                    index = voices.findIndex(function (voice) {
+                                                 return voice.name.toLowerCase().indexOf(lower_case_choice) >= 0;
+                                             });
+                }
+            }
+            if (index < 0 || index >= voices.length) {
+                return 0;
+            }
+            if (language_code && first_part(voices[index].lang) !== first_part(language_code)) {
+                // e.g. translated to Italian but an English voice was chosen
+                return 0;
+            }
+            return index+1;
         };
 
         var voice_number_for_language = function (language_code) {
@@ -4600,42 +4636,19 @@ window.TOONTALK.UTILITIES =
             }
         };
 
+        // Options are read by TOONTALK.get_option and friends in toontalk.js (issue #427):
+        // from the page's address, then the address that loaded toontalk.js, then TOONTALK.DEFAULT_SETTINGS.
+        // These older names are kept for any page that uses them.
         utilities.get_current_url_boolean_parameter = function (parameter, default_value) {
-            if (window.location.href.indexOf(parameter + "=") < 0) {
-                return default_value;
-            }
-            if (window.location.href.indexOf(parameter + "=1") >= 0) {
-                return true;
-            }
-            // any value other than 1 is false
-            return false;
+            return TT.get_boolean_option(parameter, default_value);
         };
 
         utilities.get_current_url_numeric_parameter = function (parameter, default_value) {
-            var string_value = utilities.get_current_url_parameter(parameter);
-            if (typeof string_value === 'undefined') {
-                return default_value;
-            }
-            try {
-                return parseInt(string_value, 10);
-            } catch (e) {
-                // any other value is 0
-                return 0;
-            }
+            return TT.get_numeric_option(parameter, default_value);
         };
 
         utilities.get_current_url_parameter = function (parameter, default_value) {
-            var parameter_start = window.location.href.indexOf(parameter+"=");
-            var parameter_end, next_parameter_start;
-            if (parameter_start < 0) {
-                return default_value;
-            }
-            parameter_end = parameter_start+parameter.length+1;
-            next_parameter_start = window.location.href.indexOf("&", parameter_end);
-            if (next_parameter_start < 0) {
-                next_parameter_start = window.location.href.length;
-            }
-            return window.location.href.substring(parameter_end, next_parameter_start);
+            return TT.get_option(parameter, default_value);
         };
 
         utilities.get_path_to_toontalk_folder = function () {
@@ -5398,6 +5411,23 @@ window.TOONTALK.UTILITIES =
                                          volume: audio_object.volume});
            }
            return volume;
+       };
+
+       utilities.volume_fraction = function (percent) {
+           // the volume option is a percent from 0 to 100; sounds use a fraction from 0 to 1
+           return Math.max(0, Math.min(100, percent))/100;
+       };
+
+       utilities.set_volume = function (percent) {
+           // the volume chosen in the settings panel (issue #427)
+           TT.volume = utilities.volume_fraction(percent);
+           if (TT.sounds) {
+               Object.keys(TT.sounds).forEach(function (name) {
+                   TT.sounds[name].volume = TT.volume;
+               });
+           } else if (TT.volume > 0) {
+               initialize_sounds();
+           }
        };
 
        utilities.play_audio = function (audio_object) {
@@ -6407,19 +6437,24 @@ Edited by Ken Kahn for better integration with the rest of the ToonTalk code
                         }
                     });
                 };
-            TT.debugging                     = utilities.get_current_url_parameter('debugging');
-            TT.logging                       = utilities.get_current_url_parameter('log');
-            TT.together                      = utilities.get_current_url_boolean_parameter('together', false); // together.js available
+            // options are listed in docs/manual/options.html (issue #427)
+            TT.debugging                     = TT.get_boolean_option('debugging', false);
+            TT.logging                       = TT.get_option('log');
+            TT.together                      = TT.get_boolean_option('together', false); // together.js available
             // maximum depth was 100 but Sentry reported a "Maximum call stack size exceeded" error on a Mac running Chrome 66
             TT.maximum_recursion_depth       = 32; // to prevent stack overflows every so often uses setTimeout
             // a value between 0 and 1 specified as a percent with a default of 10%
-            TT.volume = utilities.get_current_url_numeric_parameter('volume', 10)/100;
-            TT.puzzle                        = utilities.get_current_url_boolean_parameter('puzzle', false);
+            TT.volume                        = utilities.volume_fraction(TT.get_numeric_option('volume', 10));
+            // how ToonTalk speaks: a voice's name or number (counting from 1), how high, and how fast
+            TT.voice                         = TT.get_option('voice', '');
+            TT.pitch                         = TT.get_numeric_option('pitch', 1.2);
+            TT.rate                          = TT.get_numeric_option('rate', .75);
+            TT.puzzle                        = TT.get_boolean_option('puzzle', false);
             // puzzle by default sets alt_key_to_open_backside and reset to its value
-            TT.open_backside_only_if_alt_key = utilities.get_current_url_boolean_parameter('alt_key_to_open_backside', TT.puzzle);
-            TT.reset                         = utilities.get_current_url_boolean_parameter('reset', TT.puzzle);
-            TT.speak                         = utilities.get_current_url_boolean_parameter('speak', false);
-            TT.listen                        = utilities.get_current_url_boolean_parameter('listen', false);
+            TT.open_backside_only_if_alt_key = TT.get_boolean_option('alt_key_to_open_backside', TT.puzzle);
+            TT.reset                         = TT.get_boolean_option('reset', TT.puzzle);
+            TT.speak                         = TT.get_boolean_option('speak', false);
+            TT.listen                        = TT.get_boolean_option('listen', false);
             if (TT.speak && !window.speechSynthesis) {
                 TT.speak = false;
                 utilities.display_message("This browser doesn't support speech output. speak=1 in URL ignored.");
@@ -6428,8 +6463,8 @@ Edited by Ken Kahn for better integration with the rest of the ToonTalk code
                 TT.listen = false;
                 utilities.display_message("This browser doesn't support speech input. listen=1 in URL ignored.");
             }
-            TT.balloons                      = utilities.get_current_url_boolean_parameter('balloons', true);
-            TT.TRANSLATION_ENABLED           = utilities.get_current_url_boolean_parameter("translate", false);
+            TT.balloons                      = TT.get_boolean_option('balloons', true);
+            TT.TRANSLATION_ENABLED           = TT.get_boolean_option('translate', false);
             // according to http://www.webspaceworks.com/resources/fonts-web-typography/43/
             // the aspect ratio of monospace fonts varies from .43 to .55
             // .55 'worst' aspect ratio -- adding a little extra here
@@ -6568,7 +6603,7 @@ Edited by Ken Kahn for better integration with the rest of the ToonTalk code
         if (toontalk_initialized) {
             return;
         }
-        if (utilities.get_current_url_parameter('replace-with-url')) {
+        if (TT.get_option('replace_with_url')) {
             replace_body(continue_initialization);
         } else {
             continue_initialization();

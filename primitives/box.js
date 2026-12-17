@@ -1995,8 +1995,8 @@ window.TOONTALK.box.function =
     // includes allow-new-function-birds=1
     var new_function_bird_name = 'new function bird';
     var new_function_birds_allowed = function () {
-        // TT.UTILITIES isn't loaded yet when this file runs
-        return window.location.href.indexOf("allow-new-function-birds=1") >= 0;
+        // the page's address, toontalk.js's address or the page's TOONTALK.DEFAULT_SETTINGS (issue #427)
+        return TT.get_boolean_option('allow_new_function_birds', false);
     };
     var switched_off_message = "Making function birds from JavaScript is switched off. " +
                                "To switch it on add allow-new-function-birds=1 to the page's address.";

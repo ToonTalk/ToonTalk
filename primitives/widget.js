@@ -2192,7 +2192,7 @@ window.TOONTALK.widget = (function (TT) {
             };
             top_level_widget.get_setting = function (option_name, dont_use_default) {
                 if (typeof settings[option_name] === 'undefined' && !dont_use_default) {
-                    settings[option_name] = TT.DEFAULT_SETTINGS && TT.DEFAULT_SETTINGS[option_name];
+                    settings[option_name] = TT.get_default_setting(option_name);
                 }
                 return settings[option_name];
             };

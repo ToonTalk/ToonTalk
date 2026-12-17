@@ -127,6 +127,129 @@ window.TOONTALK.SETTINGS =
             });
         });
     };
+    // Sound and speech (issue #427): each change works at once and is kept in the page's address,
+    // like the options that reload the page, so reloading or bookmarking the page keeps it.
+    // docs/manual/options.html lists the options.
+    var remember_option = function (name, value) {
+        var url;
+        if (TT.CHROME_APP || !window.history || !window.history.replaceState) {
+            return;
+        }
+        if (value === '') {
+            url = TT.UTILITIES.remove_URL_parameter(window.location.href, name);
+        } else {
+            url = TT.UTILITIES.add_URL_parameter(window.location.href, name, encodeURIComponent(value));
+        }
+        window.history.replaceState(window.history.state, '', url);
+    };
+    var create_slider = function (label, title, minimum, maximum, step, value, class_name, changed) {
+        var container     = document.createElement('div');
+        var label_element = document.createElement('label');
+        var slider        = document.createElement('input');
+        var shown_value   = document.createElement('span');
+        slider.type  = 'range';
+        slider.min   = minimum;
+        slider.max   = maximum;
+        slider.step  = step;
+        slider.value = value;
+        slider.className = class_name + " toontalk-settings-slider";
+        slider.id = TT.UTILITIES.generate_unique_id();
+        label_element.htmlFor = slider.id;
+        label_element.textContent = label + " ";
+        shown_value.textContent = " " + slider.value;
+        $(label_element).addClass("ui-widget");
+        $(shown_value).addClass("ui-widget");
+        slider.addEventListener('input', function () {
+            shown_value.textContent = " " + slider.value;
+        });
+        slider.addEventListener('change', function () {
+            changed(slider.value);
+        });
+        container.appendChild(label_element);
+        container.appendChild(slider);
+        container.appendChild(shown_value);
+        TT.UTILITIES.give_tooltip(container, title);
+        return container;
+    };
+    var create_voice_menu = function () {
+        var container     = document.createElement('div');
+        var label_element = document.createElement('label');
+        var menu          = document.createElement('select');
+        var fill_menu = function () {
+            var chosen = TT.UTILITIES.chosen_voice_number();
+            var suit_the_language = document.createElement('option');
+            menu.innerHTML = '';
+            suit_the_language.value = '';
+            suit_the_language.textContent = "the usual one for the language";
+            menu.appendChild(suit_the_language);
+            window.speechSynthesis.getVoices().forEach(function (voice, index) {
+                var option = document.createElement('option');
+                option.value = voice.name;
+                option.textContent = voice.name + " (" + voice.lang + ")";
+                if (index+1 === chosen) {
+                    option.selected = true;
+                }
+                menu.appendChild(option);
+            });
+        };
+        menu.className = "toontalk-voice-menu";
+        menu.id = TT.UTILITIES.generate_unique_id();
+        label_element.htmlFor = menu.id;
+        label_element.textContent = "Voice ";
+        $(label_element).addClass("ui-widget");
+        fill_menu();
+        if (window.speechSynthesis.getVoices().length === 0) {
+            // some browsers find their voices a little later
+            window.speechSynthesis.addEventListener('voiceschanged', fill_menu);
+        }
+        menu.addEventListener('change', function () {
+            TT.voice = menu.value;
+            remember_option('voice', menu.value);
+        });
+        container.appendChild(label_element);
+        container.appendChild(menu);
+        TT.UTILITIES.give_tooltip(container, "Choose the voice ToonTalk and its speaking birds use. " +
+                                             "If the page is translated to a language this voice doesn't speak, the usual voice for that language is used.");
+        return container;
+    };
+    var create_sound_and_speech_settings = function () {
+        var settings = document.createElement('div');
+        var heading  = TT.UTILITIES.create_text_element("Sound and speech");
+        $(heading).css({"font-weight": 'bold',
+                        "font-size": 24,
+                        "color": "navy"});
+        settings.className = "toontalk-sound-and-speech-settings";
+        settings.appendChild(heading);
+        settings.appendChild(create_slider("Volume", "How loud ToonTalk's sounds and speech are, from 0 (silent) to 100.",
+                                           0, 100, 1, Math.round(TT.volume*100), "toontalk-volume-slider",
+                                           function (value) {
+                                               TT.UTILITIES.set_volume(+value);
+                                               remember_option('volume', value);
+                                           }));
+        if (!window.speechSynthesis) {
+            return settings;
+        }
+        settings.appendChild(create_voice_menu());
+        settings.appendChild(create_slider("Pitch", "How high the voice is. 1 is the voice's own pitch; ToonTalk usually uses 1.2.",
+                                           0.1, 2, 0.1, TT.pitch, "toontalk-pitch-slider",
+                                           function (value) {
+                                               TT.pitch = +value;
+                                               remember_option('pitch', value);
+                                           }));
+        settings.appendChild(create_slider("Speed", "How fast the voice speaks. 1 is the voice's own speed; ToonTalk usually uses 0.75.",
+                                           0.1, 2, 0.05, TT.rate, "toontalk-rate-slider",
+                                           function (value) {
+                                               TT.rate = +value;
+                                               remember_option('rate', value);
+                                           }));
+        settings.appendChild(TT.UTILITIES.create_button("Try it",
+                                                        "toontalk-try-voice-button",
+                                                        "Click to hear how ToonTalk sounds with these choices.",
+                                                        function () {
+                                                            TT.UTILITIES.speak("Hello! This is how I sound now.");
+                                                        }));
+        return settings;
+    };
     var close_settings = function (widget) {
         $(".toontalk-settings-panel").remove();
         widget.display_message("Your program was copied and the new copy's name is '" + widget.get_setting('program_name') + "'.", {dont_log: true});
@@ -301,6 +424,7 @@ window.TOONTALK.SETTINGS =
               // got various security errors trying to enable translate in Chrome App
               contents_div.appendChild(reload_with_translate.container);
           }
+          contents_div.appendChild(create_sound_and_speech_settings());
           contents_div.appendChild(heading);
           contents_div.appendChild(program_name.container);
           if (!TT.CHROME_APP) {
@@ -322,7 +446,12 @@ window.TOONTALK.SETTINGS =
 
 }(window.TOONTALK));
 
-window.TOONTALK.DEFAULT_SETTINGS = {
-    program_name:               "My first program",
-    auto_save_to_local_storage: true
-};
+// a page's own defaults (set before it loads toontalk.js, spelled any way) come first (issue #427)
+(function (built_in_defaults) {
+    Object.keys(built_in_defaults).forEach(function (name) {
+        if (window.TOONTALK.get_default_setting(name) === undefined) {
+            window.TOONTALK.DEFAULT_SETTINGS[name] = built_in_defaults[name];
+        }
+    });
+}({program_name:               "My first program",
+   auto_save_to_local_storage: true}));

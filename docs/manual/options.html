@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+<script src="../../toontalk.js"></script>
+<title>ToonTalk's options</title>
+<style>
+table.toontalk-options-table {border-collapse: collapse; max-width: 1000px;}
+table.toontalk-options-table th, table.toontalk-options-table td {border: 1px solid #ccc; padding: 4px 8px; text-align: left; vertical-align: top;}
+table.toontalk-options-table th {background: #eef;}
+table.toontalk-options-table td.toontalk-options-group {background: #f6f6f6; font-weight: bold; color: brown;}
+</style>
+</head>
+<body>
+<div class="toontalk-documentation-section" style="max-width: 1000px;">
+<h2>ToonTalk's options</h2>
+<p>
+ToonTalk has options for things like spoken help, how loud it is and which voice it speaks with.
+Some of them can be changed in the <a href='settings.html'>settings panel</a> (<img src="../../images/settings-gear.png" width="18" height="18" />).
+All of them can be given in the page's address, after a question mark and separated by &amp;, like this:
+</p>
+<pre>index.html?speak=1&amp;volume=30</pre>
+
+<h3>Where ToonTalk looks for an option</h3>
+<ol>
+<li>In the page's address, as above.</li>
+<li>In the address the page uses to load ToonTalk:
+<pre>&lt;script src="toontalk.js?toc=1"&gt;&lt;/script&gt;</pre>
+</li>
+<li>In the page's own defaults, which a page can set before it loads ToonTalk:
+<pre>&lt;script&gt;window.TOONTALK = {DEFAULT_SETTINGS: {puzzle: true, volume: 30}};&lt;/script&gt;
+&lt;script src="toontalk.js"&gt;&lt;/script&gt;</pre>
+</li>
+<li>Otherwise the option has its usual value, shown in the table below.</li>
+</ol>
+<p>
+The first of these that gives an option is used.
+So a page can choose its own defaults, and anyone can still change them in the page's address.
+</p>
+
+<h3>Writing options</h3>
+<ul>
+<li>Capitals, hyphens and underscores in an option's name don't matter.
+<i>no_browser_warning</i>, <i>no-browser-warning</i> and <i>noBrowserWarning</i> are the same option.</li>
+<li>For an option that is on or off, 1, true, yes and on turn it on; 0, false, no and off turn it off.</li>
+<li>Changes made in the <i>Sound and speech</i> part of the settings panel work at once.
+They are also written into the page's address, so reloading or bookmarking the page keeps them.</li>
+</ul>
+
+<h3>The options</h3>
+<table class="toontalk-options-table">
+<tr><th>Option</th><th>Usual value</th><th>What it does</th></tr>
+
+<tr><td colspan="3" class="toontalk-options-group">Help, sound and speech</td></tr>
+<tr><td>speak</td><td>0</td><td>Speaks the help that the balloons show.</td></tr>
+<tr><td>balloons</td><td>1</td><td>Shows balloons with tips and help. Use balloons=0 with speak=1 for spoken help without balloons.</td></tr>
+<tr><td>listen</td><td>0</td><td>Listens for <a href='voice-commands.html'>voice commands</a>.</td></tr>
+<tr><td>translate</td><td>0</td><td>Offers over one hundred languages that ToonTalk's words can be translated to.</td></tr>
+<tr><td>volume</td><td>10</td><td>How loud sounds and speech are, from 0 (silent) to 100.</td></tr>
+<tr><td>voice</td><td>the usual voice for the language</td><td>The voice ToonTalk and its speaking birds use.
+Give its name, part of its name (such as <i>zira</i>), or its number among this browser's voices, counting from 1.
+The voices differ from one browser and computer to another.
+If the page is translated to a language the voice doesn't speak, the usual voice for that language is used.</td></tr>
+<tr><td>pitch</td><td>1.2</td><td>How high the voice is. 1 is the voice's own pitch.</td></tr>
+<tr><td>rate</td><td>0.75</td><td>How fast the voice speaks. 1 is the voice's own speed.</td></tr>
+
+<tr><td colspan="3" class="toontalk-options-group">Puzzles and programs</td></tr>
+<tr><td>puzzle</td><td>0</td><td>Makes the page a puzzle. It also makes the usual value of <i>alt_key_to_open_backside</i> and <i>reset</i> 1.</td></tr>
+<tr><td>alt_key_to_open_backside</td><td>the same as <i>puzzle</i></td><td>Opens the back of something only if the Alt key (Option on a Mac) is held down while clicking it.</td></tr>
+<tr><td>reset</td><td>the same as <i>puzzle</i></td><td>Starts with what the page itself holds instead of the program last saved in this browser, and doesn't save the work area.</td></tr>
+<tr><td>element_html</td><td>1</td><td>The back of an <a href='elements.html'>element</a> shows and edits its HTML. With element_html=0 it shows and edits only its text.
+(Also written <i>elementHTML</i>.)</td></tr>
+<tr><td>allow_new_function_birds</td><td>0</td><td>Lets the <i>new function bird</i> bird make function birds from JavaScript.
+Only turn this on for programs you trust, since the JavaScript can do anything a web page can.</td></tr>
+
+<tr><td colspan="3" class="toontalk-options-group">For web pages and for finding problems</td></tr>
+<tr><td>toc</td><td>0</td><td>Adds a table of contents to the page. Pages of this manual use it.</td></tr>
+<tr><td>published</td><td>0</td><td>Loads what <a href='settings.html'>published pages</a> need.</td></tr>
+<tr><td>replace_with_url</td><td>none</td><td>Used by published pages: shows the page at this address instead. (Also written <i>replace-with-url</i>.)</td></tr>
+<tr><td>no_need_to_load_css</td><td>0</td><td>For a page that loads ToonTalk's style sheets itself.</td></tr>
+<tr><td>no_browser_warning</td><td>1</td><td>With no_browser_warning=0 ToonTalk warns about browsers it hasn't been tested on. (Also written <i>no-browser-warning</i>.)</td></tr>
+<tr><td>debugging</td><td>0</td><td>Loads ToonTalk's libraries in their readable (not minified) form and keeps extra details for finding problems.</td></tr>
+<tr><td>log</td><td>none</td><td>Writes details to the browser's console. For example, log=touch for touches; others are event, store, retrieve, run, queue, display and bird.</td></tr>
+<tr><td>remote_storage</td><td>0</td><td>Loads libraries from the web even when ToonTalk runs on this computer.</td></tr>
+<tr><td>together</td><td>0</td><td>Was for working together on one page with TogetherJS. Its server no longer runs, so at present this doesn't work.</td></tr>
+</table>
+<p>
+The work area's own settings, <i>program_name</i> and <i>auto_save_to_local_storage</i>, can be given page defaults the same way.
+They are changed in the settings panel and saved with each program.
+</p>
+<p>
+<a href="index.html">Return to ToonTalk manual home page</a>
+</p>
+</div>
+</body>
+</html>

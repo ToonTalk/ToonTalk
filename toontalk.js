@@ -18,28 +18,90 @@ var this_url = (document.querySelector('script[src*="ToonTalk/toontalk.js"]') ||
                 document.querySelector('script[src*="toontalk.js"]')).src;
 // following assumes that no URL parameters contain forward slashes
 var path_prefix = this_url.substring(0, this_url.lastIndexOf('/')+1);
-var this_url_parameters = this_url.substring(this_url.indexOf('?')+1);
-var web_page_parameters = window.location.search.substr(1);
 
-var get_parameter = function (name, default_value) {
-    return get_url_parameter(name, web_page_parameters) ||
-           get_url_parameter(name, this_url_parameters, default_value);
+// Options (issue #427)
+// An option such as speak is looked for first in the page's address (e.g. index.html?speak=1),
+// then in the address that loaded this file (e.g. <script src="toontalk.js?TOC=1">),
+// and then in TOONTALK.DEFAULT_SETTINGS, which a page can set before it loads this file:
+//     <script>window.TOONTALK = {DEFAULT_SETTINGS: {puzzle: true}};</script>
+// Otherwise the option has its usual value.
+// Capitals, hyphens and underscores in names don't matter,
+// so no-browser-warning, no_browser_warning and noBrowserWarning are the same option.
+// docs/manual/options.html lists them all.
+var option_key = function (name) {
+    return String(name).toLowerCase().replace(/[-_]/g, '');
 };
+var options_in = function (query) {
+    var options = {};
+    query.split('&').forEach(function (part) {
+        var equal_sign = part.indexOf('=');
+        var key, value;
+        if (equal_sign <= 0) {
+            return;
+        }
+        key = option_key(part.substring(0, equal_sign));
+        value = part.substring(equal_sign+1);
+        try {
+            value = decodeURIComponent(value);
+        } catch (ignore) {
+            // keep it as it is
+        }
+        if (!options.hasOwnProperty(key)) {
+            // the first one counts
+            options[key] = value;
+        }
+    });
+    return options;
+};
+var page_options   = options_in(window.location.search.substring(1));
+var script_options = options_in(this_url.indexOf('?') >= 0 ? this_url.substring(this_url.indexOf('?')+1) : '');
 
-var get_url_parameter = function (name, parameters, default_value) {
-    var parts = parameters.split('&');
-    var value = default_value;
-    parts.some(function (part) {
-                   var name_and_value = part.split('=');
-                   if (name_and_value[0] === name) {
-                       value = name_and_value[1];
-                       return true;
-                   }
+var get_default_setting = function (name) {
+    // the page's own default (if it has one) from TOONTALK.DEFAULT_SETTINGS
+    var defaults = (window.TOONTALK && window.TOONTALK.DEFAULT_SETTINGS) || {};
+    var key = option_key(name);
+    var value;
+    Object.keys(defaults).some(function (default_name) {
+        if (option_key(default_name) === key) {
+            value = defaults[default_name];
+            return true;
+        }
     });
     return value;
 };
 
-if (get_parameter("no-browser-warning", "1") !== "1") {
+var get_option = function (name, default_value) {
+    // the option's value as written (a string) if the page's address or this file's address gives it
+    var key = option_key(name);
+    var value;
+    if (page_options.hasOwnProperty(key)) {
+        return page_options[key];
+    }
+    if (script_options.hasOwnProperty(key)) {
+        return script_options[key];
+    }
+    value = get_default_setting(name);
+    return value === undefined ? default_value : value;
+};
+
+var get_boolean_option = function (name, default_value) {
+    // 0, false, no, off and nothing count as false; any other value as true
+    var value = get_option(name);
+    if (value === undefined || value === null) {
+        return default_value;
+    }
+    if (typeof value === 'string') {
+        return !/^\s*(0|false|no|off|)\s*$/i.test(value);
+    }
+    return !!value;
+};
+
+var get_numeric_option = function (name, default_value) {
+    var value = parseFloat(get_option(name));
+    return isNaN(value) ? default_value : value;
+};
+
+if (!get_boolean_option('no_browser_warning', true)) {
     if (window.navigator.userAgent.indexOf("MSIE") >= 0) {
         window.alert("This program does not work well on the Internet Explorer browser. " +
                      "It has been well-tested on Chrome, FireFox, and Edge. " +
@@ -61,7 +123,13 @@ window.TOONTALK = {TOONTALK_URL: path_prefix,
                                            y: 0},
                    // following needed since window.navigator.onLine was true even after disconnecting from the net
                    RUNNING_LOCALLY: false,// stopped supporting this //this_url.indexOf("file://") === 0 || this_url.indexOf("http://localhost") === 0,
-                   CHROME_APP: path_prefix.indexOf("chrome-extension") === 0
+                   CHROME_APP: path_prefix.indexOf("chrome-extension") === 0,
+                   // the page's own defaults (if it set any before loading this file) -- see Options above
+                   DEFAULT_SETTINGS: (window.TOONTALK && window.TOONTALK.DEFAULT_SETTINGS) || {},
+                   get_option:          get_option,
+                   get_boolean_option:  get_boolean_option,
+                   get_numeric_option:  get_numeric_option,
+                   get_default_setting: get_default_setting
                   };
 
 var reason_unable_to_run = function () {
@@ -453,9 +521,9 @@ var report_answer = function (what) {
 window.TOONTALK.report = {state: function () { return {on: report_on(), held: report.held.length, open: report.open, sent: report.sent}; },
                           scrub: report_scrubbed};
 
-var debugging = get_parameter('debugging', '0') !== '0';
+var debugging = get_boolean_option('debugging', false);
 
-var together = get_parameter('together', '0') !== '0';
+var together = get_boolean_option('together', false);
 
 var add_css = function (URL) {
     var css;
@@ -585,7 +653,7 @@ var load_file = function (index, offline) {
                    }
                    if (file_name.indexOf("http") >= 0) {
                        if ((!offline && !TOONTALK.CHROME_APP) ||
-                           get_parameter('remote_storage') === "1" ||
+                           get_boolean_option('remote_storage', false) ||
                            file_name === "https://ecraft2learn.github.io/ai/ecraft2learn.js") {
                            // Chrome App complains:
                            // Refused to load the script 'https://ajax.googleapis.com/ajax/libs/jquery/3.1.1/jquery.min.js' because it violates the following Content Security Policy directive: ...
@@ -617,9 +685,9 @@ var load_file = function (index, offline) {
                    document.head.appendChild(script);
                };
 
-var no_need_to_load_css = get_parameter('no_need_to_load_css', '0') !== '0';
+var no_need_to_load_css = get_boolean_option('no_need_to_load_css', false);
 
-var table_of_contents = get_parameter('TOC', '0') !== '0';
+var table_of_contents = get_boolean_option('toc', false);
 
 if (table_of_contents) {
     // Following based upon http://solidgone.org/Jqtoc
@@ -633,7 +701,7 @@ if (table_of_contents) {
                               });
 }
 
-var published_page = get_parameter('published', '0') !== '0';
+var published_page = get_boolean_option('published', false);
 
 if (published_page) {
     file_names.push("support/published_support.js");
