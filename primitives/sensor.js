@@ -24,6 +24,13 @@ window.TOONTALK.sensor = (function (TT) {
         }
     };
 
+    // the events of audio and video -- see https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement#events
+    // they don't bubble so a sensor of an element listens to them on their way down to a video on the element
+    // and listens directly to an element's sound since that isn't on the page (issue #439)
+    var media_event_names = ['abort', 'canplay', 'canplaythrough', 'durationchange', 'emptied', 'encrypted', 'ended', 'error',
+                             'loadeddata', 'loadedmetadata', 'loadstart', 'pause', 'play', 'playing', 'progress', 'ratechange',
+                             'seeked', 'seeking', 'stalled', 'suspend', 'timeupdate', 'volumechange', 'waiting'];
+
     sensor.create = function (event_name, attributes_string, description, previous_contents, active, widget, name) {
         // widget is undefined when the event_name is appropriate to associate with window
         var new_sensor = TT.nest.create(description, previous_contents, "sensor", undefined, undefined, name || "sensor");
@@ -33,6 +40,31 @@ window.TOONTALK.sensor = (function (TT) {
         var nest_copy = new_sensor.copy;
         var attributes = attributes_string.split(" ");
         var attribute_values;
+        var listening_to = []; // pairs of what the event listener was added to and whether it listens on the way down (capture)
+        var start_listening = function () {
+            var sound_effect;
+            stop_listening();
+            if (!widget) {
+                listening_to.push([window, false]);
+            } else if (media_event_names.indexOf(event_name) >= 0) {
+                listening_to.push([widget.get_frontside_element(true), true]);
+                sound_effect = widget.get_sound_effect && widget.get_sound_effect();
+                if (sound_effect) {
+                    listening_to.push([sound_effect, false]);
+                }
+            } else {
+                listening_to.push([widget.get_frontside_element(true), false]);
+            }
+            listening_to.forEach(function (target_and_capture) {
+                target_and_capture[0].addEventListener(event_name, event_listener, target_and_capture[1]);
+            });
+        };
+        var stop_listening = function () {
+            listening_to.forEach(function (target_and_capture) {
+                target_and_capture[0].removeEventListener(event_name, event_listener, target_and_capture[1]);
+            });
+            listening_to = [];
+        };
         var attribute_widget = function (value) {
             var value_widget;
             switch (typeof value) {
@@ -174,17 +206,9 @@ window.TOONTALK.sensor = (function (TT) {
                 return;
             }
             if (new_value === true) { // not 'temporarily false'
-               if (widget) {
-                    widget.get_frontside_element(true).addEventListener(event_name, event_listener);
-                } else {
-                    window.addEventListener(event_name, event_listener);
-                }
+                start_listening();
             } else {
-                if (widget) {
-                    widget.get_frontside_element(true).removeEventListener(event_name, event_listener);
-                } else {
-                    window.removeEventListener(event_name, event_listener);
-                }
+                stop_listening();
             }
             active = new_value;
         };
@@ -283,6 +307,10 @@ window.TOONTALK.sensor = (function (TT) {
                                      return TT.number.create_from_bigrat(event.detail[attribute]);
                                  }
                                  return event.detail[attribute];
+                             } else if (media_event_names.indexOf(event.type) >= 0 && event.target &&
+                                        ['number', 'string', 'boolean'].indexOf(typeof event.target[attribute]) >= 0) {
+                                 // e.g. the currentTime, duration, volume or paused of the video or sound (issue #439)
+                                 return event.target[attribute];
                              }
                              value = "No such attribute for " + new_sensor;
                              new_sensor.display_message(value, {display_on_backside_if_possible: true});
