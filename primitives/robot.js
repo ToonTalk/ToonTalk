@@ -117,10 +117,13 @@ window.TOONTALK.robot = (function (TT) {
             if ($.isArray(new_value)) {
                 backside_conditions =
                     new_value.map(function (condition) {
+                        var replacement;
                         if (condition.is_nest && condition.is_nest()) {
                             // replace a covered nest with a copy of its top contents
                             // this is for backwards compatibility
-                            return condition.dereference().copy();
+                            replacement = condition.dereference().copy();
+                            replacement.backside_preference = condition.backside_preference;
+                            return replacement;
                         }
                         return condition;
                     });
@@ -163,7 +166,7 @@ window.TOONTALK.robot = (function (TT) {
             this.set_backside_conditions([]);
         };
         new_robot.add_to_backside_conditions = function (widget) {
-            var widget_copy, widget_index;
+            var widget_copy, widget_index, same_kind;
             if (this.get_newly_created_widgets().indexOf(widget) >= 0) {
                 // this isn't a condition since robot just added or created it
                 return;
@@ -185,6 +188,14 @@ window.TOONTALK.robot = (function (TT) {
             if (backside_conditions.indexOf(widget_copy) < 0) {
                 backside_conditions.push(widget_copy);
                 TT.widget.erasable(widget_copy);
+                // remember which one of its kind on the back it is (e.g. the second bird)
+                // so when running the robot uses the same one rather than the first that matches (issue #478)
+                same_kind = this.backside_widgets_of_type(widget.get_type_name(), original_backside_widgets_of_context);
+                if (same_kind.indexOf(widget) >= 0) {
+                    widget_copy.backside_preference = {type_name: widget.get_type_name(),
+                                                       rank:      same_kind.indexOf(widget),
+                                                       count:     same_kind.length};
+                }
             }
         };
         new_robot.get_backside_condition_index = function (widget) {
@@ -601,6 +612,48 @@ window.TOONTALK.robot = (function (TT) {
         return TT.robot_backside.create(this);
     };
 
+    robot.backside_widgets_of_type = function (type_name, backside_widgets) {
+        // the widgets of type_name on a back in order -- not counting open backsides nor this robot
+        return backside_widgets.filter(function (backside_widget_side) {
+            return backside_widget_side !== this &&
+                   !backside_widget_side.is_backside() &&
+                   backside_widget_side.get_type_name() === type_name;
+        }.bind(this));
+    };
+
+    robot.get_backside_preferences = function () {
+        // for each backside condition which one of its kind on the back was used when training (or null)
+        var backside_conditions = this.get_backside_conditions();
+        if (backside_conditions &&
+            backside_conditions.some(function (condition) {
+                                         return condition && condition.backside_preference;
+                                     })) {
+            return backside_conditions.map(function (condition) {
+                                               var preference = condition && condition.backside_preference;
+                                               // a fresh object since saving marks the objects in the JSON
+                                               return preference ? {type_name: preference.type_name,
+                                                                    rank:      preference.rank,
+                                                                    count:     preference.count}
+                                                                 : null;
+                                           });
+        }
+    };
+
+    robot.backside_preference_ordinals = function (type_name) {
+        // e.g. ["second"] if when training there was more than one bird on the back and the robot used the second one
+        var ordinals = [];
+        var backside_conditions = this.get_backside_conditions();
+        if (backside_conditions) {
+            backside_conditions.forEach(function (condition) {
+                var preference = condition && condition.backside_preference;
+                if (preference && preference.type_name === type_name && preference.count > 1) {
+                    ordinals.push(TT.UTILITIES.ordinal(preference.rank));
+                }
+            });
+        }
+        return ordinals;
+    };
+
     robot.copy = function (parameters) {
         var frontside_conditions = this.get_frontside_conditions();
         var backside_conditions = this.get_backside_conditions();
@@ -610,6 +663,11 @@ window.TOONTALK.robot = (function (TT) {
         var backside_conditions_copy;
         if (backside_conditions) {
             backside_conditions_copy = TT.UTILITIES.copy_widgets(backside_conditions, {just_value: true});
+            backside_conditions.forEach(function (condition, index) {
+                if (condition && condition.backside_preference && backside_conditions_copy[index]) {
+                    backside_conditions_copy[index].backside_preference = condition.backside_preference;
+                }
+            });
         }
         var copy = this.create(frontside_conditions_copy,
                                backside_conditions_copy,
@@ -694,7 +752,7 @@ window.TOONTALK.robot = (function (TT) {
                 if (backside_widgets) {
                     backside_conditions.some(function (condition) {
                         // check that a widget on the back matches this condition
-                        var sub_match_status, best_sub_match_status;
+                        var sub_match_status, best_sub_match_status, preference, preferred_widget, candidates;
                         if (condition.matching_widget &&
                             condition.matching_widget.get_parent === context) {
                             // try the last widget (if still a backside widget) first to see if it matches since corresponding widget rarely changes
@@ -704,9 +762,36 @@ window.TOONTALK.robot = (function (TT) {
                                 best_sub_match_status = sub_match_status;
                             }
                         }
+                        preference = condition.backside_preference;
+                        if (!best_sub_match_status && preference) {
+                            // try the one used when training first -- e.g. the second bird on the back (issue #478)
+                            preferred_widget = this.backside_widgets_of_type(preference.type_name, backside_widgets)[preference.rank];
+                            if (preferred_widget && backside_matched_widgets.indexOf(preferred_widget) < 0) {
+                                if (clear_all_mismatch_displays) {
+                                    clear_all_mismatch_displays(preferred_widget);
+                                }
+                                sub_match_status = TT.UTILITIES.match(condition, preferred_widget);
+                                if (sub_match_status === 'matched') {
+                                    backside_matched_widgets.push(preferred_widget);
+                                    best_sub_match_status = sub_match_status;
+                                } else if (!sub_match_status.is_widget) {
+                                    // waiting for it (e.g. it is an empty nest) so don't use another one instead
+                                    best_sub_match_status = sub_match_status;
+                                }
+                            }
+                        }
                         if (!best_sub_match_status) {
                             // if matching_widget didn't help search for match
-                            backside_widgets.some(function (backside_widget_side) {
+                            candidates = backside_widgets;
+                            if (preference) {
+                                // look first at those of the same kind as the one used when training
+                                // (e.g. a loose number before a nest with a number on top)
+                                candidates = this.backside_widgets_of_type(preference.type_name, backside_widgets);
+                                candidates = candidates.concat(backside_widgets.filter(function (backside_widget_side) {
+                                                                                           return candidates.indexOf(backside_widget_side) < 0;
+                                                                                       }));
+                            }
+                            candidates.some(function (backside_widget_side) {
                                 sub_match_status = undefined;
                                 if (backside_matched_widgets.indexOf(backside_widget_side) >= 0) {
                                     // don't match twice against the same backside widget
@@ -1427,6 +1512,7 @@ window.TOONTALK.robot = (function (TT) {
                      callback({type: "robot",
                                frontside_conditions: frontside_conditions_json,
                                backside_conditions: backside_conditions_json,
+                               backside_condition_preferences: this.get_backside_preferences(),
                                body: body_json,
                                run_once: this.get_run_once(),
                                next_robot: next_robot_json,
@@ -1499,6 +1585,17 @@ window.TOONTALK.robot = (function (TT) {
                                 next_robot,
                                 json.name,
                                 json.speed);
+        if (json.backside_condition_preferences && robot.get_backside_conditions()) {
+            // which of the look-alikes on the back the robot used when trained (issue #478)
+            robot.get_backside_conditions().forEach(function (condition, index) {
+                var preference = json.backside_condition_preferences[index];
+                if (condition && preference) {
+                    condition.backside_preference = {type_name: preference.type_name,
+                                                     rank:      preference.rank,
+                                                     count:     preference.count};
+                }
+            });
+        }
         // need to pass the robot down to some of the path expressions of the body
         if (!additional_info) {
             additional_info = {};
@@ -1691,7 +1788,7 @@ window.TOONTALK.robot_backside =
         if (backside_conditions && $(backside_element).find(".toontalk-backside-condition").length === 0) {
             // there are extra conditions and they haven't already been added
             backside_conditions.forEach(function (backside_condition) {
-                var condition_element, type;
+                var condition_element, type, which_one, ordinals;
                 if (backside_condition) {
                     if (backside_condition.is_backside()) {
                         type = "on-backside";
@@ -1701,9 +1798,28 @@ window.TOONTALK.robot_backside =
                     area_class_name = "toontalk-backside-" + type + "-conditions-area toontalk-backside-condition";
                     if (type === 'bird') {
                         if ($(backside_element).find(".toontalk-bird-on-back-condition").length === 0) {
-                            condition_element = TT.UTILITIES.create_text_element("And there is a bird on the back.");
+                            // e.g. "I use the second one." if there were two birds when trained (issue #478)
+                            ordinals = robot.backside_preference_ordinals('bird');
+                            if (ordinals.length > 1) {
+                                which_one = " I use the " + ordinals.slice(0, -1).join(", ") + " and " + ordinals[ordinals.length-1] + " ones.";
+                            } else if (ordinals.length === 1) {
+                                which_one = " I use the " + ordinals[0] + " one.";
+                            } else {
+                                which_one = "";
+                            }
+                            condition_element = TT.UTILITIES.create_text_element((ordinals.length > 1 ? "And there are birds on the back." : "And there is a bird on the back.") +
+                                                                                 which_one);
                             $(condition_element).addClass("toontalk-bird-on-back-condition toontalk-backside-condition");
                         }
+                    } else if (type !== 'on-backside' && backside_condition.backside_preference && backside_condition.backside_preference.count > 1) {
+                        condition_element = create_conditions_area("And if " + TT.UTILITIES.add_a_or_an(type) + " matches (I try " +
+                                                                   "the " + TT.UTILITIES.ordinal(backside_condition.backside_preference.rank) + " " +
+                                                                   // e.g. a nest with a number on top
+                                                                   backside_condition.backside_preference.type_name +
+                                                                   " on the back first): ",
+                                                                   backside_condition,
+                                                                   robot,
+                                                                   area_class_name);
                     } else {
                         condition_element = create_conditions_area("And if " + TT.UTILITIES.add_a_or_an(type) + " matches: ",
                                                                    backside_condition,

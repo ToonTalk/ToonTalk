@@ -478,8 +478,16 @@ window.TOONTALK.path =
                         var conditions =  robot.get_frontside_conditions();
                         var top_level_condition = conditions && conditions.is_top_level();
                         var back = top_level_condition ? "work area" : "back of what";
-                        var string = TT.UTILITIES.add_a_or_an(type_name || "thing") +
-                                     " on the " + back + " I'm working on";
+                        var backside_conditions = robot && robot.get_backside_conditions && robot.get_backside_conditions();
+                        var preference = backside_conditions && backside_conditions[backside_index] && backside_conditions[backside_index].backside_preference;
+                        var string;
+                        if (preference && preference.count > 1 && preference.type_name === type_name) {
+                            // e.g. the second bird (issue #478)
+                            string = "the " + TT.UTILITIES.ordinal(preference.rank) + " " + type_name;
+                        } else {
+                            string = TT.UTILITIES.add_a_or_an(type_name || "thing");
+                        }
+                        string += " on the " + back + " I'm working on";
                         if (this.removing_widget && (!top_level_condition || type_name === 'nest')) {
                             return "what is on " + string;
                         }

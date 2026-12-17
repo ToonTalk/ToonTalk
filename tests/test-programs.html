@@ -30416,5 +30416,416 @@ top level widget
     }
   ]
 }</div></div>
+<p>Two birds: a robot trained to give the 1 to the second of two birds. The 1 should end up on the lower nest, not the upper one (watched):</p>
+<div class='toontalk-json notranslate' translate='no' style='display:none'>
+This will be replaced by a work area containing two nests, their birds, a 1, and a robot.
+top level widget
+<div style='display:none;'>{
+  "semantic": {
+    "type": "top_level",
+    "backside_widgets": [
+      {
+        "widget": {
+          "shared_widget_index": 0
+        }
+      },
+      {
+        "widget": {
+          "shared_widget_index": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "bird",
+            "nest": {
+              "shared_widget_index": 0
+            }
+          },
+          "view": {
+            "frontside_left": 200,
+            "frontside_top": 20
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "bird",
+            "nest": {
+              "shared_widget_index": 1
+            }
+          },
+          "view": {
+            "frontside_left": 200,
+            "frontside_top": 170
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "number",
+            "operator": "+",
+            "numerator": "1",
+            "denominator": "1",
+            "format": "improper_fraction"
+          },
+          "view": {
+            "frontside_left": 380,
+            "frontside_top": 100
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "robot",
+            "speed": 1,
+            "run_once": true,
+            "name": "give",
+            "description": "a robot trained to give the 1 to the second bird.",
+            "frontside_conditions": {
+              "type": "top_level"
+            },
+            "backside_conditions": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "number",
+                    "operator": "+",
+                    "numerator": "1",
+                    "denominator": "1",
+                    "format": "improper_fraction"
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird"
+                  },
+                  "version": 1
+                }
+              }
+            ],
+            "backside_condition_preferences": [
+              {
+                "type_name": "number",
+                "rank": 0,
+                "count": 1
+              },
+              {
+                "type_name": "bird",
+                "rank": 1,
+                "count": 2
+              }
+            ],
+            "body": {
+              "type": "body",
+              "steps": [
+                {
+                  "type": "robot_action",
+                  "action_name": "pick up",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "number",
+                    "backside_index": 0,
+                    "removing_widget": true
+                  },
+                  "additional_info": {
+                    "time": 1000
+                  }
+                },
+                {
+                  "type": "robot_action",
+                  "action_name": "drop it on",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "bird",
+                    "backside_index": 1
+                  },
+                  "additional_info": {
+                    "time": 1000
+                  }
+                }
+              ]
+            }
+          },
+          "view": {
+            "frontside_left": 560,
+            "frontside_top": 80
+          },
+          "version": 1
+        }
+      }
+    ]
+  },
+  "view": {
+    "backside_width": 760,
+    "backside_height": 300
+  },
+  "version": 1,
+  "shared_widgets": [
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "two_birds_watched_nest_1"
+      },
+      "view": {
+        "frontside_left": 30,
+        "frontside_top": 20
+      },
+      "version": 1
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "two_birds_watched_nest_2"
+      },
+      "view": {
+        "frontside_left": 30,
+        "frontside_top": 170
+      },
+      "version": 1
+    }
+  ]
+}</div></div>
+<p>Two birds: a robot trained to give the 1 to the second of two birds. The 1 should end up on the lower nest, not the upper one (unwatched: the birds, the 1 and the robot are on the back of the box):</p>
+<div class='toontalk-json notranslate' translate='no' style='display:none'>
+This will be replaced by a work area containing two nests, their birds, a 1, and a robot.
+top level widget
+<div style='display:none;'>{
+  "semantic": {
+    "type": "top_level",
+    "backside_widgets": [
+      {
+        "widget": {
+          "shared_widget_index": 0
+        }
+      },
+      {
+        "widget": {
+          "shared_widget_index": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "box",
+            "size": 1,
+            "horizontal": true,
+            "contents": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "element",
+                    "html": "Look%20on%20my%20back",
+                    "attributes": [],
+                    "attribute_values": []
+                  },
+                  "version": 1
+                }
+              }
+            ],
+            "backside_widgets": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird",
+                    "nest": {
+                      "shared_widget_index": 0
+                    }
+                  },
+                  "view": {
+                    "frontside_left": 200,
+                    "frontside_top": 20
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird",
+                    "nest": {
+                      "shared_widget_index": 1
+                    }
+                  },
+                  "view": {
+                    "frontside_left": 200,
+                    "frontside_top": 170
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "number",
+                    "operator": "+",
+                    "numerator": "1",
+                    "denominator": "1",
+                    "format": "improper_fraction"
+                  },
+                  "view": {
+                    "frontside_left": 380,
+                    "frontside_top": 100
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "robot",
+                    "speed": 1,
+                    "run_once": true,
+                    "name": "give",
+                    "description": "a robot trained to give the 1 to the second bird.",
+                    "frontside_conditions": {
+                      "semantic": {
+                        "type": "box",
+                        "size": 1,
+                        "horizontal": true,
+                        "contents": [
+                          {
+                            "widget": {
+                              "semantic": {
+                                "type": "element",
+                                "html": "Look%20on%20my%20back",
+                                "attributes": [],
+                                "attribute_values": []
+                              },
+                              "version": 1
+                            }
+                          }
+                        ]
+                      },
+                      "version": 1
+                    },
+                    "backside_conditions": [
+                      {
+                        "widget": {
+                          "semantic": {
+                            "type": "number",
+                            "operator": "+",
+                            "numerator": "1",
+                            "denominator": "1",
+                            "format": "improper_fraction"
+                          },
+                          "version": 1
+                        }
+                      },
+                      {
+                        "widget": {
+                          "semantic": {
+                            "type": "bird"
+                          },
+                          "version": 1
+                        }
+                      }
+                    ],
+                    "backside_condition_preferences": [
+                      {
+                        "type_name": "number",
+                        "rank": 0,
+                        "count": 1
+                      },
+                      {
+                        "type_name": "bird",
+                        "rank": 1,
+                        "count": 2
+                      }
+                    ],
+                    "body": {
+                      "type": "body",
+                      "steps": [
+                        {
+                          "type": "robot_action",
+                          "action_name": "pick up",
+                          "path": {
+                            "type": "path.to_backside_widget_of_context",
+                            "type_name": "number",
+                            "backside_index": 0,
+                            "removing_widget": true
+                          },
+                          "additional_info": {
+                            "time": 1000
+                          }
+                        },
+                        {
+                          "type": "robot_action",
+                          "action_name": "drop it on",
+                          "path": {
+                            "type": "path.to_backside_widget_of_context",
+                            "type_name": "bird",
+                            "backside_index": 1
+                          },
+                          "additional_info": {
+                            "time": 1000
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "view": {
+                    "frontside_left": 560,
+                    "frontside_top": 80
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 250,
+            "frontside_top": 60,
+            "frontside_width": 220,
+            "frontside_height": 60
+          },
+          "version": 1
+        }
+      }
+    ]
+  },
+  "view": {
+    "backside_width": 760,
+    "backside_height": 220
+  },
+  "version": 1,
+  "shared_widgets": [
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "two_birds_unwatched_nest_1"
+      },
+      "view": {
+        "frontside_left": 30,
+        "frontside_top": 20
+      },
+      "version": 1
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "two_birds_unwatched_nest_2"
+      },
+      "view": {
+        "frontside_left": 30,
+        "frontside_top": 120
+      },
+      "version": 1
+    }
+  ]
+}</div></div>
 </body>
 </html>
