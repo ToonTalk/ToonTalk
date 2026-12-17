@@ -18,6 +18,37 @@ window.TOONTALK.actions =
         return actions;
     };
 
+    var spoken_description_of_step = function (step, robot, body) {
+        // what a watched robot says as it does a step, e.g. "pick up the new number" (issue #422)
+        var description = step.toString({robot: robot, body: body});
+        if (!description) {
+            return "";
+        }
+        description = TT.UTILITIES.remove_encoded_HTML(description).replace(/<[^>]*>/g, " ");
+        // steps trained to another robot start with "- " and most end with a comma or period
+        return description.replace(/^\s*-\s*/, "").replace(/\s+/g, " ").replace(/[\s,.]+$/, "").trim();
+    };
+
+    var say_step = function (step, robot, body, when_finished) {
+        // calls when_finished when the step has been said -- or when it should have been
+        // since browsers don't always report the end of speaking (e.g. if the speech was cancelled)
+        var description = spoken_description_of_step(step, robot, body);
+        var finished = false;
+        var finish = function () {
+            if (!finished) {
+                finished = true;
+                when_finished();
+            }
+        };
+        if (!description) {
+            finish();
+            return;
+        }
+        TT.UTILITIES.speak(description, {when_finished: finish});
+        // about 80 milliseconds a letter at the voice's own speed, plus time to start speaking
+        setTimeout(finish, Math.min(20000, 1500+description.length*80/(TT.rate || 1)));
+    };
+
     var kind_of_new_widget = function (widget_or_side) {
         // e.g. 'number' or 'box'
         var widget = widget_or_side && widget_or_side.get_widget ? widget_or_side.get_widget() : widget_or_side;
@@ -198,7 +229,11 @@ window.TOONTALK.actions =
         },
 
         run_watched: function (robot) {
+            var body = this;
             var steps = this.get_steps();
+            // while the robot says what it is doing (issue #422) the next step waits
+            var saying_step = false;
+            var waiting_to_finish_saying = false;
             var frontside_element = robot.get_frontside_element();
             var saved_parent_element = frontside_element.parentElement;
             var first_robot = robot.get_first_in_team();
@@ -371,6 +406,11 @@ window.TOONTALK.actions =
             robot.add_to_top_level_backside();
             TT.UTILITIES.set_absolute_position(frontside_element, robot_home);
             robot.run_next_step = function () {
+                if (saying_step) {
+                    // the step is done but the robot hasn't finished saying it
+                    waiting_to_finish_saying = true;
+                    return;
+                }
                 if (context_backside &&
                     !document.hidden &&
                     (context_backside.visible() || TT.UTILITIES.visible_element(context_backside.get_element())) &&
@@ -386,6 +426,16 @@ window.TOONTALK.actions =
                                         step_number++;
                                         if (TT.logging && TT.logging.indexOf('event') >= 0) {
                                             console.log(step + " (watched)");
+                                        }
+                                        if (TT.robots_say_steps) {
+                                            saying_step = true;
+                                            say_step(step, robot, body, function () {
+                                                saying_step = false;
+                                                if (waiting_to_finish_saying) {
+                                                    waiting_to_finish_saying = false;
+                                                    robot.run_next_step();
+                                                }
+                                            });
                                         }
                                         step.run_watched(robot);
                                     } else {

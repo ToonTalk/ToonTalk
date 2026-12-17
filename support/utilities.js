@@ -6454,6 +6454,8 @@ Edited by Ken Kahn for better integration with the rest of the ToonTalk code
             TT.open_backside_only_if_alt_key = TT.get_boolean_option('alt_key_to_open_backside', TT.puzzle);
             TT.reset                         = TT.get_boolean_option('reset', TT.puzzle);
             TT.speak                         = TT.get_boolean_option('speak', false);
+            // watched robots say each step as they do it (issue #422)
+            TT.robots_say_steps              = TT.get_boolean_option('robots_say_steps', false) && !!window.speechSynthesis;
             TT.listen                        = TT.get_boolean_option('listen', false);
             if (TT.speak && !window.speechSynthesis) {
                 TT.speak = false;

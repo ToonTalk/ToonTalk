@@ -215,6 +215,7 @@ window.TOONTALK.SETTINGS =
     var create_sound_and_speech_settings = function () {
         var settings = document.createElement('div');
         var heading  = TT.UTILITIES.create_text_element("Sound and speech");
+        var robots_say_steps;
         $(heading).css({"font-weight": 'bold',
                         "font-size": 24,
                         "color": "navy"});
@@ -248,6 +249,16 @@ window.TOONTALK.SETTINGS =
                                                         function () {
                                                             TT.UTILITIES.speak("Hello! This is how I sound now.");
                                                         }));
+        robots_say_steps = TT.UTILITIES.create_check_box(!!TT.robots_say_steps,
+                                                         "toontalk-robots-say-steps-check-box",
+                                                         "Watched robots say what they do",
+                                                         "Check this to hear each step a robot takes while you watch it, such as \"pick up the new number\".");
+        $(robots_say_steps.button).on('change', function () {
+            // issue #422
+            TT.robots_say_steps = this.checked;
+            remember_option('robots_say_steps', this.checked ? '1' : '');
+        });
+        settings.appendChild(robots_say_steps.container);
         return settings;
     };
     var close_settings = function (widget) {
@@ -305,7 +316,7 @@ window.TOONTALK.SETTINGS =
                                                                              : (TT.CHROME_APP ? "Turn on voice commands"
                                                                                               : "Reload with <a href='docs/manual/voice-commands.html' target = '_blank'>voice commands</a> turned on"),
                                                                    TT.listen ? "Check this if you no longer want ToonTalk to listen to voice commands."
-                                                                             : "Check this if you would like ToonTalk to listen for voice commadns.");
+                                                                             : "Check this if you would like ToonTalk to listen for voice commands.");
           var reload_with_translate = TT.UTILITIES.create_check_box(false,
                                                                    "toontalk-url-parameter-setting",
                                                                    TT.TRANSLATION_ENABLED ? (TT.CHROME_APP ? "Turn off translation from English" : "Reload with no translation from English")
