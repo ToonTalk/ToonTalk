@@ -113,8 +113,10 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                 return;
             }
             parent_of_frontside = widget.get_parent_of_frontside();
-            widget_width  = $(widget.get_element()).width();
-            widget_height = $(widget.get_element()).height();
+            // a scaled element is as big as its width and height attributes, not its unscaled element
+            // (a large picture dropped with its top a little above its work area wrapped to the bottom -- issue #480)
+            widget_width  = (widget.get_width  && widget.get_width())  || $(widget.get_element()).width();
+            widget_height = (widget.get_height && widget.get_height()) || $(widget.get_element()).height();
             if (parent_of_frontside) {
                 if (css.left) {
                     container_width = parent_of_frontside.is_element() ?
@@ -826,14 +828,9 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                 return 0;
             }
             if (typeof value === 'number') {
-                if (original_width && current_height) {
-                    // adjust position if scaled since origin is not top left
-                    if (attribute === 'left') {
-                        return value+(original_width-current_width)/2;
-                    }
-                    if (attribute === 'top') {
-                        return value+(original_height-current_height)/2;
-                    }
+                if (attribute === 'left' || attribute === 'top') {
+                    // if scaled (about its center) its left and top have the offset of the scaling added (issue #480)
+                    return value-TT.UTILITIES.scaling_offset_in_position(frontside_element, attribute);
                 }
                 return value;
             }

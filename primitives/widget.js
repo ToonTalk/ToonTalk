@@ -1121,6 +1121,13 @@ window.TOONTALK.widget = (function (TT) {
                             // was using $(frontside_element).position() but then the position of rotated elements wasn't reproduced
                             json_view.frontside_left = TT.UTILITIES.get_style_numeric_property(frontside_element, 'left');
                             json_view.frontside_top  = TT.UTILITIES.get_style_numeric_property(frontside_element, 'top')  || backside_parent_view_of_this && backside_parent_view_of_this.frontside_top;
+                            // save where a scaled element is, not its left and top with the offset of its scaling (issue #480)
+                            if (typeof json_view.frontside_left === 'number') {
+                                json_view.frontside_left -= TT.UTILITIES.scaling_offset_in_position(frontside_element, 'left');
+                            }
+                            if (typeof json_view.frontside_top === 'number') {
+                                json_view.frontside_top  -= TT.UTILITIES.scaling_offset_in_position(frontside_element, 'top');
+                            }
                             if (json_view.frontside_left === undefined) {
                                backside_parent_view_of_this = parent_widget_of_frontside && parent_widget_of_frontside.get_widget().get_backside_widgets_json_views();
                                if (backside_parent_view_of_this) {

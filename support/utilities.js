@@ -227,7 +227,7 @@ window.TOONTALK.UTILITIES =
             widget_side.save_dimensions();
         }
         widget_side.being_dragged = true;
-        bounding_rectangle = $dragee.get(0).getBoundingClientRect();
+        bounding_rectangle = utilities.bounding_rectangle_without_rotation($dragee.get(0));
         // TODO: determine if the following is still accurate and useful
         is_resource = $dragee.is(".toontalk-top-level-resource");
         // should not wiggle if picked up
@@ -4125,31 +4125,73 @@ window.TOONTALK.UTILITIES =
                 var transform_origin_center = (parent_element && parent_element.className.indexOf("toontalk-box-hole") < 0) &&
                                               (element.className.indexOf("toontalk-scale") < 0);
                 var translate = "";
+                var offsets_added = {};
+                var add_scaling_offset = function (side, original_size, scaled_size) {
+                    // an element scaled about its center keeps its place by having the offset of the scaling added to its left (or top)
+                    // -- that is how element widgets read and set their left and top attributes
+                    // translating it instead (when its left wasn't being set) counted the offset twice
+                    // once its left had the offset, e.g. when a large picture that had been moved was rotated (issue #480)
+                    var position;
+                    if (typeof pending_css[side] === 'number') {
+                        position = pending_css[side];
+                    } else {
+                        position = utilities.get_style_numeric_property(element, side);
+                        if (typeof position !== 'number') {
+                            return false;
+                        }
+                        position -= utilities.scaling_offset_in_position(element, side);
+                    }
+                    offsets_added[side] = (scaled_size-original_size)/2;
+                    pending_css[side] = position+offsets_added[side];
+                    return true;
+                };
                 if (!pending_css) {
                     pending_css = {};
                 }
-                // coordinates are no longer in terms of left top corner so adjust them
-                if (typeof pending_css.left === 'number') {
-                    pending_css.left -= (original_width-new_width)/2;
-                    no_need_to_translate = true;
-                }
-                if (typeof pending_css.top === 'number') {
-                    pending_css.top -= (original_height-new_height)/2;
-                    no_need_to_translate = true;
-                }
-                if (!no_need_to_translate && transform_origin_center) {
-                    if (new_width) {
+                if (transform_origin_center && !no_need_to_translate && $(element).is(".toontalk-element-frontside") &&
+                    $(parent_element).is(".toontalk-backside")) {
+                    // an element on a work area or on the back of something (not in a scale's pan, on a nest, or part of another element)
+                    element.toontalk_translate_x = undefined;
+                    element.toontalk_translate_y = undefined;
+                    if (!add_scaling_offset('left', original_width, original_width*x_scale) && new_width) {
+                        // no left to add it to
                         element.toontalk_translate_x = (new_width-original_width)/2;
                         translate += "translateX(" + element.toontalk_translate_x + "px) ";
                     }
-                    if (new_height) {
+                    if (!add_scaling_offset('top', original_height, original_height*y_scale) && new_height) {
                         element.toontalk_translate_y = (new_height-original_height)/2;
                         translate += "translateY(" + element.toontalk_translate_y + "px) ";
                     }
                 } else {
-                    // might have changed parent and old translation no longer in effect
-                    element.toontalk_translate_x = undefined;
-                    element.toontalk_translate_y = undefined;
+                    // coordinates are no longer in terms of left top corner so adjust them
+                    if (typeof pending_css.left === 'number') {
+                        pending_css.left -= (original_width-new_width)/2;
+                        if (typeof new_width === 'number') {
+                            offsets_added.left = (new_width-original_width)/2;
+                        }
+                        no_need_to_translate = true;
+                    }
+                    if (typeof pending_css.top === 'number') {
+                        pending_css.top -= (original_height-new_height)/2;
+                        if (typeof new_height === 'number') {
+                            offsets_added.top = (new_height-original_height)/2;
+                        }
+                        no_need_to_translate = true;
+                    }
+                    if (!no_need_to_translate && transform_origin_center) {
+                        if (new_width) {
+                            element.toontalk_translate_x = (new_width-original_width)/2;
+                            translate += "translateX(" + element.toontalk_translate_x + "px) ";
+                        }
+                        if (new_height) {
+                            element.toontalk_translate_y = (new_height-original_height)/2;
+                            translate += "translateY(" + element.toontalk_translate_y + "px) ";
+                        }
+                    } else {
+                        // might have changed parent and old translation no longer in effect
+                        element.toontalk_translate_x = undefined;
+                        element.toontalk_translate_y = undefined;
+                    }
                 }
                 utilities.add_transform_to_css((other_transforms || "") + " scale(" + x_scale + ", " + y_scale + ")",
                                                translate,
@@ -4167,6 +4209,14 @@ window.TOONTALK.UTILITIES =
 //                     }
 //                 }
                 utilities.set_css(element, pending_css);
+                // remember the left and top written with the offset so later renderings and saves know where the element is
+                element.toontalk_scaling_offsets = {};
+                ['left', 'top'].forEach(function (side) {
+                    if (offsets_added[side] !== undefined) {
+                        element.toontalk_scaling_offsets[side] = {position: utilities.get_style_numeric_property(element, side),
+                                                                  offset:   offsets_added[side]};
+                    }
+                });
             };
             var $iframe = $(element).find("iframe");
             var widget, x_scale, y_scale, $image;
@@ -4224,6 +4274,37 @@ window.TOONTALK.UTILITIES =
             update_css();
             return {x_scale: x_scale,
                     y_scale: y_scale};
+        };
+
+        utilities.scaling_offset_in_position = function (element, side) {
+            // side is 'left' or 'top'
+            // returns the offset of scaling about the center that scale_element added to the element's left (or top)
+            // or 0 if the element's left (or top) has since been set by something else
+            var record = element && element.toontalk_scaling_offsets && element.toontalk_scaling_offsets[side];
+            if (record && record.position === utilities.get_style_numeric_property(element, side)) {
+                return record.offset;
+            }
+            return 0;
+        };
+
+        utilities.bounding_rectangle_without_rotation = function (element) {
+            // the drop places an element as if it weren't rotated or skewed
+            // so the offset of the pointer from the corner of a rotated element is measured without its rotation (issue #480)
+            var rectangle = element.getBoundingClientRect();
+            var transform = element.style.transform;
+            var width, height, center_x, center_y;
+            if (!transform || !/rotate|skew/.test(transform) || !/center|50%/.test(element.style.transformOrigin)) {
+                return rectangle;
+            }
+            // turning (or skewing) about its center doesn't move its center
+            width    = element.offsetWidth *(element.toontalk_x_scale || 1);
+            height   = element.offsetHeight*(element.toontalk_y_scale || 1);
+            center_x = rectangle.left+rectangle.width /2;
+            center_y = rectangle.top +rectangle.height/2;
+            return {left:   center_x-width /2,
+                    top:    center_y-height/2,
+                    width:  width,
+                    height: height};
         };
 
         utilities.translate_x = function (element) {
