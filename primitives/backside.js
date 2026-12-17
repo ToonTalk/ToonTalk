@@ -546,8 +546,8 @@ window.TOONTALK.backside =
                                    });
                     } else if (options.event && !side_of_other.is_backside() && this.get_frontside_element() && !side_of_other.is_sensor()) {
                         // don't dispatch when a fresh robot is dropped since the robot may be working with the sensor nest
-                        this.get_frontside_element().dispatchEvent(TT.UTILITIES.create_event('widget added', {element_widget: side_of_other_element,
-                                                                                                              where: 'back'}));
+                        TT.UTILITIES.dispatch_widget_added(this.get_frontside_element(), {element_widget: side_of_other_element,
+                                                                                          where: 'back'});
                     }
                     if (options.event) {
                         side_of_other.get_widget().backup_all();
@@ -555,8 +555,10 @@ window.TOONTALK.backside =
                     if (options.event && this.get_widget().is_top_level() && !side_of_other.is_backside() && !side_of_other.is_sensor()) {
                         // TODO: determine if some code could possibly be listening to this event since
                         // users have no way of listening to top-level backside events (but maybe they should?)
-                        window.dispatchEvent(TT.UTILITIES.create_event('widget added', {element_widget: side_of_other_element,
-                                                                                        here: 'back'}));
+                        // 'here' was a misspelling of 'where' and is kept in case a sensor asks for it (issue #420)
+                        TT.UTILITIES.dispatch_widget_added(window, {element_widget: side_of_other_element,
+                                                                    where: 'back',
+                                                                    here:  'back'});
                     }
                     if (options.robot && !options.robot.visible() && this.visible()) {
                         // if robot isn't seen but this backside is then don't show the side_of_other until

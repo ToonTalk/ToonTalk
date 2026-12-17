@@ -1221,9 +1221,8 @@ window.TOONTALK.number = (function () {
         }
         frontside_element_of_other = side_of_other.get_frontside_element();
         if (frontside_element_of_other) {
-            this.get_frontside_element().dispatchEvent(TT.UTILITIES.create_event('widget added',
-                                                                                 {element_widget: frontside_element_of_other,
-                                                                                  where: 'front'}));
+            TT.UTILITIES.dispatch_widget_added(this.get_frontside_element(), {element_widget: frontside_element_of_other,
+                                                                              where: 'front'});
         }
         return false;
     };

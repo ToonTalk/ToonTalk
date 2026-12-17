@@ -5503,6 +5503,16 @@ window.TOONTALK.UTILITIES =
            $(element).addClass("toontalk-has-attached-callback");
        };
 
+       utilities.dispatch_widget_added = function (target, details) {
+           // a 'widget added' event and also 'widget added to front' or 'widget added to back'
+           // so that a sensor can listen for just one of them (issue #420)
+           // details are element_widget (what was added), where ('front' or 'back') and, for a box, index
+           target.dispatchEvent(utilities.create_event('widget added', details));
+           if (details.where) {
+               target.dispatchEvent(utilities.create_event('widget added to ' + details.where, details));
+           }
+       };
+
        utilities.create_event = function (name, details) {
            var event;
            try {
