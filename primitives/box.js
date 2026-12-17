@@ -1727,18 +1727,18 @@ window.TOONTALK.box.function =
                 var n = Math.round(number.to_float());
                 var contents;
                 if (n < 1) {
-                    functions.report_error("The 'box hole' function bird cannot find the " + TT.UTILITIES.ordinal(n-1) + " hole. She only accepts positive numbers.",
+                    functions.report_error("The 'box hole' function bird cannot find hole number " + n + ". She only accepts positive numbers.",
                                            message_properties);
                     return;
                 }
                 if (n > box.get_size()) {
-                    functions.report_error("The 'box hole' function bird cannot cannot find the " + TT.UTILITIES.ordinal(number-1) + " hole. The box only has " + box.get_size() + " holes.",
+                    functions.report_error("The 'box hole' function bird cannot find the " + TT.UTILITIES.ordinal(n-1) + " hole. The box only has " + functions.holes(box.get_size()) + ".",
                                            message_properties);
                     return;
                 };
                 contents = box.get_hole_contents(n-1);
                 if (!contents) {
-                    functions.report_error("The 'box hole' function bird cannot cannot find anything in the " + TT.UTILITIES.ordinal(number-1) + " hole. It is empty.",
+                    functions.report_error("The 'box hole' function bird cannot find anything in the " + TT.UTILITIES.ordinal(n-1) + " hole. It is empty.",
                                            message_properties);
                     return;
                 }
@@ -1769,7 +1769,7 @@ window.TOONTALK.box.function =
             var set_hole_contents = function (number, box, new_contents, message_properties) {
                 var n = Math.round(number.to_float());
                 if (n < 1) {
-                    functions.report_error("The fill hole function bird cannot fill the " + TT.UTILITIES.ordinal(number) + " hole. She only accepts positive numbers.",
+                    functions.report_error("The 'fill hole' function bird cannot fill hole number " + n + ". She only accepts positive numbers.",
                                            message_properties);
                     return;
                 }
@@ -1813,12 +1813,12 @@ window.TOONTALK.box.function =
                     return TT.box.create(2, false, [box, box2]);
                 };
                 if (n < 0) {
-                    functions.report_error("The box split function bird cannot split the box after " + number + " holes. She only accepts zero or positive numbers.",
+                    functions.report_error("The 'split box' function bird cannot split the box after " + functions.holes(n) + ". She only accepts zero or positive numbers.",
                                            message_properties);
                     return;
                 }
                 if (n > box_size) {
-                    functions.report_error("The box split function bird cannot split the box after " + number + " holes. The box only has " + box_size + " holes.",
+                    functions.report_error("The 'split box' function bird cannot split the box after " + functions.holes(n) + ". The box only has " + functions.holes(box_size) + ".",
                                            message_properties);
                     return;
                 }
@@ -1903,7 +1903,7 @@ window.TOONTALK.box.function =
                     }
                 }
                 if (value === undefined) {
-                    functions.report_error("Error no value for " + full_path() + exception, message_properties);
+                    functions.report_error("The 'get window property' bird found no value for " + full_path() + ".", message_properties);
                     return;
                 }
                 if (typeof value === 'number') {
@@ -1911,7 +1911,7 @@ window.TOONTALK.box.function =
                 }
                 return TT.element.create(value.toString());
             };
-            return functions.typed_bird_function(message, get_value, ['box'], 'window property', options, 1, 1);
+            return functions.typed_bird_function(message, get_value, ['box'], 'get window property', options, 1, 1);
         },
         "The bird will return with the value of the property accessed by each of the property names in the box.",
         "win prop",

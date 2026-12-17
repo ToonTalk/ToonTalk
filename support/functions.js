@@ -13,16 +13,19 @@ window.TOONTALK.create_function_table =
         if (!message_properties) {
             return;
         }
-        if (message_properties.message_return_bird) {
+        if (is_a_bird(message_properties.message_return_bird)) {
             message_properties.message_return_bird.widget_side_dropped_on_me(message_properties.message, options);
         }
-    }
+    };
+    var is_a_bird = function (widget) {
+        return widget && widget.is_bird && widget.is_bird();
+    };
     return {
       check_message: function (message) {
         var message_properties = {};
-        var first_hole, box;
+        var first_hole, box, not_a_bird;
         if (!message.is_box()) {
-            return this.report_error("Function birds can only respond to boxes. One was given " + TT.UTILITIES.add_a_or_an(message.get_type_name()));
+            return this.report_error("Function birds can only respond to boxes. One was given " + TT.UTILITIES.add_a_or_an(message.get_type_name()) + ".");
         }
         message_properties.box_size = message.get_size();
         if (message_properties.box_size < 1) {
@@ -35,11 +38,12 @@ window.TOONTALK.create_function_table =
         if (first_hole.is_box()) {
             message_properties.bird = first_hole.get_hole_contents(0);
             if (first_hole.get_size() > 2) {
-                message_properties.error_bird = first_hole.get_hole_contents(2);
-                if (message_properties.error_bird && !message_properties.error_bird.is_bird()) {
-                    return this.report_error("A function bird received a box with a box in its first hole that should only contain birds. It contains " + TT.UTILITIES.add_a_or_an(message_properties.message_return_bird.get_type_name()) + ".",
-                                             message_properties.bird.is_bird() && message_properties);
+                not_a_bird = first_hole.get_hole_contents(2);
+                if (not_a_bird && !not_a_bird.is_bird()) {
+                    return this.report_error("A function bird received a box with a box in its first hole that should only contain birds. It contains " + TT.UTILITIES.add_a_or_an(not_a_bird.get_type_name()) + ".",
+                                             message_properties);
                 }
+                message_properties.error_bird = not_a_bird;
             }
             if (!message_properties.bird) {
                 return this.report_error("Function birds can only respond to boxes with a box in the first hole if the box's first hole contains a bird. It is empty.",
@@ -50,11 +54,12 @@ window.TOONTALK.create_function_table =
                                          message_properties);
             }
             if (first_hole.get_size() > 1) {
-                message_properties.message_return_bird = first_hole.get_hole_contents(1);
-                if (message_properties.message_return_bird && !message_properties.message_return_bird.is_bird()) {
-                    return this.report_error("A function bird received a box with a box in its first hole that should only contain birds. It contains " + TT.UTILITIES.add_a_or_an(message_properties.message_return_bird.get_type_name()) + ".",
+                not_a_bird = first_hole.get_hole_contents(1);
+                if (not_a_bird && !not_a_bird.is_bird()) {
+                    return this.report_error("A function bird received a box with a box in its first hole that should only contain birds. It contains " + TT.UTILITIES.add_a_or_an(not_a_bird.get_type_name()) + ".",
                                              message_properties);
                 }
+                message_properties.message_return_bird = not_a_bird;
             }
         } else if (!first_hole.is_bird()) {
             return this.report_error("Function birds can only respond to boxes with a bird in the first hole. The first hole contains " + TT.UTILITIES.add_a_or_an(first_hole.get_type_name()) + ".",
@@ -66,13 +71,24 @@ window.TOONTALK.create_function_table =
         return message_properties;
     },
     report_error: function (error, message_properties) {
+        var bird;
         TT.UTILITIES.display_message(error);
-        if (message_properties &&
-            (message_properties.error_bird || message_properties.bird)) {
-           (message_properties.error_bird || message_properties.bird).widget_side_dropped_on_me(TT.element.create(error), {});
+        if (message_properties) {
+            if (is_a_bird(message_properties.error_bird)) {
+                bird = message_properties.error_bird;
+            } else if (is_a_bird(message_properties.bird)) {
+                bird = message_properties.bird;
+            }
+        }
+        if (bird) {
+            bird.widget_side_dropped_on_me(TT.element.create(error), {});
         }
         return_the_message(message_properties);
         return error;
+    },
+    holes: function (n) {
+        // e.g. "1 hole" or "3 holes"
+        return n + (n === 1 ? " hole" : " holes");
     },
     process_response: function (response, message_properties, message, options) {
         if (response) {
@@ -150,10 +166,11 @@ window.TOONTALK.create_function_table =
     number_check: function (widget, function_name, index, message_properties, options) {
         return this.type_check('number', widget, function_name, index, message_properties, options);
     },
-    n_ary_widget_function: function (message, zero_ary_value_function, binary_operation, function_name, options) {
+    n_ary_widget_function: function (message, zero_ary_value_function, binary_operation, function_name, options, check_next_widget) {
         // binary_operation is a function of two widgets that updates the first
+        // check_next_widget (optional) is given each number after the first and its index and returns an error message if it can't be used
         var compute_response = function (message_properties, options) {
-            var next_widget, index, response;
+            var next_widget, index, response, error;
             if (message_properties.box_size === 1) {
                 return zero_ary_value_function();
             }
@@ -182,6 +199,13 @@ window.TOONTALK.create_function_table =
                 if (this.number_check(next_widget, function_name, index, message_properties) !== true) {
                     return;
                 }
+                if (check_next_widget) {
+                    error = check_next_widget(next_widget, index);
+                    if (error) {
+                        this.report_error(error, message_properties);
+                        return;
+                    }
+                }
                 binary_operation.call(response, next_widget);
                 index++;
             }
@@ -189,12 +213,13 @@ window.TOONTALK.create_function_table =
         }.bind(this);
         return this.process_message(message, compute_response, options);
     },
-    n_ary_function: function (message, operation, minimum_arity, function_name, options) {
+    n_ary_function: function (message, operation, minimum_arity, function_name, options, check_arguments) {
+        // check_arguments (optional) is given the values of the numbers and returns an error message if they can't be used
         var compute_response = function (message_properties) {
-            var next_widget, index, args, any_approximate_arguments, response;
+            var next_widget, index, args, any_approximate_arguments, response, error;
             if (message_properties.box_size < minimum_arity+1) { // one for the bird
                 this.report_error("The '" + function_name + "' bird can only respond to boxes with at least "
-                                   + (minimum_arity+1) + " holes. Not " + message_properties.box_size + " holes.",
+                                   + (minimum_arity+1) + " holes. Not " + this.holes(message_properties.box_size) + ".",
                                   message_properties);
                 return;
             }
@@ -203,7 +228,7 @@ window.TOONTALK.create_function_table =
             while (index < message_properties.box_size) {
                 next_widget = message.get_hole_contents(index);
                 if (!next_widget) {
-                    this.report_error("The '" + function_name + "' bird stopped becaused the " + TT.UTILITIES.ordinal(index) + " hole is empty.", message_properties);
+                    this.report_error("The '" + function_name + "' bird stopped because the " + TT.UTILITIES.ordinal(index) + " hole is empty.", message_properties);
                     return;
                 }
                 next_widget = next_widget.dereference();
@@ -215,6 +240,13 @@ window.TOONTALK.create_function_table =
                 }
                 args.push(next_widget.get_value());
                 index++;
+            }
+            if (check_arguments) {
+                error = check_arguments(args);
+                if (error) {
+                    this.report_error(error, message_properties);
+                    return;
+                }
             }
             response = operation.apply(null, args);
             if (any_approximate_arguments) {
@@ -232,7 +264,7 @@ window.TOONTALK.create_function_table =
         var compute_response = function (message_properties) {
             var next_widget, index, stop_index, args, type, contents;
             if (min_arity >= 0 && message_properties.box_size < min_arity+1) { // one for the bird
-                this.report_error("The '" + function_name + "' bird can only respond to boxes with " + (min_arity+1) + " or more holes. Not " + message_properties.box_size + " holes.",
+                this.report_error("The '" + function_name + "' bird can only respond to boxes with " + (min_arity+1) + " or more holes. Not " + this.holes(message_properties.box_size) + ".",
                                   message_properties);
                 return;
             }

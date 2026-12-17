@@ -1751,11 +1751,15 @@ window.TOONTALK.number.function =
         if (typeof message_properties === 'string') {
             return;
         }
-        if (message_properties.box_size < 2) {
+        if (message_properties.box_size < 2 || !message.get_hole_contents(1)) {
             functions.report_error("Delay function birds need a number in the second hole saying how long to wait.", message_properties);
             return;
         }
-        delay = message.get_hole_contents(1).to_float();
+        delay = message.get_hole_contents(1).dereference();
+        if (functions.number_check(delay, 'delay', 1, message_properties, options) !== true) {
+            return;
+        }
+        delay = delay.to_float();
         setTimeout(function () {
                        var response = TT.number.ZERO(TT.number.function_bird_results_default_format);
                        response.set_value_from_decimal((Date.now()-start)/1000);
@@ -1794,7 +1798,12 @@ window.TOONTALK.number.function =
                         "ÃƒÆ’Ã¢â‚¬â€");
     functions.add_function_object('division',
                         function (message, options) {
-                             return functions.n_ary_widget_function(message, TT.number.ONE, TT.number.divide, 'division', options);
+                             var not_zero = function (divisor, index) {
+                                 if (divisor.is_zero()) {
+                                     return "The 'division' bird can't divide by zero. The " + TT.UTILITIES.ordinal(index) + " hole has a zero.";
+                                 }
+                             };
+                             return functions.n_ary_widget_function(message, TT.number.ONE, TT.number.divide, 'division', options, not_zero);
                         },
                         "The bird will return with the result of dividing the numbers into the first number in the box.",
                         "ÃƒÆ’Ã‚Â·"); // CSS can't contain HTML -- see http://www.evotech.net/blog/2007/04/named-html-entities-in-numeric-order/
@@ -1853,7 +1862,16 @@ window.TOONTALK.number.function =
                                 }
                                 return Math.log(arguments[0])/Math.log(arguments[1]);
                             };
-                            return functions.n_ary_function(message, functions.numeric_javascript_function_to_widget_function(logarithm, always_approximate), 1, 'logarithm', options);
+                            var positive_and_a_good_base = function (args) {
+                                // args are the values of the numbers
+                                if (bigrat.toDecimal(args[0]) <= 0) {
+                                    return "The 'logarithm' bird can only find the logarithm of a number greater than zero.";
+                                }
+                                if (args.length > 1 && (bigrat.toDecimal(args[1]) <= 0 || bigrat.toDecimal(args[1]) === 1)) {
+                                    return "The 'logarithm' bird needs a base greater than zero and not 1.";
+                                }
+                            };
+                            return functions.n_ary_function(message, functions.numeric_javascript_function_to_widget_function(logarithm, always_approximate), 1, 'logarithm', options, positive_and_a_good_base);
                         },
                         "The bird will return an approximation of the logarithm number of the first number.\n" +
                         "If a second number is provided then it is used as the base of the logarithm.\n" +

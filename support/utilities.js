@@ -4455,8 +4455,11 @@ window.TOONTALK.UTILITIES =
                     return message;
                 }
             }
-            // add to any pre-existing alerts
-            $(".toontalk-alert-element").text($(".toontalk-alert-element").text() + "..." + message)
+            // add to any pre-existing alerts -- each to its own text
+            // (giving each the text of all of them grew without limit when many messages came at once)
+            $(".toontalk-alert-element").each(function () {
+                $(this).text($(this).text() + "..." + message);
+            });
             if (TT.debugging && !options.user_initiated && !options.dont_log) {
                 console.log(options.plain_text || message);
                 console.trace();

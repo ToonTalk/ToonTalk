@@ -16328,5 +16328,3248 @@ top level widget
     }
   ]
 }</div></div>
+<h3>Function birds reporting errors</h3>
+<p>In each of these a robot gives a function bird a box she can't use.
+The bird brings back the error as text, so each scale should balance.
+</p>
+<p>Error 1: The 'sum' bird is given text to add.</p>
+<div class='toontalk-json' translate='no' style='display:none'>
+This will be replaced by a work area containing a box, a function bird, a scale, and a robot.
+top level widget
+<div style='display:none;'>{
+  "semantic": {
+    "type": "top_level",
+    "backside_widgets": [
+      {
+        "widget": {
+          "semantic": {
+            "type": "box",
+            "size": 3,
+            "horizontal": true,
+            "contents": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird",
+                    "nest": {
+                      "shared_widget_index": 0
+                    }
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "number",
+                    "operator": "+",
+                    "numerator": "1",
+                    "denominator": "1",
+                    "format": "mixed_number"
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "element",
+                    "html": "a",
+                    "attributes": [],
+                    "attribute_values": []
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 20
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "bird",
+            "nest": {
+              "semantic": {
+                "type": "function_nest",
+                "function_type": "number",
+                "function_name": "sum"
+              },
+              "view": {},
+              "version": 1
+            }
+          },
+          "view": {
+            "frontside_left": 120,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "scale",
+            "size": 2,
+            "horizontal": true,
+            "name": ";",
+            "contents": [
+              {
+                "widget": {
+                  "shared_widget_index": 0
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "element",
+                    "html": "The%20%27sum%27%20bird%20can%20only%20respond%20to%20boxes%20with%20a%20number%20in%20the%20third%20hole.%20The%20third%20hole%20contains%20an%20element.",
+                    "attributes": [],
+                    "attribute_values": []
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 220,
+            "frontside_top": 120,
+            "frontside_width": 460,
+            "frontside_height": 90
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "robot",
+            "speed": 1,
+            "run_once": true,
+            "name": "give",
+            "description": "a robot who gives the box to the function bird.",
+            "frontside_conditions": {
+              "type": "top_level"
+            },
+            "backside_conditions": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 3,
+                    "horizontal": true,
+                    "contents": [
+                      null,
+                      null,
+                      null
+                    ]
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird"
+                  },
+                  "version": 1
+                }
+              }
+            ],
+            "body": {
+              "type": "body",
+              "steps": [
+                {
+                  "type": "robot_action",
+                  "action_name": "pick up",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "box",
+                    "backside_index": 0,
+                    "removing_widget": true
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                },
+                {
+                  "type": "robot_action",
+                  "action_name": "drop it on",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "bird",
+                    "backside_index": 1
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                }
+              ]
+            }
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      }
+    ]
+  },
+  "view": {
+    "background_color": "rgb(245, 240, 240)",
+    "backside_width": 700,
+    "backside_height": 230
+  },
+  "version": 1,
+  "shared_widgets": [
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_0_answer"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_0_error"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    }
+  ]
+}</div></div>
+<p>Error 2: The same, but the first hole has a box with a bird for the answer, an empty hole, and a bird for errors. The error should go to the error bird's nest; the answer nest should stay empty.</p>
+<div class='toontalk-json' translate='no' style='display:none'>
+This will be replaced by a work area containing a box, a function bird, a scale, and a robot.
+top level widget
+<div style='display:none;'>{
+  "semantic": {
+    "type": "top_level",
+    "backside_widgets": [
+      {
+        "widget": {
+          "semantic": {
+            "type": "box",
+            "size": 3,
+            "horizontal": true,
+            "contents": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 3,
+                    "horizontal": true,
+                    "contents": [
+                      {
+                        "widget": {
+                          "semantic": {
+                            "type": "bird",
+                            "nest": {
+                              "shared_widget_index": 0
+                            }
+                          },
+                          "version": 1
+                        }
+                      },
+                      null,
+                      {
+                        "widget": {
+                          "semantic": {
+                            "type": "bird",
+                            "nest": {
+                              "shared_widget_index": 1
+                            }
+                          },
+                          "version": 1
+                        }
+                      }
+                    ]
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "number",
+                    "operator": "+",
+                    "numerator": "1",
+                    "denominator": "1",
+                    "format": "mixed_number"
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "element",
+                    "html": "a",
+                    "attributes": [],
+                    "attribute_values": []
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 20
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "bird",
+            "nest": {
+              "semantic": {
+                "type": "function_nest",
+                "function_type": "number",
+                "function_name": "sum"
+              },
+              "view": {},
+              "version": 1
+            }
+          },
+          "view": {
+            "frontside_left": 120,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "scale",
+            "size": 2,
+            "horizontal": true,
+            "name": ";",
+            "contents": [
+              {
+                "widget": {
+                  "shared_widget_index": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "element",
+                    "html": "The%20%27sum%27%20bird%20can%20only%20respond%20to%20boxes%20with%20a%20number%20in%20the%20third%20hole.%20The%20third%20hole%20contains%20an%20element.",
+                    "attributes": [],
+                    "attribute_values": []
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 220,
+            "frontside_top": 120,
+            "frontside_width": 460,
+            "frontside_height": 90
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "robot",
+            "speed": 1,
+            "run_once": true,
+            "name": "give",
+            "description": "a robot who gives the box to the function bird.",
+            "frontside_conditions": {
+              "type": "top_level"
+            },
+            "backside_conditions": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 3,
+                    "horizontal": true,
+                    "contents": [
+                      null,
+                      null,
+                      null
+                    ]
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird"
+                  },
+                  "version": 1
+                }
+              }
+            ],
+            "body": {
+              "type": "body",
+              "steps": [
+                {
+                  "type": "robot_action",
+                  "action_name": "pick up",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "box",
+                    "backside_index": 0,
+                    "removing_widget": true
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                },
+                {
+                  "type": "robot_action",
+                  "action_name": "drop it on",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "bird",
+                    "backside_index": 1
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                }
+              ]
+            }
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "shared_widget_index": 0
+        }
+      }
+    ]
+  },
+  "view": {
+    "background_color": "rgb(245, 240, 240)",
+    "backside_width": 700,
+    "backside_height": 230
+  },
+  "version": 1,
+  "shared_widgets": [
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_1_answer"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_1_error"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    }
+  ]
+}</div></div>
+<p>Error 3: The 'minimum' bird is given a box with an empty hole.</p>
+<div class='toontalk-json' translate='no' style='display:none'>
+This will be replaced by a work area containing a box, a function bird, a scale, and a robot.
+top level widget
+<div style='display:none;'>{
+  "semantic": {
+    "type": "top_level",
+    "backside_widgets": [
+      {
+        "widget": {
+          "semantic": {
+            "type": "box",
+            "size": 3,
+            "horizontal": true,
+            "contents": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird",
+                    "nest": {
+                      "shared_widget_index": 0
+                    }
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "number",
+                    "operator": "+",
+                    "numerator": "1",
+                    "denominator": "1",
+                    "format": "mixed_number"
+                  },
+                  "version": 1
+                }
+              },
+              null
+            ]
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 20
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "bird",
+            "nest": {
+              "semantic": {
+                "type": "function_nest",
+                "function_type": "number",
+                "function_name": "minimum"
+              },
+              "view": {},
+              "version": 1
+            }
+          },
+          "view": {
+            "frontside_left": 120,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "scale",
+            "size": 2,
+            "horizontal": true,
+            "name": ";",
+            "contents": [
+              {
+                "widget": {
+                  "shared_widget_index": 0
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "element",
+                    "html": "The%20%27minimum%27%20bird%20could%20not%20work%20because%20the%20second%20number%20is%20missing.",
+                    "attributes": [],
+                    "attribute_values": []
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 220,
+            "frontside_top": 120,
+            "frontside_width": 460,
+            "frontside_height": 90
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "robot",
+            "speed": 1,
+            "run_once": true,
+            "name": "give",
+            "description": "a robot who gives the box to the function bird.",
+            "frontside_conditions": {
+              "type": "top_level"
+            },
+            "backside_conditions": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 3,
+                    "horizontal": true,
+                    "contents": [
+                      null,
+                      null,
+                      null
+                    ]
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird"
+                  },
+                  "version": 1
+                }
+              }
+            ],
+            "body": {
+              "type": "body",
+              "steps": [
+                {
+                  "type": "robot_action",
+                  "action_name": "pick up",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "box",
+                    "backside_index": 0,
+                    "removing_widget": true
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                },
+                {
+                  "type": "robot_action",
+                  "action_name": "drop it on",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "bird",
+                    "backside_index": 1
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                }
+              ]
+            }
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      }
+    ]
+  },
+  "view": {
+    "background_color": "rgb(245, 240, 240)",
+    "backside_width": 700,
+    "backside_height": 230
+  },
+  "version": 1,
+  "shared_widgets": [
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_2_answer"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_2_error"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    }
+  ]
+}</div></div>
+<p>Error 4: The 'power' bird is given only one number.</p>
+<div class='toontalk-json' translate='no' style='display:none'>
+This will be replaced by a work area containing a box, a function bird, a scale, and a robot.
+top level widget
+<div style='display:none;'>{
+  "semantic": {
+    "type": "top_level",
+    "backside_widgets": [
+      {
+        "widget": {
+          "semantic": {
+            "type": "box",
+            "size": 2,
+            "horizontal": true,
+            "contents": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird",
+                    "nest": {
+                      "shared_widget_index": 0
+                    }
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "number",
+                    "operator": "+",
+                    "numerator": "2",
+                    "denominator": "1",
+                    "format": "mixed_number"
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 20
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "bird",
+            "nest": {
+              "semantic": {
+                "type": "function_nest",
+                "function_type": "number",
+                "function_name": "power"
+              },
+              "view": {},
+              "version": 1
+            }
+          },
+          "view": {
+            "frontside_left": 120,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "scale",
+            "size": 2,
+            "horizontal": true,
+            "name": ";",
+            "contents": [
+              {
+                "widget": {
+                  "shared_widget_index": 0
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "element",
+                    "html": "The%20%27power%27%20bird%20can%20only%20respond%20to%20boxes%20with%20at%20least%203%20holes.%20Not%202%20holes.",
+                    "attributes": [],
+                    "attribute_values": []
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 220,
+            "frontside_top": 120,
+            "frontside_width": 460,
+            "frontside_height": 90
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "robot",
+            "speed": 1,
+            "run_once": true,
+            "name": "give",
+            "description": "a robot who gives the box to the function bird.",
+            "frontside_conditions": {
+              "type": "top_level"
+            },
+            "backside_conditions": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 2,
+                    "horizontal": true,
+                    "contents": [
+                      null,
+                      null
+                    ]
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird"
+                  },
+                  "version": 1
+                }
+              }
+            ],
+            "body": {
+              "type": "body",
+              "steps": [
+                {
+                  "type": "robot_action",
+                  "action_name": "pick up",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "box",
+                    "backside_index": 0,
+                    "removing_widget": true
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                },
+                {
+                  "type": "robot_action",
+                  "action_name": "drop it on",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "bird",
+                    "backside_index": 1
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                }
+              ]
+            }
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      }
+    ]
+  },
+  "view": {
+    "background_color": "rgb(245, 240, 240)",
+    "backside_width": 700,
+    "backside_height": 230
+  },
+  "version": 1,
+  "shared_widgets": [
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_3_answer"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_3_error"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    }
+  ]
+}</div></div>
+<p>Error 5: The 'division' bird is asked to divide by zero.</p>
+<div class='toontalk-json' translate='no' style='display:none'>
+This will be replaced by a work area containing a box, a function bird, a scale, and a robot.
+top level widget
+<div style='display:none;'>{
+  "semantic": {
+    "type": "top_level",
+    "backside_widgets": [
+      {
+        "widget": {
+          "semantic": {
+            "type": "box",
+            "size": 3,
+            "horizontal": true,
+            "contents": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird",
+                    "nest": {
+                      "shared_widget_index": 0
+                    }
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "number",
+                    "operator": "+",
+                    "numerator": "1",
+                    "denominator": "1",
+                    "format": "mixed_number"
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "number",
+                    "operator": "+",
+                    "numerator": "0",
+                    "denominator": "1",
+                    "format": "mixed_number"
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 20
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "bird",
+            "nest": {
+              "semantic": {
+                "type": "function_nest",
+                "function_type": "number",
+                "function_name": "division"
+              },
+              "view": {},
+              "version": 1
+            }
+          },
+          "view": {
+            "frontside_left": 120,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "scale",
+            "size": 2,
+            "horizontal": true,
+            "name": ";",
+            "contents": [
+              {
+                "widget": {
+                  "shared_widget_index": 0
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "element",
+                    "html": "The%20%27division%27%20bird%20can%27t%20divide%20by%20zero.%20The%20third%20hole%20has%20a%20zero.",
+                    "attributes": [],
+                    "attribute_values": []
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 220,
+            "frontside_top": 120,
+            "frontside_width": 460,
+            "frontside_height": 90
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "robot",
+            "speed": 1,
+            "run_once": true,
+            "name": "give",
+            "description": "a robot who gives the box to the function bird.",
+            "frontside_conditions": {
+              "type": "top_level"
+            },
+            "backside_conditions": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 3,
+                    "horizontal": true,
+                    "contents": [
+                      null,
+                      null,
+                      null
+                    ]
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird"
+                  },
+                  "version": 1
+                }
+              }
+            ],
+            "body": {
+              "type": "body",
+              "steps": [
+                {
+                  "type": "robot_action",
+                  "action_name": "pick up",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "box",
+                    "backside_index": 0,
+                    "removing_widget": true
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                },
+                {
+                  "type": "robot_action",
+                  "action_name": "drop it on",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "bird",
+                    "backside_index": 1
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                }
+              ]
+            }
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      }
+    ]
+  },
+  "view": {
+    "background_color": "rgb(245, 240, 240)",
+    "backside_width": 700,
+    "backside_height": 230
+  },
+  "version": 1,
+  "shared_widgets": [
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_4_answer"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_4_error"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    }
+  ]
+}</div></div>
+<p>Error 6: The 'logarithm' bird is given a negative number.</p>
+<div class='toontalk-json' translate='no' style='display:none'>
+This will be replaced by a work area containing a box, a function bird, a scale, and a robot.
+top level widget
+<div style='display:none;'>{
+  "semantic": {
+    "type": "top_level",
+    "backside_widgets": [
+      {
+        "widget": {
+          "semantic": {
+            "type": "box",
+            "size": 2,
+            "horizontal": true,
+            "contents": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird",
+                    "nest": {
+                      "shared_widget_index": 0
+                    }
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "number",
+                    "operator": "+",
+                    "numerator": "-1",
+                    "denominator": "1",
+                    "format": "mixed_number"
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 20
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "bird",
+            "nest": {
+              "semantic": {
+                "type": "function_nest",
+                "function_type": "number",
+                "function_name": "logarithm"
+              },
+              "view": {},
+              "version": 1
+            }
+          },
+          "view": {
+            "frontside_left": 120,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "scale",
+            "size": 2,
+            "horizontal": true,
+            "name": ";",
+            "contents": [
+              {
+                "widget": {
+                  "shared_widget_index": 0
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "element",
+                    "html": "The%20%27logarithm%27%20bird%20can%20only%20find%20the%20logarithm%20of%20a%20number%20greater%20than%20zero.",
+                    "attributes": [],
+                    "attribute_values": []
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 220,
+            "frontside_top": 120,
+            "frontside_width": 460,
+            "frontside_height": 90
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "robot",
+            "speed": 1,
+            "run_once": true,
+            "name": "give",
+            "description": "a robot who gives the box to the function bird.",
+            "frontside_conditions": {
+              "type": "top_level"
+            },
+            "backside_conditions": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 2,
+                    "horizontal": true,
+                    "contents": [
+                      null,
+                      null
+                    ]
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird"
+                  },
+                  "version": 1
+                }
+              }
+            ],
+            "body": {
+              "type": "body",
+              "steps": [
+                {
+                  "type": "robot_action",
+                  "action_name": "pick up",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "box",
+                    "backside_index": 0,
+                    "removing_widget": true
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                },
+                {
+                  "type": "robot_action",
+                  "action_name": "drop it on",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "bird",
+                    "backside_index": 1
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                }
+              ]
+            }
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      }
+    ]
+  },
+  "view": {
+    "background_color": "rgb(245, 240, 240)",
+    "backside_width": 700,
+    "backside_height": 230
+  },
+  "version": 1,
+  "shared_widgets": [
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_5_answer"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_5_error"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    }
+  ]
+}</div></div>
+<p>Error 7: The 'delay' bird is given text instead of a number of seconds.</p>
+<div class='toontalk-json' translate='no' style='display:none'>
+This will be replaced by a work area containing a box, a function bird, a scale, and a robot.
+top level widget
+<div style='display:none;'>{
+  "semantic": {
+    "type": "top_level",
+    "backside_widgets": [
+      {
+        "widget": {
+          "semantic": {
+            "type": "box",
+            "size": 2,
+            "horizontal": true,
+            "contents": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird",
+                    "nest": {
+                      "shared_widget_index": 0
+                    }
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "element",
+                    "html": "a",
+                    "attributes": [],
+                    "attribute_values": []
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 20
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "bird",
+            "nest": {
+              "semantic": {
+                "type": "function_nest",
+                "function_type": "number",
+                "function_name": "delay"
+              },
+              "view": {},
+              "version": 1
+            }
+          },
+          "view": {
+            "frontside_left": 120,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "scale",
+            "size": 2,
+            "horizontal": true,
+            "name": ";",
+            "contents": [
+              {
+                "widget": {
+                  "shared_widget_index": 0
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "element",
+                    "html": "The%20%27delay%27%20bird%20can%20only%20respond%20to%20boxes%20with%20a%20number%20in%20the%20second%20hole.%20The%20second%20hole%20contains%20an%20element.",
+                    "attributes": [],
+                    "attribute_values": []
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 220,
+            "frontside_top": 120,
+            "frontside_width": 460,
+            "frontside_height": 90
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "robot",
+            "speed": 1,
+            "run_once": true,
+            "name": "give",
+            "description": "a robot who gives the box to the function bird.",
+            "frontside_conditions": {
+              "type": "top_level"
+            },
+            "backside_conditions": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 2,
+                    "horizontal": true,
+                    "contents": [
+                      null,
+                      null
+                    ]
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird"
+                  },
+                  "version": 1
+                }
+              }
+            ],
+            "body": {
+              "type": "body",
+              "steps": [
+                {
+                  "type": "robot_action",
+                  "action_name": "pick up",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "box",
+                    "backside_index": 0,
+                    "removing_widget": true
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                },
+                {
+                  "type": "robot_action",
+                  "action_name": "drop it on",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "bird",
+                    "backside_index": 1
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                }
+              ]
+            }
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      }
+    ]
+  },
+  "view": {
+    "background_color": "rgb(245, 240, 240)",
+    "backside_width": 700,
+    "backside_height": 230
+  },
+  "version": 1,
+  "shared_widgets": [
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_6_answer"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_6_error"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    }
+  ]
+}</div></div>
+<p>Error 8: The 'box hole' bird is asked for hole 0.</p>
+<div class='toontalk-json' translate='no' style='display:none'>
+This will be replaced by a work area containing a box, a function bird, a scale, and a robot.
+top level widget
+<div style='display:none;'>{
+  "semantic": {
+    "type": "top_level",
+    "backside_widgets": [
+      {
+        "widget": {
+          "semantic": {
+            "type": "box",
+            "size": 3,
+            "horizontal": true,
+            "contents": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird",
+                    "nest": {
+                      "shared_widget_index": 0
+                    }
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "number",
+                    "operator": "+",
+                    "numerator": "0",
+                    "denominator": "1",
+                    "format": "mixed_number"
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 2,
+                    "horizontal": true,
+                    "contents": [
+                      {
+                        "widget": {
+                          "semantic": {
+                            "type": "number",
+                            "operator": "+",
+                            "numerator": "7",
+                            "denominator": "1",
+                            "format": "mixed_number"
+                          },
+                          "version": 1
+                        }
+                      },
+                      {
+                        "widget": {
+                          "semantic": {
+                            "type": "number",
+                            "operator": "+",
+                            "numerator": "8",
+                            "denominator": "1",
+                            "format": "mixed_number"
+                          },
+                          "version": 1
+                        }
+                      }
+                    ]
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 20
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "bird",
+            "nest": {
+              "semantic": {
+                "type": "function_nest",
+                "function_type": "box",
+                "function_name": "box hole"
+              },
+              "view": {},
+              "version": 1
+            }
+          },
+          "view": {
+            "frontside_left": 120,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "scale",
+            "size": 2,
+            "horizontal": true,
+            "name": ";",
+            "contents": [
+              {
+                "widget": {
+                  "shared_widget_index": 0
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "element",
+                    "html": "The%20%27box%20hole%27%20function%20bird%20cannot%20find%20hole%20number%200.%20She%20only%20accepts%20positive%20numbers.",
+                    "attributes": [],
+                    "attribute_values": []
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 220,
+            "frontside_top": 120,
+            "frontside_width": 460,
+            "frontside_height": 90
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "robot",
+            "speed": 1,
+            "run_once": true,
+            "name": "give",
+            "description": "a robot who gives the box to the function bird.",
+            "frontside_conditions": {
+              "type": "top_level"
+            },
+            "backside_conditions": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 3,
+                    "horizontal": true,
+                    "contents": [
+                      null,
+                      null,
+                      null
+                    ]
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird"
+                  },
+                  "version": 1
+                }
+              }
+            ],
+            "body": {
+              "type": "body",
+              "steps": [
+                {
+                  "type": "robot_action",
+                  "action_name": "pick up",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "box",
+                    "backside_index": 0,
+                    "removing_widget": true
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                },
+                {
+                  "type": "robot_action",
+                  "action_name": "drop it on",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "bird",
+                    "backside_index": 1
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                }
+              ]
+            }
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      }
+    ]
+  },
+  "view": {
+    "background_color": "rgb(245, 240, 240)",
+    "backside_width": 700,
+    "backside_height": 230
+  },
+  "version": 1,
+  "shared_widgets": [
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_7_answer"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_7_error"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    }
+  ]
+}</div></div>
+<p>Error 9: The 'box hole' bird is asked for the third hole of a box with two holes.</p>
+<div class='toontalk-json' translate='no' style='display:none'>
+This will be replaced by a work area containing a box, a function bird, a scale, and a robot.
+top level widget
+<div style='display:none;'>{
+  "semantic": {
+    "type": "top_level",
+    "backside_widgets": [
+      {
+        "widget": {
+          "semantic": {
+            "type": "box",
+            "size": 3,
+            "horizontal": true,
+            "contents": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird",
+                    "nest": {
+                      "shared_widget_index": 0
+                    }
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "number",
+                    "operator": "+",
+                    "numerator": "3",
+                    "denominator": "1",
+                    "format": "mixed_number"
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 2,
+                    "horizontal": true,
+                    "contents": [
+                      {
+                        "widget": {
+                          "semantic": {
+                            "type": "number",
+                            "operator": "+",
+                            "numerator": "7",
+                            "denominator": "1",
+                            "format": "mixed_number"
+                          },
+                          "version": 1
+                        }
+                      },
+                      {
+                        "widget": {
+                          "semantic": {
+                            "type": "number",
+                            "operator": "+",
+                            "numerator": "8",
+                            "denominator": "1",
+                            "format": "mixed_number"
+                          },
+                          "version": 1
+                        }
+                      }
+                    ]
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 20
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "bird",
+            "nest": {
+              "semantic": {
+                "type": "function_nest",
+                "function_type": "box",
+                "function_name": "box hole"
+              },
+              "view": {},
+              "version": 1
+            }
+          },
+          "view": {
+            "frontside_left": 120,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "scale",
+            "size": 2,
+            "horizontal": true,
+            "name": ";",
+            "contents": [
+              {
+                "widget": {
+                  "shared_widget_index": 0
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "element",
+                    "html": "The%20%27box%20hole%27%20function%20bird%20cannot%20find%20the%20third%20hole.%20The%20box%20only%20has%202%20holes.",
+                    "attributes": [],
+                    "attribute_values": []
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 220,
+            "frontside_top": 120,
+            "frontside_width": 460,
+            "frontside_height": 90
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "robot",
+            "speed": 1,
+            "run_once": true,
+            "name": "give",
+            "description": "a robot who gives the box to the function bird.",
+            "frontside_conditions": {
+              "type": "top_level"
+            },
+            "backside_conditions": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 3,
+                    "horizontal": true,
+                    "contents": [
+                      null,
+                      null,
+                      null
+                    ]
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird"
+                  },
+                  "version": 1
+                }
+              }
+            ],
+            "body": {
+              "type": "body",
+              "steps": [
+                {
+                  "type": "robot_action",
+                  "action_name": "pick up",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "box",
+                    "backside_index": 0,
+                    "removing_widget": true
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                },
+                {
+                  "type": "robot_action",
+                  "action_name": "drop it on",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "bird",
+                    "backside_index": 1
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                }
+              ]
+            }
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      }
+    ]
+  },
+  "view": {
+    "background_color": "rgb(245, 240, 240)",
+    "backside_width": 700,
+    "backside_height": 230
+  },
+  "version": 1,
+  "shared_widgets": [
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_8_answer"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_8_error"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    }
+  ]
+}</div></div>
+<p>Error 10: The 'box hole' bird is asked for an empty hole.</p>
+<div class='toontalk-json' translate='no' style='display:none'>
+This will be replaced by a work area containing a box, a function bird, a scale, and a robot.
+top level widget
+<div style='display:none;'>{
+  "semantic": {
+    "type": "top_level",
+    "backside_widgets": [
+      {
+        "widget": {
+          "semantic": {
+            "type": "box",
+            "size": 3,
+            "horizontal": true,
+            "contents": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird",
+                    "nest": {
+                      "shared_widget_index": 0
+                    }
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "number",
+                    "operator": "+",
+                    "numerator": "2",
+                    "denominator": "1",
+                    "format": "mixed_number"
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 2,
+                    "horizontal": true,
+                    "contents": [
+                      {
+                        "widget": {
+                          "semantic": {
+                            "type": "number",
+                            "operator": "+",
+                            "numerator": "7",
+                            "denominator": "1",
+                            "format": "mixed_number"
+                          },
+                          "version": 1
+                        }
+                      },
+                      null
+                    ]
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 20
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "bird",
+            "nest": {
+              "semantic": {
+                "type": "function_nest",
+                "function_type": "box",
+                "function_name": "box hole"
+              },
+              "view": {},
+              "version": 1
+            }
+          },
+          "view": {
+            "frontside_left": 120,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "scale",
+            "size": 2,
+            "horizontal": true,
+            "name": ";",
+            "contents": [
+              {
+                "widget": {
+                  "shared_widget_index": 0
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "element",
+                    "html": "The%20%27box%20hole%27%20function%20bird%20cannot%20find%20anything%20in%20the%20second%20hole.%20It%20is%20empty.",
+                    "attributes": [],
+                    "attribute_values": []
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 220,
+            "frontside_top": 120,
+            "frontside_width": 460,
+            "frontside_height": 90
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "robot",
+            "speed": 1,
+            "run_once": true,
+            "name": "give",
+            "description": "a robot who gives the box to the function bird.",
+            "frontside_conditions": {
+              "type": "top_level"
+            },
+            "backside_conditions": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 3,
+                    "horizontal": true,
+                    "contents": [
+                      null,
+                      null,
+                      null
+                    ]
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird"
+                  },
+                  "version": 1
+                }
+              }
+            ],
+            "body": {
+              "type": "body",
+              "steps": [
+                {
+                  "type": "robot_action",
+                  "action_name": "pick up",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "box",
+                    "backside_index": 0,
+                    "removing_widget": true
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                },
+                {
+                  "type": "robot_action",
+                  "action_name": "drop it on",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "bird",
+                    "backside_index": 1
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                }
+              ]
+            }
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      }
+    ]
+  },
+  "view": {
+    "background_color": "rgb(245, 240, 240)",
+    "backside_width": 700,
+    "backside_height": 230
+  },
+  "version": 1,
+  "shared_widgets": [
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_9_answer"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_9_error"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    }
+  ]
+}</div></div>
+<p>Error 11: The 'split box' bird is asked to split a box with one hole after 5 holes.</p>
+<div class='toontalk-json' translate='no' style='display:none'>
+This will be replaced by a work area containing a box, a function bird, a scale, and a robot.
+top level widget
+<div style='display:none;'>{
+  "semantic": {
+    "type": "top_level",
+    "backside_widgets": [
+      {
+        "widget": {
+          "semantic": {
+            "type": "box",
+            "size": 3,
+            "horizontal": true,
+            "contents": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird",
+                    "nest": {
+                      "shared_widget_index": 0
+                    }
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "number",
+                    "operator": "+",
+                    "numerator": "5",
+                    "denominator": "1",
+                    "format": "mixed_number"
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 1,
+                    "horizontal": true,
+                    "contents": [
+                      {
+                        "widget": {
+                          "semantic": {
+                            "type": "number",
+                            "operator": "+",
+                            "numerator": "7",
+                            "denominator": "1",
+                            "format": "mixed_number"
+                          },
+                          "version": 1
+                        }
+                      }
+                    ]
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 20
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "bird",
+            "nest": {
+              "semantic": {
+                "type": "function_nest",
+                "function_type": "box",
+                "function_name": "split box"
+              },
+              "view": {},
+              "version": 1
+            }
+          },
+          "view": {
+            "frontside_left": 120,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "scale",
+            "size": 2,
+            "horizontal": true,
+            "name": ";",
+            "contents": [
+              {
+                "widget": {
+                  "shared_widget_index": 0
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "element",
+                    "html": "The%20%27split%20box%27%20function%20bird%20cannot%20split%20the%20box%20after%205%20holes.%20The%20box%20only%20has%201%20hole.",
+                    "attributes": [],
+                    "attribute_values": []
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 220,
+            "frontside_top": 120,
+            "frontside_width": 460,
+            "frontside_height": 90
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "robot",
+            "speed": 1,
+            "run_once": true,
+            "name": "give",
+            "description": "a robot who gives the box to the function bird.",
+            "frontside_conditions": {
+              "type": "top_level"
+            },
+            "backside_conditions": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 3,
+                    "horizontal": true,
+                    "contents": [
+                      null,
+                      null,
+                      null
+                    ]
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird"
+                  },
+                  "version": 1
+                }
+              }
+            ],
+            "body": {
+              "type": "body",
+              "steps": [
+                {
+                  "type": "robot_action",
+                  "action_name": "pick up",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "box",
+                    "backside_index": 0,
+                    "removing_widget": true
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                },
+                {
+                  "type": "robot_action",
+                  "action_name": "drop it on",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "bird",
+                    "backside_index": 1
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                }
+              ]
+            }
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      }
+    ]
+  },
+  "view": {
+    "background_color": "rgb(245, 240, 240)",
+    "backside_width": 700,
+    "backside_height": 230
+  },
+  "version": 1,
+  "shared_widgets": [
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_10_answer"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_10_error"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    }
+  ]
+}</div></div>
+<p>Error 12: The 'length of text' bird is given a box.</p>
+<div class='toontalk-json' translate='no' style='display:none'>
+This will be replaced by a work area containing a box, a function bird, a scale, and a robot.
+top level widget
+<div style='display:none;'>{
+  "semantic": {
+    "type": "top_level",
+    "backside_widgets": [
+      {
+        "widget": {
+          "semantic": {
+            "type": "box",
+            "size": 2,
+            "horizontal": true,
+            "contents": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird",
+                    "nest": {
+                      "shared_widget_index": 0
+                    }
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 1,
+                    "horizontal": true,
+                    "contents": [
+                      {
+                        "widget": {
+                          "semantic": {
+                            "type": "number",
+                            "operator": "+",
+                            "numerator": "1",
+                            "denominator": "1",
+                            "format": "mixed_number"
+                          },
+                          "version": 1
+                        }
+                      }
+                    ]
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 20
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "bird",
+            "nest": {
+              "semantic": {
+                "type": "function_nest",
+                "function_type": "element",
+                "function_name": "length of text"
+              },
+              "view": {},
+              "version": 1
+            }
+          },
+          "view": {
+            "frontside_left": 120,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "scale",
+            "size": 2,
+            "horizontal": true,
+            "name": ";",
+            "contents": [
+              {
+                "widget": {
+                  "shared_widget_index": 0
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "element",
+                    "html": "The%20%27length%20of%20text%27%20bird%20could%20not%20turn%20a%20box%20into%20a%20text%20to%20find%20its%20length.",
+                    "attributes": [],
+                    "attribute_values": []
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 220,
+            "frontside_top": 120,
+            "frontside_width": 460,
+            "frontside_height": 90
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "robot",
+            "speed": 1,
+            "run_once": true,
+            "name": "give",
+            "description": "a robot who gives the box to the function bird.",
+            "frontside_conditions": {
+              "type": "top_level"
+            },
+            "backside_conditions": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 2,
+                    "horizontal": true,
+                    "contents": [
+                      null,
+                      null
+                    ]
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird"
+                  },
+                  "version": 1
+                }
+              }
+            ],
+            "body": {
+              "type": "body",
+              "steps": [
+                {
+                  "type": "robot_action",
+                  "action_name": "pick up",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "box",
+                    "backside_index": 0,
+                    "removing_widget": true
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                },
+                {
+                  "type": "robot_action",
+                  "action_name": "drop it on",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "bird",
+                    "backside_index": 1
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                }
+              ]
+            }
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      }
+    ]
+  },
+  "view": {
+    "background_color": "rgb(245, 240, 240)",
+    "backside_width": 700,
+    "backside_height": 230
+  },
+  "version": 1,
+  "shared_widgets": [
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_11_answer"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_11_error"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    }
+  ]
+}</div></div>
+<p>Error 13: The first hole has a box whose third hole (for an error bird) has a number. The error goes to the answer bird.</p>
+<div class='toontalk-json' translate='no' style='display:none'>
+This will be replaced by a work area containing a box, a function bird, a scale, and a robot.
+top level widget
+<div style='display:none;'>{
+  "semantic": {
+    "type": "top_level",
+    "backside_widgets": [
+      {
+        "widget": {
+          "semantic": {
+            "type": "box",
+            "size": 3,
+            "horizontal": true,
+            "contents": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 3,
+                    "horizontal": true,
+                    "contents": [
+                      {
+                        "widget": {
+                          "semantic": {
+                            "type": "bird",
+                            "nest": {
+                              "shared_widget_index": 0
+                            }
+                          },
+                          "version": 1
+                        }
+                      },
+                      null,
+                      {
+                        "widget": {
+                          "semantic": {
+                            "type": "number",
+                            "operator": "+",
+                            "numerator": "5",
+                            "denominator": "1",
+                            "format": "mixed_number"
+                          },
+                          "version": 1
+                        }
+                      }
+                    ]
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "number",
+                    "operator": "+",
+                    "numerator": "1",
+                    "denominator": "1",
+                    "format": "mixed_number"
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "number",
+                    "operator": "+",
+                    "numerator": "2",
+                    "denominator": "1",
+                    "format": "mixed_number"
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 20
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "bird",
+            "nest": {
+              "semantic": {
+                "type": "function_nest",
+                "function_type": "number",
+                "function_name": "sum"
+              },
+              "view": {},
+              "version": 1
+            }
+          },
+          "view": {
+            "frontside_left": 120,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "scale",
+            "size": 2,
+            "horizontal": true,
+            "name": ";",
+            "contents": [
+              {
+                "widget": {
+                  "shared_widget_index": 0
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "element",
+                    "html": "A%20function%20bird%20received%20a%20box%20with%20a%20box%20in%20its%20first%20hole%20that%20should%20only%20contain%20birds.%20It%20contains%20a%20number.",
+                    "attributes": [],
+                    "attribute_values": []
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 220,
+            "frontside_top": 120,
+            "frontside_width": 460,
+            "frontside_height": 90
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "robot",
+            "speed": 1,
+            "run_once": true,
+            "name": "give",
+            "description": "a robot who gives the box to the function bird.",
+            "frontside_conditions": {
+              "type": "top_level"
+            },
+            "backside_conditions": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 3,
+                    "horizontal": true,
+                    "contents": [
+                      null,
+                      null,
+                      null
+                    ]
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird"
+                  },
+                  "version": 1
+                }
+              }
+            ],
+            "body": {
+              "type": "body",
+              "steps": [
+                {
+                  "type": "robot_action",
+                  "action_name": "pick up",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "box",
+                    "backside_index": 0,
+                    "removing_widget": true
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                },
+                {
+                  "type": "robot_action",
+                  "action_name": "drop it on",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "bird",
+                    "backside_index": 1
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                }
+              ]
+            }
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      }
+    ]
+  },
+  "view": {
+    "background_color": "rgb(245, 240, 240)",
+    "backside_width": 700,
+    "backside_height": 230
+  },
+  "version": 1,
+  "shared_widgets": [
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_12_answer"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_12_error"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    }
+  ]
+}</div></div>
+<p>Error 14: The first hole has a box whose first hole (for the answer bird) has a number. The error goes to the error bird.</p>
+<div class='toontalk-json' translate='no' style='display:none'>
+This will be replaced by a work area containing a box, a function bird, a scale, and a robot.
+top level widget
+<div style='display:none;'>{
+  "semantic": {
+    "type": "top_level",
+    "backside_widgets": [
+      {
+        "widget": {
+          "semantic": {
+            "type": "box",
+            "size": 3,
+            "horizontal": true,
+            "contents": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 3,
+                    "horizontal": true,
+                    "contents": [
+                      {
+                        "widget": {
+                          "semantic": {
+                            "type": "number",
+                            "operator": "+",
+                            "numerator": "5",
+                            "denominator": "1",
+                            "format": "mixed_number"
+                          },
+                          "version": 1
+                        }
+                      },
+                      null,
+                      {
+                        "widget": {
+                          "semantic": {
+                            "type": "bird",
+                            "nest": {
+                              "shared_widget_index": 1
+                            }
+                          },
+                          "version": 1
+                        }
+                      }
+                    ]
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "number",
+                    "operator": "+",
+                    "numerator": "1",
+                    "denominator": "1",
+                    "format": "mixed_number"
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "number",
+                    "operator": "+",
+                    "numerator": "2",
+                    "denominator": "1",
+                    "format": "mixed_number"
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 20
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "bird",
+            "nest": {
+              "semantic": {
+                "type": "function_nest",
+                "function_type": "number",
+                "function_name": "sum"
+              },
+              "view": {},
+              "version": 1
+            }
+          },
+          "view": {
+            "frontside_left": 120,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "scale",
+            "size": 2,
+            "horizontal": true,
+            "name": ";",
+            "contents": [
+              {
+                "widget": {
+                  "shared_widget_index": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "element",
+                    "html": "Function%20birds%20can%20only%20respond%20to%20boxes%20with%20a%20box%20in%20the%20first%20hole%20if%20the%20box%27s%20first%20hole%20contains%20a%20bird.%20The%20first%20hole%20contains%20a%20number.",
+                    "attributes": [],
+                    "attribute_values": []
+                  },
+                  "version": 1
+                }
+              }
+            ]
+          },
+          "view": {
+            "frontside_left": 220,
+            "frontside_top": 120,
+            "frontside_width": 460,
+            "frontside_height": 90
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "semantic": {
+            "type": "robot",
+            "speed": 1,
+            "run_once": true,
+            "name": "give",
+            "description": "a robot who gives the box to the function bird.",
+            "frontside_conditions": {
+              "type": "top_level"
+            },
+            "backside_conditions": [
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "box",
+                    "size": 3,
+                    "horizontal": true,
+                    "contents": [
+                      null,
+                      null,
+                      null
+                    ]
+                  },
+                  "version": 1
+                }
+              },
+              {
+                "widget": {
+                  "semantic": {
+                    "type": "bird"
+                  },
+                  "version": 1
+                }
+              }
+            ],
+            "body": {
+              "type": "body",
+              "steps": [
+                {
+                  "type": "robot_action",
+                  "action_name": "pick up",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "box",
+                    "backside_index": 0,
+                    "removing_widget": true
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                },
+                {
+                  "type": "robot_action",
+                  "action_name": "drop it on",
+                  "path": {
+                    "type": "path.to_backside_widget_of_context",
+                    "type_name": "bird",
+                    "backside_index": 1
+                  },
+                  "additional_info": {
+                    "time": 800
+                  }
+                }
+              ]
+            }
+          },
+          "view": {
+            "frontside_left": 20,
+            "frontside_top": 120
+          },
+          "version": 1
+        }
+      },
+      {
+        "widget": {
+          "shared_widget_index": 0
+        }
+      }
+    ]
+  },
+  "view": {
+    "background_color": "rgb(245, 240, 240)",
+    "backside_width": 700,
+    "backside_height": 230
+  },
+  "version": 1,
+  "shared_widgets": [
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_13_answer"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    },
+    {
+      "semantic": {
+        "type": "nest",
+        "contents": [],
+        "guid": "error_test_13_error"
+      },
+      "view": {
+        "frontside_left": 600,
+        "frontside_top": 20
+      },
+      "version": 1
+    }
+  ]
+}</div></div>
 </body>
 </html>
