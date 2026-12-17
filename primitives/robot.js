@@ -1654,13 +1654,14 @@ window.TOONTALK.robot = (function (TT) {
                     }
                     return TT.path.dereference_path(path_within_conditions, robot, condition);
                 },
-                toString: function () {
+                toString: function (to_string_info) {
+                    // to_string_info is passed on so that a robot this robot made is described as "the new robot" (issue #426)
                     var path_to_condition_description = (path_within_conditions === 'entire_condition') ?
-                                                        "the " : TT.path.toString(path_within_conditions) + " of the ";
+                                                        "the " : TT.path.toString(path_within_conditions).trim() + " of the ";
                     if (backside_condition_with_path) {
-                        return path_to_condition_description + backside_condition_with_path.toString() + " backside condition of " + TT.path.toString(path_to_robot);
+                        return path_to_condition_description + backside_condition_with_path.toString() + " backside condition of " + TT.path.toString(path_to_robot, to_string_info);
                     }
-                    return path_to_condition_description + " front side condition of " + TT.path.toString(path_to_robot);
+                    return path_to_condition_description + "front side condition of " + TT.path.toString(path_to_robot, to_string_info);
                 },
                 get_json: function (json_history, callback, start_time, depth) {
                     var backside_condition_callback = function (backside_condition_json, start_time, depth) {

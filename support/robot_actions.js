@@ -11,22 +11,64 @@ window.TOONTALK.actions =
     "use strict";
 
     TT.creators_from_json["body"] = function (json, additional_info) {
-        var actions = TT.actions.create();
+        var actions = TT.actions.create(undefined, json.new_widget_kinds);
         // some steps need to refer back to this (i.e. the body)
         additional_info.body = actions;
         actions.initialise_steps(TT.UTILITIES.create_array_from_json(json.steps, additional_info));
         return actions;
     };
 
+    var kind_of_new_widget = function (widget_or_side) {
+        // e.g. 'number' or 'box'
+        var widget = widget_or_side && widget_or_side.get_widget ? widget_or_side.get_widget() : widget_or_side;
+        var kind = widget && widget.get_type_name && widget.get_type_name();
+        if (typeof kind === 'string') {
+            return kind;
+        }
+    };
+
     return {
-        create: function (steps) {
+        create: function (steps, kinds) {
             var new_actions = Object.create(this);
             var newly_created_widgets = [];
+            // the kind of each widget the robot makes (e.g. 'number'), in the order it makes them,
+            // so that its steps can say "the new number" rather than "the first new widget" (issue #426)
+            // recorded when the robot is trained or runs and saved with it
+            var new_widget_kinds = kinds ? kinds.slice() : [];
             if (!steps) {
                 steps = [];
             }
             new_actions.copy = function () {
-                return TT.actions.create(TT.UTILITIES.copy_array(steps));
+                return TT.actions.create(TT.UTILITIES.copy_array(steps), new_widget_kinds);
+            };
+            new_actions.get_new_widget_kinds = function () {
+                return new_widget_kinds;
+            };
+            new_actions.describe_new_widget = function (index) {
+                // e.g. "the new number" or "the second new number" -- undefined if some kinds aren't known yet
+                // (e.g. a robot saved before kinds were kept that hasn't run yet)
+                var kind = new_widget_kinds[index];
+                var same_kind_before = 0;
+                var same_kind_count = 0;
+                var i;
+                if (!kind) {
+                    return;
+                }
+                for (i = 0; i < new_widget_kinds.length; i++) {
+                    if (!new_widget_kinds[i]) {
+                        return;
+                    }
+                    if (new_widget_kinds[i] === kind) {
+                        if (i < index) {
+                            same_kind_before++;
+                        }
+                        same_kind_count++;
+                    }
+                }
+                if (same_kind_count === 1) {
+                    return "the new " + kind;
+                }
+                return "the " + TT.UTILITIES.ordinal(same_kind_before) + " new " + kind;
             };
             new_actions.get_steps = function () {
                 return steps;
@@ -39,6 +81,7 @@ window.TOONTALK.actions =
             };
             new_actions.reset_steps = function () {
                 steps = [];
+                new_widget_kinds = [];
                 this.reset_newly_created_widgets();
             };
             new_actions.reset_newly_created_widgets = function () {
@@ -70,6 +113,7 @@ window.TOONTALK.actions =
                      return;
                 }
                 newly_created_widgets.push(new_widget);
+                new_widget_kinds[newly_created_widgets.length-1] = kind_of_new_widget(new_widget);
                 if (TT.logging && TT.logging.indexOf("newly-created") >= 0) {
                     console.log("Added " + new_widget.to_debug_string(50) +
                                  " to list of newly_created_widgets. Length is " + newly_created_widgets.length);
@@ -375,9 +419,17 @@ window.TOONTALK.actions =
         toString: function (to_string_info) {
             var description = "";
             var steps = this.get_steps();
-            var step_descriptions = steps.map(function (step) {
+            var outer_body, step_descriptions;
+            if (!to_string_info) {
+                to_string_info = {};
+            }
+            // so a step can describe a widget this robot made as "the new number" (issue #426)
+            outer_body = to_string_info.body;
+            to_string_info.body = this;
+            step_descriptions = steps.map(function (step) {
                 return step && step.toString(to_string_info);
             });
+            to_string_info.body = outer_body;
             while (step_descriptions[step_descriptions.length-1] === "") {
                 step_descriptions.pop();
             }
@@ -399,11 +451,15 @@ window.TOONTALK.actions =
         },
         get_json: function (json_history, callback, start_time, depth) {
             var json_array = [];
+            var new_widget_kinds = this.get_new_widget_kinds && this.get_new_widget_kinds();
             var new_callback = function () {
-                callback({type: "body",
-                          steps: json_array},
-                         start_time,
-                         depth+1);
+                var json = {type: "body",
+                            steps: json_array};
+                if (new_widget_kinds && new_widget_kinds.length > 0) {
+                    // what the robot makes, so its steps can be described without running it first (issue #426)
+                    json.new_widget_kinds = new_widget_kinds.slice();
+                }
+                callback(json, start_time, depth+1);
             };
             TT.UTILITIES.get_json_of_array(this.get_steps(), json_array, 0, json_history, new_callback, start_time, depth+1);
         }
@@ -442,8 +498,11 @@ window.TOONTALK.newly_created_widgets_path =
                     }
                     return widget;
                 },
-                toString: function () {
-                    return "the " + TT.UTILITIES.ordinal(index) + " new widget";
+                toString: function (to_string_info) {
+                    // e.g. "the new number" if the robot knows what kind of widget this is (issue #426)
+                    var body = to_string_info && to_string_info.body;
+                    var description = body && body.describe_new_widget && body.describe_new_widget(index);
+                    return description || "the " + TT.UTILITIES.ordinal(index) + " new widget";
                 },
                 get_json: function (json_history, callback, start_time, depth) {
                     callback({type: "newly_created_widgets_path",

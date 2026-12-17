@@ -1950,8 +1950,9 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                 var element_widget = path_to_element_widget.dereference_path(robot, (robot.get_top_level_context() || robot.get_context()));
                 return element_widget && element_widget.get_widget().get_attribute_widget_in_backside_table(attribute_name);
             },
-            toString: function () {
-                return "the '" + attribute_name + "' property of " + TT.path.toString(path_to_element_widget);
+            toString: function (to_string_info) {
+                // to_string_info is passed on so that an element this robot made is described as "the new element" (issue #426)
+                return "the '" + attribute_name + "' property of " + TT.path.toString(path_to_element_widget, to_string_info);
             },
             get_json: function (json_history, callback, start_time, depth) {
                 var element_widget_path_callback = function (element_widget_path_json, start_time, depth) {

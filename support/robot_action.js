@@ -892,7 +892,7 @@ window.TOONTALK.robot_action =
                     }
                 }
                 if (action_name === "add a new widget to the work space") {
-                    return action_name.replace("a new widget", TT.path.toString(path));
+                    return action_name.replace("a new widget", TT.path.toString(path, to_string_info));
                 }
                 if (action_name === "add to the top-level backside") {
                     // is used for internal bookkeepping shouldn't be user visible
