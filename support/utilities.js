@@ -4977,6 +4977,9 @@ window.TOONTALK.UTILITIES =
                     return;
                 }
                 drag_start_time = Date.now();
+                touch_start_location = {left: touch.pageX,
+                                        top:  touch.pageY};
+                moved_too_far_for_a_tap = false;
                 follow_touch_target(event.target);
                 if (TT.logging && TT.logging.indexOf('touch') === 0) {
                     add_to_touch_log("touch start of " + element.id + " at " + drag_start_time);
@@ -5040,8 +5043,8 @@ window.TOONTALK.UTILITIES =
                     widget.being_dragged = false;
                 }
                 $(element).removeClass("toontalk-being-dragged");
-                if (drag_start_time+maximum_click_duration >= Date.now()) {
-                    // should also test that not moved very much
+                note_how_far_touch_moved(touch);
+                if (!moved_too_far_for_a_tap && drag_start_time+maximum_click_duration >= Date.now()) {
                     simulatedEvent = document.createEvent("MouseEvent");
                     simulatedEvent.initMouseEvent('click', true, true, window, 1,
                                                   touch.screenX, touch.screenY,
@@ -5086,6 +5089,7 @@ window.TOONTALK.UTILITIES =
                     return;
                 }
                 event.preventDefault();
+                note_how_far_touch_moved(touch);
                 utilities.set_absolute_position(element, {left: touch.pageX-drag_x_offset-TT.USABILITY_DRAG_OFFSET.x,
                                                           top:  touch.pageY-drag_y_offset-TT.USABILITY_DRAG_OFFSET.y});
                 widget_side_under_element = utilities.find_widget_side_on_page(touch, element, TT.USABILITY_DRAG_OFFSET.x, TT.USABILITY_DRAG_OFFSET.y);
@@ -5099,6 +5103,18 @@ window.TOONTALK.UTILITIES =
                 }
                 if (TT.logging && TT.logging.indexOf('touch') === 0) {
                     add_to_touch_log("dragged to " + (touch.pageX-drag_x_offset) + ", " + (touch.pageY-drag_y_offset) + " " + element.id);
+                }
+            };
+            // A quick touch is a tap (and opens the back) only if the finger stayed put.
+            // Otherwise a quick drag was taken for a tap, so the widget went back and its back opened (issue 435).
+            // The distance is measured on the screen since phones often show a page zoomed out.
+            var maximum_tap_movement = 10; // screen pixels
+            var note_how_far_touch_moved = function (touch) {
+                var scale = (window.visualViewport && window.visualViewport.scale) || 1;
+                if (touch_start_location &&
+                    Math.max(Math.abs(touch.pageX-touch_start_location.left),
+                             Math.abs(touch.pageY-touch_start_location.top))*scale > maximum_tap_movement) {
+                    moved_too_far_for_a_tap = true;
                 }
             };
             // Touch events keep going to the node first touched even after it leaves the page,
@@ -5138,6 +5154,7 @@ window.TOONTALK.UTILITIES =
             var drag_x_offset = 0;
             var drag_y_offset = 0;
             var element_being_dragged, original_location, drag_start_time, widget, widget_drag_entered, closest_top_level_backside;
+            var touch_start_location, moved_too_far_for_a_tap;
             element.addEventListener("touchstart",  touch_start_handler, true);
             element.addEventListener("touchmove",   touch_move_handler,  true);
             element.addEventListener("touchend",    touch_end_handler,   true);
