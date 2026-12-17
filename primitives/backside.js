@@ -143,7 +143,7 @@ window.TOONTALK.backside =
             // while a backside slides into place its buttons fit where it will end up
             var room_when_in_place;
             var erased, parent, parent_is_backside, settings_button, large_view_button, toggle_large_view, fit_large_view, escape_large_view, visible,
-                original_width, original_height, original_x_scale, original_y_scale,
+                original_width, original_height, original_x_scale, original_y_scale, grown,
                 close_button, help_button, backside_widgets,
                 close_title, close_handler, description_text_area, name_text_input, relative_URL, widget_HTML;
             if (TT.TRANSLATION_ENABLED && help_URL) {
@@ -492,6 +492,7 @@ window.TOONTALK.backside =
                         }
                         side_of_other_element = side_of_other.get_element(this.visible());
                         side_of_other.rerender();
+                        this.grow_to_hold(side_of_other_element);
                         if (options.event) {
                             backside_element.appendChild(side_of_other_element);
                             TT.UTILITIES.set_position_is_absolute(side_of_other_element, true, options.event); // when on the backside
@@ -712,21 +713,69 @@ window.TOONTALK.backside =
                     100);
             };
             backside.get_backside_dimensions = function () {
-                if (x_scale !== 1 || y_scale !== 1) {
-                    return {x_scale: x_scale,
-                            y_scale: y_scale,
-                            original_width:  original_width,
-                            original_height: original_height};
+                var dimensions;
+                // a back that grew to hold something (issue #465) keeps its size like a scaled one
+                if (x_scale !== 1 || y_scale !== 1 || grown) {
+                    dimensions = {x_scale: x_scale,
+                                  y_scale: y_scale,
+                                  original_width:  original_width,
+                                  original_height: original_height};
+                    if (grown) {
+                        dimensions.grown = true;
+                    }
+                    return dimensions;
                 }
             };
+            backside.grow_to_hold = function (element) {
+                // drops are kept inside the back (issue #465) but a widget too wide or tall for it can't be
+                // so the back grows just enough to hold it (and what is already on it stays where it is)
+                var padding = 10;
+                var needed_width  = $(element).outerWidth()  + 2*padding;
+                var needed_height = $(element).outerHeight() + 2*padding;
+                var width  = $(backside_element).width();
+                var height = $(backside_element).height();
+                var scale, size_in_page;
+                if (!width || !height || (needed_width <= width && needed_height <= height)) {
+                    return;
+                }
+                if (widget.is_top_level()) {
+                    size_in_page = backside_element.toontalk_size_in_page; // while the work area fills the window
+                    if (size_in_page) {
+                        size_in_page.width  = Math.max(size_in_page.width,  needed_width);
+                        size_in_page.height = Math.max(size_in_page.height, needed_height);
+                    }
+                    $(backside_element).width (Math.max(width,  needed_width))
+                                       .height(Math.max(height, needed_height));
+                    return;
+                }
+                if (this.get_parent() && !this.get_parent().is_backside()) {
+                    // its size is decided by what it is in
+                    return;
+                }
+                // scale_backside makes the width original_width*x_scale/scale (and the height likewise)
+                // the side that doesn't need to grow stays the size it is now
+                scale = Math.min(1, x_scale, y_scale);
+                original_width  = Math.max(width,  needed_width)  * scale / x_scale;
+                original_height = Math.max(height, needed_height) * scale / y_scale;
+                grown = true;
+                this.render_current_scale();
+            };
             backside.set_dimensions = function (dimensions) {
+                // a back is never drawn smaller than its CSS min-width and min-height, so a smaller size here
+                // isn't the size it was seen at (some pages recorded a front's size, like 171 by 39, for the back)
+                // and scaling it would keep the resize corner from making the back any bigger
+                var min_width  = parseFloat($(backside_element).css("min-width"))  || 0;
+                var min_height = parseFloat($(backside_element).css("min-height")) || 0;
                 x_scale = dimensions.x_scale;
                 y_scale = dimensions.y_scale;
                 if (dimensions.original_width) {
-                    original_width  = dimensions.original_width;
+                    original_width  = Math.max(dimensions.original_width,  min_width);
                 }
                 if (dimensions.original_height) {
-                    original_height = dimensions.original_height;
+                    original_height = Math.max(dimensions.original_height, min_height);
+                }
+                if (dimensions.grown) {
+                    grown = true; // it keeps the size it grew to when closed or saved (issue #465)
                 }
             };
             backside.scale_to_fit = function (this_element, other_element) {

@@ -2662,9 +2662,11 @@ window.TOONTALK.UTILITIES =
             } else {
                 left = utilities.adjust_left_if_scaled(left, element);
             }
-            // make sure it is completely inside the parent
-            return 100*Math.min(($(parent_element).offset().left-window.pageXOffset+left-parent_rectangle.left)/parent_rectangle.width,
-                                 1-($(element).width()/parent_rectangle.width)) + "%";
+            // make sure it is completely inside the parent, its border too, past neither its right edge nor its left (issue #465)
+            // percentages are of the parent's inside (clientWidth), which like outerWidth isn't changed by scaling
+            return 100*Math.max(0,
+                                Math.min(($(parent_element).offset().left-window.pageXOffset+left-parent_rectangle.left)/parent_rectangle.width,
+                                         1-($(element).outerWidth()/(parent_element.clientWidth || parent_rectangle.width)))) + "%";
         };
 
         utilities.top_as_percent = function (top, element, parent_element) {
@@ -2682,9 +2684,10 @@ window.TOONTALK.UTILITIES =
             } else {
                 top = utilities.adjust_top_if_scaled(top, element);
             }
-            // make sure it is completely inside the parent
-            return 100*Math.min(($(parent_element).offset().top+-window.pageYOffset+top-parent_rectangle.top)/parent_rectangle.height,
-                                1-($(element).height()/parent_rectangle.height)) + "%";
+            // make sure it is completely inside the parent, its border too, past neither its bottom edge nor its top (issue #465)
+            return 100*Math.max(0,
+                                Math.min(($(parent_element).offset().top+-window.pageYOffset+top-parent_rectangle.top)/parent_rectangle.height,
+                                         1-($(element).outerHeight()/(parent_element.clientHeight || parent_rectangle.height)))) + "%";
         };
         utilities.adjust_left_if_scaled = function (left, element) {
             var widget = utilities.widget_side_of_element(element);
