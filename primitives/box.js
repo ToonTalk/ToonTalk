@@ -764,7 +764,12 @@ window.TOONTALK.box = (function (TT) {
             var element = containing_hole || frontside_element;
             // scales explicitly control the size of the contents of their pans
             var containing_element = $(frontside_element).parent().is(".toontalk-scale-half") ? frontside_element : element;
-            if (dimensions_constrained_by_container) {
+            if (!containing_hole && this.directly_inside_conditions_container()) {
+                // a robot's condition fills its conditions area
+                // (measuring the box itself shrank it by its borders each time it was rendered -- issue #497)
+                box_width  = TT.UTILITIES.get_toontalk_css_numeric_attribute("width",  ".toontalk-conditions-container");
+                box_height = TT.UTILITIES.get_toontalk_css_numeric_attribute("height", ".toontalk-conditions-container");
+            } else if (dimensions_constrained_by_container) {
                 box_width  = $(containing_element).width();
                 box_height = $(containing_element).height();
             } else {
