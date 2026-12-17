@@ -384,6 +384,10 @@ window.TOONTALK.scale = (function (TT) {
                 // suspend on nest rather than fail
                 return [[right_contents, this]];
             }
+            if (scale_pattern.get_erased && scale_pattern.get_erased()) {
+                // an erased scale matches any other scale however it is tilted (issue #477)
+                return 'matched';
+            }
             if (this.get_state() !== scale_pattern.get_state()) {
                 // mismatch if tilted differently
                 scale_pattern.last_match = this;

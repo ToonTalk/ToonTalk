@@ -487,7 +487,128 @@ top level widget
                 },
                 "name": "Jump to URL",
                 "running": true,
-                "description": "a robot who when the sensor receives the expected widget jumps to the given URL."
+                "description": "a robot who when the sensor receives the expected widget jumps to the given URL.",
+                "next_robot": {
+                  "semantic": {
+                    "type": "robot",
+                    "speed": 1,
+                    "frontside_conditions": {
+                      "semantic": {
+                        "type": "element",
+                        "html": "",
+                        "attributes": [],
+                        "attribute_values": [],
+                        "erased": true
+                      },
+                      "version": 1
+                    },
+                    "body": {
+                      "type": "body",
+                      "steps": [
+                        {
+                          "type": "robot_action",
+                          "action_name": "remove",
+                          "path": {
+                            "type": "path.to_backside_widget_of_context",
+                            "type_name": "scale",
+                            "backside_index": 0,
+                            "next_path": {
+                              "type": "box_path",
+                              "index": 1,
+                              "removing_widget": true
+                            }
+                          },
+                          "additional_info": {
+                            "time": 800
+                          }
+                        },
+                        {
+                          "type": "robot_action",
+                          "action_name": "pick up a copy of",
+                          "path": {
+                            "type": "path.to_backside_widget_of_context",
+                            "type_name": "box",
+                            "backside_index": 1,
+                            "next_path": {
+                              "type": "box_path",
+                              "index": 0
+                            }
+                          },
+                          "additional_info": {
+                            "time": 800
+                          }
+                        },
+                        {
+                          "type": "robot_action",
+                          "action_name": "drop it on",
+                          "path": {
+                            "type": "path.to_backside_widget_of_context",
+                            "type_name": "box",
+                            "backside_index": 1,
+                            "next_path": {
+                              "type": "box_path",
+                              "index": 1
+                            }
+                          },
+                          "additional_info": {
+                            "time": 800
+                          }
+                        }
+                      ]
+                    },
+                    "name": "not what I need",
+                    "description": "a robot who, when what was dropped on me isn't what I need, takes it off the scale and says so.",
+                    "backside_conditions": [
+                      {
+                        "widget": {
+                          "semantic": {
+                            "type": "scale",
+                            "size": 2,
+                            "contents": [
+                              null,
+                              null
+                            ],
+                            "erased": true
+                          },
+                          "version": 1
+                        }
+                      },
+                      {
+                        "widget": {
+                          "semantic": {
+                            "type": "box",
+                            "size": 2,
+                            "horizontal": true,
+                            "contents": [
+                              {
+                                "widget": {
+                                  "semantic": {
+                                    "type": "element",
+                                    "html": "",
+                                    "attributes": [],
+                                    "attribute_values": [],
+                                    "erased": true
+                                  },
+                                  "version": 1
+                                }
+                              },
+                              {
+                                "widget": {
+                                  "semantic": {
+                                    "type": "bird"
+                                  },
+                                  "version": 1
+                                }
+                              }
+                            ]
+                          },
+                          "version": 1
+                        }
+                      }
+                    ]
+                  },
+                  "version": 1
+                }
               },
               "view": {
                 "frontside_width": 66,
@@ -594,6 +715,47 @@ top level widget
                 "frontside_top": "34.07118055555556%",
                 "saved_width": 123,
                 "saved_height": 91
+              },
+              "version": 1
+            }
+          },
+          {
+            "widget": {
+              "semantic": {
+                "type": "box",
+                "size": 2,
+                "horizontal": true,
+                "contents": [
+                  {
+                    "widget": {
+                      "semantic": {
+                        "type": "element",
+                        "html": "That%27s%20not%20what%20I%20need.%20Take%20it%20back%20and%20try%20again%2C%20or%20click%20%27Click%20for%20a%20hint%27.",
+                        "attributes": [],
+                        "attribute_values": []
+                      },
+                      "version": 1
+                    }
+                  },
+                  {
+                    "widget": {
+                      "semantic": {
+                        "type": "bird",
+                        "nest": {
+                          "shared_widget_index": 7
+                        }
+                      },
+                      "version": 1
+                    }
+                  }
+                ],
+                "name": "what I say;bird to the hint giver;"
+              },
+              "view": {
+                "frontside_left": "38%",
+                "frontside_top": "73%",
+                "frontside_width": 150,
+                "frontside_height": 30
               },
               "version": 1
             }
