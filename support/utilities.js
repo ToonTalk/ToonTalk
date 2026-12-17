@@ -4955,7 +4955,15 @@ window.TOONTALK.UTILITIES =
             var touch_start_handler = function (event) {
                 var touch = event.changedTouches[0];
                 var sub_widget, bounding_rectangle, widget_copy, element_position;
-                original_location = $(element).offset();
+                if (event.target.tagName === 'SELECT') {
+                    // a menu (e.g. on the back of a sensor) only opens if its touch isn't cancelled below (issue #418)
+                    return;
+                }
+                // where it was, so a tap can put it back exactly
+                // (converting its place on the page back to one in its container was about 12 pixels off on some pages -- issue #418)
+                original_location = {left:     element.style.left,
+                                     top:      element.style.top,
+                                     position: element.style.position};
                 if (TT.USABILITY_DRAG_OFFSET.y === 0) {
                     // since can't see through a finger
                     // placed here because device may have touch and mouse so this is set if touch events triggered
@@ -4993,6 +5001,8 @@ window.TOONTALK.UTILITIES =
                 touch_start_location = {left: touch.pageX,
                                         top:  touch.pageY};
                 moved_too_far_for_a_tap = false;
+                // a button pressed without moving is pressed however long the finger stays on it (issue #418)
+                touch_started_on_button = $(event.target).closest(".toontalk-button, .ui-button").length > 0;
                 follow_touch_target(event.target);
                 if (TT.logging && TT.logging.indexOf('touch') === 0) {
                     add_to_touch_log("touch start of " + element.id + " at " + drag_start_time);
@@ -5046,6 +5056,10 @@ window.TOONTALK.UTILITIES =
             };
             var touch_end_handler = function (event) {
                 var touch, simulatedEvent;
+                if (event.target.tagName === 'SELECT') {
+                    // cancelling the end of a touch on a menu would stop it opening (issue #418)
+                    return;
+                }
                 event.preventDefault();
                 if (!drag_start_time) {
                     return;
@@ -5057,7 +5071,7 @@ window.TOONTALK.UTILITIES =
                 }
                 $(element).removeClass("toontalk-being-dragged");
                 note_how_far_touch_moved(touch);
-                if (!moved_too_far_for_a_tap && drag_start_time+maximum_click_duration >= Date.now()) {
+                if (!moved_too_far_for_a_tap && (touch_started_on_button || drag_start_time+maximum_click_duration >= Date.now())) {
                     simulatedEvent = document.createEvent("MouseEvent");
                     simulatedEvent.initMouseEvent('click', true, true, window, 1,
                                                   touch.screenX, touch.screenY,
@@ -5069,8 +5083,9 @@ window.TOONTALK.UTILITIES =
                         $(element).css({left: '',
                                         top:  ''});
                     } else {
-                        utilities.set_absolute_position(element, {left: original_location.left,
-                                                                  top:  original_location.top});
+                        element.style.left     = original_location.left;
+                        element.style.top      = original_location.top;
+                        element.style.position = original_location.position;
                     }
                     if (TT.logging && TT.logging.indexOf('touch') === 0) {
                         add_to_touch_log("touch end treated as click " + element.id, true);
@@ -5167,7 +5182,7 @@ window.TOONTALK.UTILITIES =
             var drag_x_offset = 0;
             var drag_y_offset = 0;
             var element_being_dragged, original_location, drag_start_time, widget, widget_drag_entered, closest_top_level_backside;
-            var touch_start_location, moved_too_far_for_a_tap;
+            var touch_start_location, moved_too_far_for_a_tap, touch_started_on_button;
             element.addEventListener("touchstart",  touch_start_handler, true);
             element.addEventListener("touchmove",   touch_move_handler,  true);
             element.addEventListener("touchend",    touch_end_handler,   true);

@@ -54,16 +54,18 @@ window.TOONTALK.backside =
             var stop_sign_element  = document.createElement('div');
             var help_URL = widget.get_help_URL && widget.get_help_URL();
             var update_flag_and_stop_sign_classes = function (running) {
+                // toontalk-button is kept since touch handling uses it to tell a button from the back it is on
+                // (it used to be removed along with the old state so a tap on the flag or stop sign did nothing -- issue #418)
                 if (running) {
                     $(green_flag_element).addClass   ("toontalk-green-flag-active toontalk-button")
-                                         .removeClass("toontalk-green-flag-inactive toontalk-button");
+                                         .removeClass("toontalk-green-flag-inactive");
                     $(stop_sign_element) .addClass   ("toontalk-stop-sign-inactive toontalk-button")
-                                         .removeClass("toontalk-stop-sign-active toontalk-button");
+                                         .removeClass("toontalk-stop-sign-active");
                 } else {
                     $(green_flag_element).addClass   ("toontalk-green-flag-inactive toontalk-button")
-                                         .removeClass("toontalk-green-flag-active toontalk-button");
+                                         .removeClass("toontalk-green-flag-active");
                     $(stop_sign_element) .addClass   ("toontalk-stop-sign-active toontalk-button")
-                                         .removeClass("toontalk-stop-sign-inactive toontalk-button");
+                                         .removeClass("toontalk-stop-sign-inactive");
                 }
             };
             var description_label = this.create_description_label(backside, widget);
@@ -219,10 +221,10 @@ window.TOONTALK.backside =
                 close_button = TT.UTILITIES.create_close_button(close_handler, close_title);
                 backside_element.appendChild(close_button);
             }
-            $(green_flag_element).addClass("toontalk-green-flag toontalk-green-flag-inactive");
+            $(green_flag_element).addClass("toontalk-green-flag toontalk-green-flag-inactive toontalk-button");
             green_flag_element.addEventListener('click', green_flag_clicked);
             green_flag_element.addEventListener('mouseenter', update_stop_sign_title);
-            $(stop_sign_element).addClass("toontalk-stop-sign toontalk-stop-sign-active");
+            $(stop_sign_element).addClass("toontalk-stop-sign toontalk-stop-sign-active toontalk-button");
             stop_sign_element.addEventListener('click', stop_sign_clicked);
             stop_sign_element.addEventListener('mouseenter', update_green_flag_title);
             backside_element.appendChild(green_flag_element);
@@ -234,7 +236,8 @@ window.TOONTALK.backside =
                 help_button = document.createElement(relative_URL ? 'div' : "a");
                 // notranslate shouldn't be needed and is the older way of avoiding translation
                 // see http://www.w3.org/International/questions/qa-translate-flag
-                $(help_button).addClass("toontalk-help-button notranslate toontalk-widget-help-button");
+                // toontalk-button so a tap on it isn't taken for a touch on the back (issue #418)
+                $(help_button).addClass("toontalk-help-button notranslate toontalk-widget-help-button toontalk-button");
                 help_button.addEventListener('click', help_button_clicked);
                 help_button.innerHTML = 'i'; // like tourist info -- alternatively could use a question mark
                 help_button.translate = false; // should not be translated
