@@ -370,6 +370,72 @@ window.TOONTALK.sensor_backside =
 (function (TT) {
     "use strict";
 
+    // common events and their attributes, offered in menus on a sensor's back (issue #419)
+    // the first attribute of each is what a sensor gets if its attributes don't suit a newly chosen event
+    var mouse_attributes    = ['clientX', 'clientY', 'pageX', 'pageY', 'offsetX', 'offsetY',
+                               'button', 'buttons', 'which', 'altKey', 'ctrlKey', 'shiftKey', 'metaKey', 'type'];
+    var keyboard_attributes = ['key', 'code', 'repeat', 'altKey', 'ctrlKey', 'shiftKey', 'metaKey', 'type'];
+    var media_attributes    = ['currentTime', 'duration', 'volume', 'muted', 'paused', 'ended', 'playbackRate', 'type'];
+    var with_attributes = function (names, attributes) {
+        return names.map(function (name) {
+                             return {name: name, attributes: attributes};
+                         });
+    };
+    var common_events =
+        [{group:  "ToonTalk",
+          // 'widget' is left out since it is an older name for 'back'
+          // 'front' is left out since it gives the very widget that was added, not a copy
+          events: [{name: 'widget added',          attributes: ['back', 'where', 'index']},
+                   {name: 'widget added to front', attributes: ['back', 'index']},
+                   {name: 'widget added to back',  attributes: ['back']},
+                   {name: 'value changed',         attributes: ['new_value', 'old_value']}]},
+         {group:  "Mouse",
+          events: with_attributes(['click', 'dblclick', 'mousedown', 'mouseup', 'mousemove', 'mouseenter', 'mouseleave'], mouse_attributes)
+                      .concat([{name: 'wheel', attributes: ['deltaY', 'deltaX'].concat(mouse_attributes)}])},
+         {group:  "Mouse, pen, or finger",
+          events: with_attributes(['pointerdown', 'pointerup', 'pointermove'], ['clientX', 'clientY', 'pointerType', 'pressure'].concat(mouse_attributes.slice(2)))},
+         {group:  "Keyboard",
+          events: with_attributes(['keydown', 'keyup'], keyboard_attributes)},
+         {group:  "Sounds and videos",
+          events: with_attributes(['play', 'pause', 'ended', 'timeupdate', 'volumechange'], media_attributes)}];
+    var attributes_of_event = function (event_name) {
+        var attributes = [];
+        common_events.some(function (group) {
+            return group.events.some(function (event) {
+                if (event.name === event_name) {
+                    attributes = event.attributes;
+                    return true;
+                }
+            });
+        });
+        return attributes;
+    };
+    var create_menu = function (class_name, title, first_option_text) {
+        // a menu whose first choice only says what the menu is for
+        var menu = document.createElement('select');
+        var first_option = document.createElement('option');
+        menu.className = class_name + " toontalk-sensor-menu notranslate";
+        // event and attribute names must stay as they are when the page is translated
+        menu.translate = false;
+        first_option.value = '';
+        first_option.textContent = first_option_text;
+        menu.appendChild(first_option);
+        TT.UTILITIES.give_tooltip(menu, title);
+        // so clicking or touching the menu doesn't start dragging the sensor's back
+        ['mousedown', 'touchstart', 'click'].forEach(function (event_name) {
+            menu.addEventListener(event_name, function (event) {
+                event.stopPropagation();
+            });
+        });
+        return menu;
+    };
+    var add_option = function (parent, name) {
+        var option = document.createElement('option');
+        option.value = name;
+        option.textContent = name;
+        parent.appendChild(option);
+    };
+
     return {
         create: function (sensor) {
             var event_name_input      = TT.UTILITIES.create_text_input(sensor.get_event_name(),
@@ -396,6 +462,67 @@ window.TOONTALK.sensor_backside =
             var update_attributes = function () {
                 sensor.set_attributes(event_attribute_input.button.value.trim());
             };
+            var event_menu     = create_menu('toontalk-sensor-event-name-menu',
+                                             "Choose a common event instead of typing its name.",
+                                             "common events");
+            var attribute_menu = create_menu('toontalk-sensor-event-attribute-menu',
+                                             "Choose an attribute of this event to add to the ones the sensor gets.",
+                                             "add one");
+            var fill_attribute_menu = function () {
+                var attributes = attributes_of_event(event_name_input.button.value.trim());
+                while (attribute_menu.options.length > 1) {
+                    attribute_menu.remove(1);
+                }
+                attributes.forEach(function (attribute) {
+                    add_option(attribute_menu, attribute);
+                });
+                // nothing to offer for an event that isn't in the list of common ones
+                attribute_menu.style.display = attributes.length > 0 ? '' : 'none';
+            };
+            var event_chosen = function () {
+                var event_name = event_menu.value;
+                var attributes = attributes_of_event(event_name);
+                event_menu.value = '';
+                if (!event_name) {
+                    return;
+                }
+                event_name_input.button.value = event_name;
+                update_event_name();
+                if (!sensor.get_attributes().every(function (attribute) {
+                                                       return attributes.indexOf(attribute) >= 0;
+                                                   })) {
+                    // the attributes the sensor had don't suit this event so use its usual one
+                    event_attribute_input.button.value = attributes[0];
+                    update_attributes();
+                }
+                fill_attribute_menu();
+            };
+            var attribute_chosen = function () {
+                var attribute = attribute_menu.value;
+                var attributes = sensor.get_attributes().filter(function (attribute) {
+                                                                    return attribute !== "";
+                                                                });
+                attribute_menu.value = '';
+                if (!attribute || attributes.indexOf(attribute) >= 0) {
+                    return;
+                }
+                event_attribute_input.button.value = attributes.concat([attribute]).join(" ");
+                update_attributes();
+            };
+            common_events.forEach(function (group) {
+                var group_element = document.createElement('optgroup');
+                group_element.label = group.group;
+                group.events.forEach(function (event) {
+                    add_option(group_element, event.name);
+                });
+                event_menu.appendChild(group_element);
+            });
+            event_menu    .addEventListener('change', event_chosen);
+            attribute_menu.addEventListener('change', attribute_chosen);
+            // the menus go just after the text fields
+            event_name_input.button     .parentElement.appendChild(event_menu);
+            event_attribute_input.button.parentElement.appendChild(attribute_menu);
+            fill_attribute_menu();
             var advanced_settings_button = TT.backside.create_advanced_settings_button(backside, sensor);
             var activate_switch_clicked =
                 function (event) {
@@ -415,6 +542,7 @@ window.TOONTALK.sensor_backside =
             backside.add_advanced_settings = function () {
                 var $advanced_settings_table;
                 event_name_input.button     .addEventListener('change', update_event_name);
+                event_name_input.button     .addEventListener('change', fill_attribute_menu);
                 event_attribute_input.button.addEventListener('change', update_attributes);
                 activate_switch.button      .addEventListener('click', activate_switch_clicked);
                 generic_add_advanced_settings.call(backside, event_name_input.container, event_attribute_input.container);
