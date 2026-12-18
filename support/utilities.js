@@ -192,6 +192,8 @@ window.TOONTALK.UTILITIES =
         var client_y = utilities.get_mouse_or_first_touch_event_attribute("clientY", event);
         var bounding_rectangle, json, json_callback, json_div, widget_side, is_resource, held_listeners;
         $(".ui-tooltip").remove();
+        // so it is dragged at its usual size (issue #400)
+        TT.frontside.clear_hover_cues();
         // stop animating it if grabbed
         $(".ui-tooltip").removeClass("toontalk-side-animating");
         // was using text/plain but IE complained

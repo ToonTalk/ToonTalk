@@ -11,6 +11,111 @@ window.TOONTALK.frontside =
     "use strict";
     // following needed due to containment mouse enter of a container from its contents isn't triggered since it has already happened
     var widgets_entered_stack = [];
+    // While the mouse is over a widget these show what can be picked up (issue #400):
+    // whatever is on a nest shrinks to half size so the nest shows around it (and can be picked up there),
+    // a box with thin borders gets thicker ones that grow outwards (only the innermost box under the mouse -- see toontalk.css),
+    // and very small widgets grow.
+    // Touch screens have no hover so these are only for a mouse or pen.
+    var TINY_SIZE    = 16; // widgets narrower or shorter than this grow until they are at least GROWN_SIZE
+    var GROWN_SIZE   = 24;
+    var showing_nest_element, thickened_element, grown_element;
+    var frontside_element_of = function (element) {
+        // the frontside of the widget that element is part of (if not part of a backside)
+        while (element && !element.toontalk_widget_side) {
+            element = element.parentElement;
+        }
+        if (element && $(element).is(".toontalk-frontside")) {
+            return element;
+        }
+    };
+    var nest_to_show = function (widget) {
+        // if widget is a nest with something on it, or is what is on top of a nest, then returns the nest
+        var nest = widget.is_nest() ? widget : widget.get_parent_of_frontside();
+        var top_contents;
+        if (!nest || !nest.is_nest || !nest.is_nest() || !nest.has_contents()) {
+            return;
+        }
+        top_contents = nest.dereference();
+        if (top_contents.is_backside() || (widget !== nest && widget !== top_contents.get_widget())) {
+            return;
+        }
+        return nest;
+    };
+    var show_nest = function (nest_element) {
+        // the class is on the nest so that whatever leaves the nest (e.g. taken by a robot) is no longer shrunk
+        if (nest_element === showing_nest_element) {
+            return;
+        }
+        $(showing_nest_element).removeClass("toontalk-nest-showing");
+        showing_nest_element = nest_element;
+        $(showing_nest_element).addClass("toontalk-nest-showing");
+    };
+    var thicken_box_borders = function (box_element) {
+        if (box_element && !$(box_element).is(".toontalk-box-eighth-size-border, .toontalk-box-quarter-size-border")) {
+            // borders are already thick enough (or not displayed since the box is too small)
+            box_element = undefined;
+        }
+        if (box_element === thickened_element) {
+            return;
+        }
+        $(thickened_element).removeClass("toontalk-box-with-thick-borders");
+        thickened_element = box_element;
+        $(thickened_element).addClass("toontalk-box-with-thick-borders");
+    };
+    var grow_if_tiny = function (element) {
+        var rectangle, smaller;
+        if (element === grown_element) {
+            return;
+        }
+        if (grown_element) {
+            grown_element.style.scale = "";
+            grown_element = undefined;
+        }
+        if (!element) {
+            return;
+        }
+        rectangle = element.getBoundingClientRect();
+        smaller = Math.min(rectangle.width, rectangle.height);
+        if (smaller > 0 && smaller < TINY_SIZE) {
+            grown_element = element;
+            grown_element.style.scale = Math.min(3, GROWN_SIZE/smaller);
+        }
+    };
+    var update_hover_cues = function (target) {
+        var element = frontside_element_of(target);
+        var widget = element && element.toontalk_widget_side.get_widget();
+        var nest;
+        if (!widget ||
+            $(element).is(".toontalk-top-level-resource") ||
+            $(element).closest(".toontalk-conditions-contents").length > 0) {
+            // conditions on a robot's back can't be picked up
+            show_nest();
+            thicken_box_borders();
+            grow_if_tiny();
+            return;
+        }
+        nest = nest_to_show(widget);
+        show_nest(nest && nest.get_frontside_element());
+        thicken_box_borders($(element).closest(".toontalk-box").get(0));
+        if (widget.is_hole() || nest) {
+            grow_if_tiny();
+        } else {
+            grow_if_tiny(element);
+        }
+    };
+    document.addEventListener('pointerover', function (event) {
+        // nothing changes while a button is held down since the browser decides what is being dragged
+        // by what is under the place where the button was pressed when the drag begins
+        if (event.pointerType !== 'touch' && !event.buttons) {
+            update_hover_cues(event.target);
+        }
+    }, true);
+    document.addEventListener('pointerout', function (event) {
+        if (event.pointerType !== 'touch' && !event.buttons && !event.relatedTarget) {
+            // left the page
+            update_hover_cues();
+        }
+    }, true);
     return {
         create: function (widget) {
             // where widget is a ToonTalk widget such as a number or a box
@@ -141,6 +246,11 @@ window.TOONTALK.frontside =
 
         clear_selection_feedback_stack: function () {
             widgets_entered_stack = [];
+        },
+
+        clear_hover_cues: function () {
+            // e.g. when something is picked up it should be dragged at its usual size
+            update_hover_cues();
         }
 
     };
