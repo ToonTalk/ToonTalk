@@ -1,0 +1,7473 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<script src='../../../toontalk.js'></script>
+<link rel='icon' href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a52a2a'/%3E%3Cpath d='M32 32C25 21 9 21 9 32S25 43 32 32 39 21 55 32 39 43 32 32Z' fill='none' stroke='white' stroke-width='6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>How Big Is Infinity? Part 1: Pairing instead of counting</title>
+<style>
+body { font-family: Georgia, 'Times New Roman', serif; font-size: 18px; line-height: 1.5; color: #222; margin: 1em 2em 3em; }
+h1, h2, h3, p, ul, ol, details, .note, nav { max-width: 46em; }
+h1 { color: brown; margin-bottom: 0; }
+nav { font-family: sans-serif; font-size: 15px; margin: .5em 0 1.5em; }
+nav a, nav b { margin-right: 1em; white-space: nowrap; }
+.note { background: #fbf5e6; border-left: 4px solid brown; padding: .3em 1em; }
+details { margin: .5em 0; }
+summary { cursor: pointer; color: brown; }
+.toontalk-json { margin: 1em 0 1.5em; }
+</style>
+</head>
+<body>
+<h1>How Big Is Infinity?</h1>
+<nav><b>Part 1: Pairing instead of counting</b>
+<a href='how-big-is-infinity-2.html'>Part 2: All the fractions</a>
+<a href='how-big-is-infinity-3.html'>Part 3: Too many to count</a>
+<a href='how-big-is-infinity-4.html'>Part 4: Resort Infinity</a></nav>
+<h2>Part 1: Pairing instead of counting</h2>
+<p>How many counting numbers are there?
+1, 2, 3, 4, 5, &hellip; They never end, so there are infinitely many.
+How many even numbers are there?
+2, 4, 6, 8, &hellip; also never end, so there are infinitely many of them too.</p>
+<p>But are there <i>as many</i> even numbers as counting numbers?
+Only every other counting number is even, so there should be half as many.
+Then again, doubling any counting number gives an even number, so there should be just as many.
+Which is it?</p>
+<p>This essay explores questions like this one with machines you can run, take apart and change.
+It is based on activities that children aged 10 to 13 tried out with ToonTalk in England and Bulgaria
+from 2004 to 2006, in the WebLabs project.
+Part 1 is about pairing things up instead of counting them.
+Part 2 finds a way to list all the fractions, and Part 3 finds something that can't be listed.
+Part 4 puts the ideas to work in a holiday resort with infinitely many cottages.</p>
+<div class='note'>
+<p><b>How to use the work areas.</b>
+Click the green flag at the top right of a work area to start its machines, and the red stop sign to stop them.
+Reload the page to start again from the beginning.</p>
+<p>A box with robots on its back is a <b>machine</b>.
+Its robots are hidden, but you can see how it was programmed:
+click the box to open its back, and point at a robot to read what it was trained to do.
+While a machine's back is open you can watch its robots work.</p>
+<p>The machines pass numbers to each other with birds and <a href='../../manual/birds-nests.html'>nests</a>.
+A bird takes whatever she is given to her nest, and a machine with a copy of that nest gets it too.
+The long boxes with a nest in their first hole just show the newest things to arrive on that nest.
+A machine that starts a stream of numbers has a clock on its back that gives it a tick every half second,
+so that the numbers come slowly enough to watch.</p>
+</div>
+<h3>Two ways to make the even numbers</h3>
+<p><b>Add 1</b> counts: it gives its bird 1, then 2, then 3, and so on, for as long as it runs.
+The <b>Doubler</b> doubles every number it gets.
+<b>Split</b> takes turns: it gives one number to bird A, the next to bird B, the next to A again, and so on.
+So the Doubler and B both end up with the even numbers.</p>
+<div class='toontalk-json' translate='no'>
+This will be replaced by a work area.
+<div style='display:none;'>{
+ "semantic": {
+  "type": "top_level",
+  "backside_widgets": [
+   {
+    "widget": {
+     "semantic": {
+      "type": "element",
+      "html": "%3Cb%3EAdd%201%3C%2Fb%3E",
+      "attributes": [],
+      "attribute_values": []
+     },
+     "view": {
+      "frontside_left": 10,
+      "frontside_top": 32
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 3,
+      "contents": [
+       {
+        "semantic": {
+         "type": "number",
+         "operator": "+",
+         "numerator": "1",
+         "denominator": "1",
+         "format": "improper_fraction"
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "number",
+         "operator": "+",
+         "numerator": "1",
+         "denominator": "1",
+         "format": "improper_fraction"
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "bird",
+         "nest": {
+          "shared_widget_index": 0
+         }
+        },
+        "view": {},
+        "version": 1
+       }
+      ],
+      "horizontal": true,
+      "name": "next;change;bird;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 3,
+            "contents": [
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "remove",
+             "path": {
+              "type": "path.to_backside_widget_of_context",
+              "backside_index": 0,
+              "type_name": "nest",
+              "removing_widget": true
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up a copy of",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up a copy of",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0
+              }
+             }
+            }
+           ]
+          },
+          "name": "Add 1",
+          "backside_conditions": [
+           {
+            "semantic": {
+             "type": "number",
+             "operator": "+",
+             "numerator": "1",
+             "denominator": "1",
+             "format": "improper_fraction",
+             "erased": true
+            },
+            "view": {},
+            "version": 1
+           }
+          ]
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       },
+       {
+        "widget": {
+         "semantic": {
+          "type": "box",
+          "size": 4,
+          "contents": [
+           {
+            "shared_widget_index": 7
+           },
+           {
+            "semantic": {
+             "type": "bird",
+             "nest": {
+              "semantic": {
+               "type": "function_nest",
+               "function_type": "number",
+               "function_name": "delay"
+              },
+              "view": {},
+              "version": 1
+             }
+            },
+            "view": {},
+            "version": 1
+           },
+           {
+            "semantic": {
+             "type": "box",
+             "size": 2,
+             "contents": [
+              {
+               "semantic": {
+                "type": "bird",
+                "nest": {
+                 "shared_widget_index": 7
+                }
+               },
+               "view": {},
+               "version": 1
+              },
+              {
+               "semantic": {
+                "type": "number",
+                "operator": "+",
+                "numerator": "1",
+                "denominator": "2",
+                "format": "improper_fraction"
+               },
+               "view": {},
+               "version": 1
+              }
+             ],
+             "horizontal": true,
+             "name": "bird;seconds;"
+            },
+            "view": {},
+            "version": 1
+           },
+           {
+            "semantic": {
+             "type": "bird",
+             "nest": {
+              "shared_widget_index": 6
+             }
+            },
+            "view": {},
+            "version": 1
+           }
+          ],
+          "horizontal": true,
+          "name": "tock;clock;wait;tick;",
+          "backside_widgets": [
+           {
+            "widget": {
+             "semantic": {
+              "type": "robot",
+              "speed": 1,
+              "frontside_conditions": {
+               "semantic": {
+                "type": "box",
+                "size": 4,
+                "contents": [
+                 {
+                  "semantic": {
+                   "type": "number",
+                   "operator": "+",
+                   "numerator": "1",
+                   "denominator": "1",
+                   "format": "improper_fraction",
+                   "erased": true
+                  },
+                  "view": {},
+                  "version": 1
+                 },
+                 null,
+                 null,
+                 null
+                ],
+                "horizontal": true
+               },
+               "view": {},
+               "version": 1
+              },
+              "body": {
+               "type": "body",
+               "steps": [
+                {
+                 "type": "robot_action",
+                 "action_name": "remove",
+                 "path": {
+                  "type": "path.to_entire_context",
+                  "next_path": {
+                   "type": "box_path",
+                   "index": 0,
+                   "removing_widget": true
+                  }
+                 }
+                },
+                {
+                 "type": "robot_action",
+                 "action_name": "pick up",
+                 "path": {
+                  "type": "path.to_resource",
+                  "resource": {
+                   "type": "number",
+                   "operator": "+",
+                   "numerator": "1",
+                   "denominator": "1",
+                   "format": "improper_fraction"
+                  }
+                 }
+                },
+                {
+                 "type": "robot_action",
+                 "action_name": "drop it on",
+                 "path": {
+                  "type": "path.to_entire_context",
+                  "next_path": {
+                   "type": "box_path",
+                   "index": 3
+                  }
+                 }
+                },
+                {
+                 "type": "robot_action",
+                 "action_name": "pick up a copy of",
+                 "path": {
+                  "type": "path.to_entire_context",
+                  "next_path": {
+                   "type": "box_path",
+                   "index": 2
+                  }
+                 }
+                },
+                {
+                 "type": "robot_action",
+                 "action_name": "drop it on",
+                 "path": {
+                  "type": "path.to_entire_context",
+                  "next_path": {
+                   "type": "box_path",
+                   "index": 1
+                  }
+                 }
+                }
+               ]
+              },
+              "name": "Clock"
+             },
+             "view": {
+              "frontside_width": 66,
+              "frontside_height": 110,
+              "frontside_left": 20,
+              "frontside_top": 125
+             },
+             "version": 1
+            }
+           }
+          ]
+         },
+         "view": {
+          "backside_geometry": {
+           "x_scale": 1,
+           "y_scale": 1,
+           "original_width": 460,
+           "original_height": 270,
+           "grown": true
+          },
+          "frontside_width": 296,
+          "frontside_height": 68,
+          "frontside_left": 120,
+          "frontside_top": 265
+         },
+         "version": 1
+        }
+       },
+       {
+        "widget": {
+         "shared_widget_index": 6
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 380,
+       "grown": true
+      },
+      "frontside_width": 210,
+      "frontside_height": 68,
+      "frontside_left": 150,
+      "frontside_top": 10
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 5,
+      "contents": [
+       {
+        "shared_widget_index": 0
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       }
+      ],
+      "horizontal": true,
+      "name": "arriving;;;;;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 5,
+            "contents": [
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null,
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "remove",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4
+              }
+             }
+            }
+           ]
+          },
+          "name": "Show the newest"
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 270,
+       "grown": true
+      },
+      "frontside_width": 370,
+      "frontside_height": 68,
+      "frontside_left": 560,
+      "frontside_top": 10
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "element",
+      "html": "%3Cb%3EDoubler%3C%2Fb%3E",
+      "attributes": [],
+      "attribute_values": []
+     },
+     "view": {
+      "frontside_left": 10,
+      "frontside_top": 144
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 4,
+      "contents": [
+       {
+        "shared_widget_index": 1
+       },
+       {
+        "semantic": {
+         "type": "number",
+         "operator": "*",
+         "numerator": "2",
+         "denominator": "1",
+         "format": "improper_fraction"
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "bird",
+         "nest": {
+          "shared_widget_index": 3
+         }
+        },
+        "view": {},
+        "version": 1
+       },
+       null
+      ],
+      "horizontal": true,
+      "name": "in;do;out;;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 4,
+            "contents": [
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up a copy of",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            }
+           ]
+          },
+          "name": "Doubler"
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 270,
+       "grown": true
+      },
+      "frontside_width": 296,
+      "frontside_height": 68,
+      "frontside_left": 150,
+      "frontside_top": 122
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 5,
+      "contents": [
+       {
+        "shared_widget_index": 3
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       }
+      ],
+      "horizontal": true,
+      "name": "arriving;;;;;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 5,
+            "contents": [
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null,
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "remove",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4
+              }
+             }
+            }
+           ]
+          },
+          "name": "Show the newest"
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 270,
+       "grown": true
+      },
+      "frontside_width": 370,
+      "frontside_height": 68,
+      "frontside_left": 560,
+      "frontside_top": 122
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "element",
+      "html": "%3Cb%3ESplit%3C%2Fb%3E",
+      "attributes": [],
+      "attribute_values": []
+     },
+     "view": {
+      "frontside_left": 10,
+      "frontside_top": 256
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 4,
+      "contents": [
+       {
+        "shared_widget_index": 2
+       },
+       {
+        "semantic": {
+         "type": "bird",
+         "nest": {
+          "shared_widget_index": 4
+         }
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "bird",
+         "nest": {
+          "shared_widget_index": 5
+         }
+        },
+        "view": {},
+        "version": 1
+       },
+       null
+      ],
+      "horizontal": true,
+      "name": "in;A;B;;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 4,
+            "contents": [
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            }
+           ]
+          },
+          "name": "Split"
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 270,
+       "grown": true
+      },
+      "frontside_width": 296,
+      "frontside_height": 68,
+      "frontside_left": 150,
+      "frontside_top": 234
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 5,
+      "contents": [
+       {
+        "shared_widget_index": 4
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       }
+      ],
+      "horizontal": true,
+      "name": "arriving;;;;;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 5,
+            "contents": [
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null,
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "remove",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4
+              }
+             }
+            }
+           ]
+          },
+          "name": "Show the newest"
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 270,
+       "grown": true
+      },
+      "frontside_width": 370,
+      "frontside_height": 68,
+      "frontside_left": 560,
+      "frontside_top": 234
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 5,
+      "contents": [
+       {
+        "shared_widget_index": 5
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       }
+      ],
+      "horizontal": true,
+      "name": "arriving;;;;;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 5,
+            "contents": [
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null,
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "remove",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4
+              }
+             }
+            }
+           ]
+          },
+          "name": "Show the newest"
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 270,
+       "grown": true
+      },
+      "frontside_width": 370,
+      "frontside_height": 68,
+      "frontside_left": 560,
+      "frontside_top": 346
+     },
+     "version": 1
+    }
+   }
+  ]
+ },
+ "view": {
+  "background_color": "rgba(245, 240, 240, 0.941176)",
+  "frontside_width": 0,
+  "frontside_height": 0,
+  "backside_width": 960,
+  "backside_height": 468,
+  "backside_geometry": {
+   "x_scale": 1,
+   "y_scale": 1,
+   "original_width": 960,
+   "original_height": 468
+  },
+  "backside": true
+ },
+ "version": 1,
+ "shared_widgets": [
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_1",
+    "name": "counting numbers"
+   },
+   "view": {},
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_1",
+    "original_nest": {
+     "shared_widget_index": 0
+    },
+    "name": "counting numbers"
+   },
+   "view": {},
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_1",
+    "original_nest": {
+     "shared_widget_index": 0
+    },
+    "name": "counting numbers"
+   },
+   "view": {},
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_4",
+    "name": "doubled"
+   },
+   "view": {},
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_5",
+    "name": "A"
+   },
+   "view": {},
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_6",
+    "name": "B"
+   },
+   "view": {},
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_7",
+    "name": "tick"
+   },
+   "view": {
+    "frontside_left": 20,
+    "frontside_top": 275
+   },
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [
+     {
+      "widget": {
+       "semantic": {
+        "type": "number",
+        "operator": "+",
+        "numerator": "0",
+        "denominator": "1",
+        "format": "improper_fraction"
+       },
+       "view": {},
+       "version": 1
+      }
+     }
+    ],
+    "guid": "toontalk_id_essay404_8",
+    "name": "tock"
+   },
+   "view": {},
+   "version": 1
+  }
+ ]
+}</div></div>
+
+<p>Watch the Doubler and B.
+They make the same numbers, but the Doubler makes them twice as fast:
+when Add 1 has counted to 10, the Doubler has made every even number up to 20, while B has only the ones up to 10.
+The Doubler turns each counting number into one even number.
+Split uses up two counting numbers for each even number, and the other one (an odd number) goes to A.</p>
+<p>For collections that stop, like the numbers from 1 to 10, it is easy to say which is bigger:
+there are 10 numbers and only 5 of them are even.
+For collections that never stop, both ways of looking at it seem right.</p>
+<h3>Dancing in pairs</h3>
+<p>Imagine a dance where everyone has to have a partner.
+If every boy dances with a girl and no one is left out, there are as many boys as girls,
+and you didn't have to count anyone to find that out.
+Pairing things up is how you can tell that two collections are the same size, even when they never end.
+Mathematicians call such a pairing a <i>one-to-one correspondence</i>.</p>
+<p>The <b>Match Maker</b> pairs whatever arrives on its nest with a counting number:
+the first thing to arrive dances with 1, the second with 2, and so on.
+Here it pairs the counting numbers with the even numbers, and then with the square numbers
+(1&nbsp;&times;&nbsp;1, 2&nbsp;&times;&nbsp;2, 3&nbsp;&times;&nbsp;3, &hellip;),
+which <b>Squares</b> makes by adding the odd numbers one after another: 1, 1+3, 1+3+5, &hellip;</p>
+<div class='toontalk-json' translate='no'>
+This will be replaced by a work area.
+<div style='display:none;'>{
+ "semantic": {
+  "type": "top_level",
+  "backside_widgets": [
+   {
+    "widget": {
+     "semantic": {
+      "type": "element",
+      "html": "%3Cb%3EAdd%201%3C%2Fb%3E",
+      "attributes": [],
+      "attribute_values": []
+     },
+     "view": {
+      "frontside_left": 10,
+      "frontside_top": 32
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 3,
+      "contents": [
+       {
+        "semantic": {
+         "type": "number",
+         "operator": "+",
+         "numerator": "1",
+         "denominator": "1",
+         "format": "improper_fraction"
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "number",
+         "operator": "+",
+         "numerator": "1",
+         "denominator": "1",
+         "format": "improper_fraction"
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "bird",
+         "nest": {
+          "shared_widget_index": 0
+         }
+        },
+        "view": {},
+        "version": 1
+       }
+      ],
+      "horizontal": true,
+      "name": "next;change;bird;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 3,
+            "contents": [
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "remove",
+             "path": {
+              "type": "path.to_backside_widget_of_context",
+              "backside_index": 0,
+              "type_name": "nest",
+              "removing_widget": true
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up a copy of",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up a copy of",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0
+              }
+             }
+            }
+           ]
+          },
+          "name": "Add 1",
+          "backside_conditions": [
+           {
+            "semantic": {
+             "type": "number",
+             "operator": "+",
+             "numerator": "1",
+             "denominator": "1",
+             "format": "improper_fraction",
+             "erased": true
+            },
+            "view": {},
+            "version": 1
+           }
+          ]
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       },
+       {
+        "widget": {
+         "semantic": {
+          "type": "box",
+          "size": 4,
+          "contents": [
+           {
+            "shared_widget_index": 6
+           },
+           {
+            "semantic": {
+             "type": "bird",
+             "nest": {
+              "semantic": {
+               "type": "function_nest",
+               "function_type": "number",
+               "function_name": "delay"
+              },
+              "view": {},
+              "version": 1
+             }
+            },
+            "view": {},
+            "version": 1
+           },
+           {
+            "semantic": {
+             "type": "box",
+             "size": 2,
+             "contents": [
+              {
+               "semantic": {
+                "type": "bird",
+                "nest": {
+                 "shared_widget_index": 6
+                }
+               },
+               "view": {},
+               "version": 1
+              },
+              {
+               "semantic": {
+                "type": "number",
+                "operator": "+",
+                "numerator": "1",
+                "denominator": "2",
+                "format": "improper_fraction"
+               },
+               "view": {},
+               "version": 1
+              }
+             ],
+             "horizontal": true,
+             "name": "bird;seconds;"
+            },
+            "view": {},
+            "version": 1
+           },
+           {
+            "semantic": {
+             "type": "bird",
+             "nest": {
+              "shared_widget_index": 5
+             }
+            },
+            "view": {},
+            "version": 1
+           }
+          ],
+          "horizontal": true,
+          "name": "tock;clock;wait;tick;",
+          "backside_widgets": [
+           {
+            "widget": {
+             "semantic": {
+              "type": "robot",
+              "speed": 1,
+              "frontside_conditions": {
+               "semantic": {
+                "type": "box",
+                "size": 4,
+                "contents": [
+                 {
+                  "semantic": {
+                   "type": "number",
+                   "operator": "+",
+                   "numerator": "1",
+                   "denominator": "1",
+                   "format": "improper_fraction",
+                   "erased": true
+                  },
+                  "view": {},
+                  "version": 1
+                 },
+                 null,
+                 null,
+                 null
+                ],
+                "horizontal": true
+               },
+               "view": {},
+               "version": 1
+              },
+              "body": {
+               "type": "body",
+               "steps": [
+                {
+                 "type": "robot_action",
+                 "action_name": "remove",
+                 "path": {
+                  "type": "path.to_entire_context",
+                  "next_path": {
+                   "type": "box_path",
+                   "index": 0,
+                   "removing_widget": true
+                  }
+                 }
+                },
+                {
+                 "type": "robot_action",
+                 "action_name": "pick up",
+                 "path": {
+                  "type": "path.to_resource",
+                  "resource": {
+                   "type": "number",
+                   "operator": "+",
+                   "numerator": "1",
+                   "denominator": "1",
+                   "format": "improper_fraction"
+                  }
+                 }
+                },
+                {
+                 "type": "robot_action",
+                 "action_name": "drop it on",
+                 "path": {
+                  "type": "path.to_entire_context",
+                  "next_path": {
+                   "type": "box_path",
+                   "index": 3
+                  }
+                 }
+                },
+                {
+                 "type": "robot_action",
+                 "action_name": "pick up a copy of",
+                 "path": {
+                  "type": "path.to_entire_context",
+                  "next_path": {
+                   "type": "box_path",
+                   "index": 2
+                  }
+                 }
+                },
+                {
+                 "type": "robot_action",
+                 "action_name": "drop it on",
+                 "path": {
+                  "type": "path.to_entire_context",
+                  "next_path": {
+                   "type": "box_path",
+                   "index": 1
+                  }
+                 }
+                }
+               ]
+              },
+              "name": "Clock"
+             },
+             "view": {
+              "frontside_width": 66,
+              "frontside_height": 110,
+              "frontside_left": 20,
+              "frontside_top": 125
+             },
+             "version": 1
+            }
+           }
+          ]
+         },
+         "view": {
+          "backside_geometry": {
+           "x_scale": 1,
+           "y_scale": 1,
+           "original_width": 460,
+           "original_height": 270,
+           "grown": true
+          },
+          "frontside_width": 296,
+          "frontside_height": 68,
+          "frontside_left": 120,
+          "frontside_top": 265
+         },
+         "version": 1
+        }
+       },
+       {
+        "widget": {
+         "shared_widget_index": 5
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 380,
+       "grown": true
+      },
+      "frontside_width": 210,
+      "frontside_height": 68,
+      "frontside_left": 150,
+      "frontside_top": 10
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "element",
+      "html": "%3Cb%3EDoubler%3C%2Fb%3E",
+      "attributes": [],
+      "attribute_values": []
+     },
+     "view": {
+      "frontside_left": 10,
+      "frontside_top": 144
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 4,
+      "contents": [
+       {
+        "shared_widget_index": 0
+       },
+       {
+        "semantic": {
+         "type": "number",
+         "operator": "*",
+         "numerator": "2",
+         "denominator": "1",
+         "format": "improper_fraction"
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "bird",
+         "nest": {
+          "shared_widget_index": 1
+         }
+        },
+        "view": {},
+        "version": 1
+       },
+       null
+      ],
+      "horizontal": true,
+      "name": "in;do;out;;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 4,
+            "contents": [
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up a copy of",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            }
+           ]
+          },
+          "name": "Doubler"
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 270,
+       "grown": true
+      },
+      "frontside_width": 296,
+      "frontside_height": 68,
+      "frontside_left": 150,
+      "frontside_top": 122
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "element",
+      "html": "%3Cb%3EMatch%20Maker%3C%2Fb%3E",
+      "attributes": [],
+      "attribute_values": []
+     },
+     "view": {
+      "frontside_left": 10,
+      "frontside_top": 256
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 5,
+      "contents": [
+       {
+        "shared_widget_index": 1
+       },
+       {
+        "semantic": {
+         "type": "number",
+         "operator": "+",
+         "numerator": "1",
+         "denominator": "1",
+         "format": "improper_fraction"
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "bird",
+         "nest": {
+          "shared_widget_index": 2
+         }
+        },
+        "view": {},
+        "version": 1
+       },
+       null,
+       {
+        "semantic": {
+         "type": "box",
+         "size": 2,
+         "contents": [
+          null,
+          null
+         ],
+         "horizontal": true
+        },
+        "view": {},
+        "version": 1
+       }
+      ],
+      "horizontal": true,
+      "name": "in;count;dances;;pair;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 5,
+            "contents": [
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "pick up a copy of",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up a copy of",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "next": {
+                "type": "box_path",
+                "index": 0
+               },
+               "next_path": {
+                "type": "box_path",
+                "index": 0
+               }
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "next": {
+                "type": "box_path",
+                "index": 1
+               },
+               "next_path": {
+                "type": "box_path",
+                "index": 1
+               }
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_resource",
+              "resource": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction"
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            }
+           ]
+          },
+          "name": "Match Maker"
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 270,
+       "grown": true
+      },
+      "frontside_width": 370,
+      "frontside_height": 68,
+      "frontside_left": 150,
+      "frontside_top": 234
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 7,
+      "contents": [
+       {
+        "shared_widget_index": 2
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       }
+      ],
+      "horizontal": true,
+      "name": "arriving;;;;;;;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 7,
+            "contents": [
+             {
+              "semantic": {
+               "type": "box",
+               "size": 2,
+               "contents": [
+                null,
+                null
+               ],
+               "horizontal": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null,
+             null,
+             null,
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "remove",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 5,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 6,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 5
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 6
+              }
+             }
+            }
+           ]
+          },
+          "name": "Show the newest"
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 270,
+       "grown": true
+      },
+      "frontside_width": 770,
+      "frontside_height": 68,
+      "frontside_left": 150,
+      "frontside_top": 346
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "element",
+      "html": "%3Cb%3ESquares%3C%2Fb%3E",
+      "attributes": [],
+      "attribute_values": []
+     },
+     "view": {
+      "frontside_left": 10,
+      "frontside_top": 500
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 3,
+      "contents": [
+       {
+        "semantic": {
+         "type": "number",
+         "operator": "+",
+         "numerator": "0",
+         "denominator": "1",
+         "format": "improper_fraction"
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "number",
+         "operator": "+",
+         "numerator": "1",
+         "denominator": "1",
+         "format": "improper_fraction"
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "bird",
+         "nest": {
+          "shared_widget_index": 3
+         }
+        },
+        "view": {},
+        "version": 1
+       }
+      ],
+      "horizontal": true,
+      "name": "square;odd;bird;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 3,
+            "contents": [
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "remove",
+             "path": {
+              "type": "path.to_backside_widget_of_context",
+              "backside_index": 0,
+              "type_name": "nest",
+              "removing_widget": true
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up a copy of",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_resource",
+              "resource": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "2",
+               "denominator": "1",
+               "format": "improper_fraction"
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up a copy of",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            }
+           ]
+          },
+          "name": "Squares",
+          "backside_conditions": [
+           {
+            "semantic": {
+             "type": "number",
+             "operator": "+",
+             "numerator": "1",
+             "denominator": "1",
+             "format": "improper_fraction",
+             "erased": true
+            },
+            "view": {},
+            "version": 1
+           }
+          ]
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       },
+       {
+        "widget": {
+         "semantic": {
+          "type": "box",
+          "size": 4,
+          "contents": [
+           {
+            "shared_widget_index": 8
+           },
+           {
+            "semantic": {
+             "type": "bird",
+             "nest": {
+              "semantic": {
+               "type": "function_nest",
+               "function_type": "number",
+               "function_name": "delay"
+              },
+              "view": {},
+              "version": 1
+             }
+            },
+            "view": {},
+            "version": 1
+           },
+           {
+            "semantic": {
+             "type": "box",
+             "size": 2,
+             "contents": [
+              {
+               "semantic": {
+                "type": "bird",
+                "nest": {
+                 "shared_widget_index": 8
+                }
+               },
+               "view": {},
+               "version": 1
+              },
+              {
+               "semantic": {
+                "type": "number",
+                "operator": "+",
+                "numerator": "1",
+                "denominator": "2",
+                "format": "improper_fraction"
+               },
+               "view": {},
+               "version": 1
+              }
+             ],
+             "horizontal": true,
+             "name": "bird;seconds;"
+            },
+            "view": {},
+            "version": 1
+           },
+           {
+            "semantic": {
+             "type": "bird",
+             "nest": {
+              "shared_widget_index": 7
+             }
+            },
+            "view": {},
+            "version": 1
+           }
+          ],
+          "horizontal": true,
+          "name": "tock;clock;wait;tick;",
+          "backside_widgets": [
+           {
+            "widget": {
+             "semantic": {
+              "type": "robot",
+              "speed": 1,
+              "frontside_conditions": {
+               "semantic": {
+                "type": "box",
+                "size": 4,
+                "contents": [
+                 {
+                  "semantic": {
+                   "type": "number",
+                   "operator": "+",
+                   "numerator": "1",
+                   "denominator": "1",
+                   "format": "improper_fraction",
+                   "erased": true
+                  },
+                  "view": {},
+                  "version": 1
+                 },
+                 null,
+                 null,
+                 null
+                ],
+                "horizontal": true
+               },
+               "view": {},
+               "version": 1
+              },
+              "body": {
+               "type": "body",
+               "steps": [
+                {
+                 "type": "robot_action",
+                 "action_name": "remove",
+                 "path": {
+                  "type": "path.to_entire_context",
+                  "next_path": {
+                   "type": "box_path",
+                   "index": 0,
+                   "removing_widget": true
+                  }
+                 }
+                },
+                {
+                 "type": "robot_action",
+                 "action_name": "pick up",
+                 "path": {
+                  "type": "path.to_resource",
+                  "resource": {
+                   "type": "number",
+                   "operator": "+",
+                   "numerator": "1",
+                   "denominator": "1",
+                   "format": "improper_fraction"
+                  }
+                 }
+                },
+                {
+                 "type": "robot_action",
+                 "action_name": "drop it on",
+                 "path": {
+                  "type": "path.to_entire_context",
+                  "next_path": {
+                   "type": "box_path",
+                   "index": 3
+                  }
+                 }
+                },
+                {
+                 "type": "robot_action",
+                 "action_name": "pick up a copy of",
+                 "path": {
+                  "type": "path.to_entire_context",
+                  "next_path": {
+                   "type": "box_path",
+                   "index": 2
+                  }
+                 }
+                },
+                {
+                 "type": "robot_action",
+                 "action_name": "drop it on",
+                 "path": {
+                  "type": "path.to_entire_context",
+                  "next_path": {
+                   "type": "box_path",
+                   "index": 1
+                  }
+                 }
+                }
+               ]
+              },
+              "name": "Clock"
+             },
+             "view": {
+              "frontside_width": 66,
+              "frontside_height": 110,
+              "frontside_left": 20,
+              "frontside_top": 125
+             },
+             "version": 1
+            }
+           }
+          ]
+         },
+         "view": {
+          "backside_geometry": {
+           "x_scale": 1,
+           "y_scale": 1,
+           "original_width": 460,
+           "original_height": 270,
+           "grown": true
+          },
+          "frontside_width": 296,
+          "frontside_height": 68,
+          "frontside_left": 120,
+          "frontside_top": 265
+         },
+         "version": 1
+        }
+       },
+       {
+        "widget": {
+         "shared_widget_index": 7
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 380,
+       "grown": true
+      },
+      "frontside_width": 210,
+      "frontside_height": 68,
+      "frontside_left": 150,
+      "frontside_top": 478
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "element",
+      "html": "%3Cb%3EMatch%20Maker%3C%2Fb%3E",
+      "attributes": [],
+      "attribute_values": []
+     },
+     "view": {
+      "frontside_left": 10,
+      "frontside_top": 612
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 5,
+      "contents": [
+       {
+        "shared_widget_index": 3
+       },
+       {
+        "semantic": {
+         "type": "number",
+         "operator": "+",
+         "numerator": "1",
+         "denominator": "1",
+         "format": "improper_fraction"
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "bird",
+         "nest": {
+          "shared_widget_index": 4
+         }
+        },
+        "view": {},
+        "version": 1
+       },
+       null,
+       {
+        "semantic": {
+         "type": "box",
+         "size": 2,
+         "contents": [
+          null,
+          null
+         ],
+         "horizontal": true
+        },
+        "view": {},
+        "version": 1
+       }
+      ],
+      "horizontal": true,
+      "name": "in;count;dances;;pair;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 5,
+            "contents": [
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "pick up a copy of",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up a copy of",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "next": {
+                "type": "box_path",
+                "index": 0
+               },
+               "next_path": {
+                "type": "box_path",
+                "index": 0
+               }
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "next": {
+                "type": "box_path",
+                "index": 1
+               },
+               "next_path": {
+                "type": "box_path",
+                "index": 1
+               }
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_resource",
+              "resource": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction"
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            }
+           ]
+          },
+          "name": "Match Maker"
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 270,
+       "grown": true
+      },
+      "frontside_width": 370,
+      "frontside_height": 68,
+      "frontside_left": 150,
+      "frontside_top": 590
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 7,
+      "contents": [
+       {
+        "shared_widget_index": 4
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       }
+      ],
+      "horizontal": true,
+      "name": "arriving;;;;;;;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 7,
+            "contents": [
+             {
+              "semantic": {
+               "type": "box",
+               "size": 2,
+               "contents": [
+                null,
+                null
+               ],
+               "horizontal": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null,
+             null,
+             null,
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "remove",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 5,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 6,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 5
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 6
+              }
+             }
+            }
+           ]
+          },
+          "name": "Show the newest"
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 270,
+       "grown": true
+      },
+      "frontside_width": 770,
+      "frontside_height": 68,
+      "frontside_left": 150,
+      "frontside_top": 702
+     },
+     "version": 1
+    }
+   }
+  ]
+ },
+ "view": {
+  "background_color": "rgba(245, 240, 240, 0.941176)",
+  "frontside_width": 0,
+  "frontside_height": 0,
+  "backside_width": 960,
+  "backside_height": 824,
+  "backside_geometry": {
+   "x_scale": 1,
+   "y_scale": 1,
+   "original_width": 960,
+   "original_height": 824
+  },
+  "backside": true
+ },
+ "version": 1,
+ "shared_widgets": [
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_9",
+    "name": "counting numbers"
+   },
+   "view": {},
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_10",
+    "name": "doubled"
+   },
+   "view": {},
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_11",
+    "name": "dances"
+   },
+   "view": {},
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_12",
+    "name": "squares"
+   },
+   "view": {},
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_13",
+    "name": "dances"
+   },
+   "view": {},
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_14",
+    "name": "tick"
+   },
+   "view": {
+    "frontside_left": 20,
+    "frontside_top": 275
+   },
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [
+     {
+      "widget": {
+       "semantic": {
+        "type": "number",
+        "operator": "+",
+        "numerator": "0",
+        "denominator": "1",
+        "format": "improper_fraction"
+       },
+       "view": {},
+       "version": 1
+      }
+     }
+    ],
+    "guid": "toontalk_id_essay404_15",
+    "name": "tock"
+   },
+   "view": {},
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_16",
+    "name": "tick"
+   },
+   "view": {
+    "frontside_left": 20,
+    "frontside_top": 275
+   },
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [
+     {
+      "widget": {
+       "semantic": {
+        "type": "number",
+        "operator": "+",
+        "numerator": "0",
+        "denominator": "1",
+        "format": "improper_fraction"
+       },
+       "view": {},
+       "version": 1
+      }
+     }
+    ],
+    "guid": "toontalk_id_essay404_17",
+    "name": "tock"
+   },
+   "view": {},
+   "version": 1
+  }
+ ]
+}</div></div>
+
+<p>No even number is left without a partner, and no counting number either.
+Which counting number dances with 100? With 1,000,000?</p>
+<p>The puzzle is very old.
+In the 9th century Thabit ibn Qurra argued that the even numbers and the odd numbers are each infinite
+and that each is half of all the numbers, so one infinity can be bigger than another.
+In 1638 Galileo pointed out that every counting number has a square, so there seem to be as many squares as numbers,
+yet the squares get rarer and rarer as the numbers grow.
+He decided that &ldquo;more&rdquo;, &ldquo;fewer&rdquo; and &ldquo;as many&rdquo; just don't work for infinite collections.
+More than 200 years later Georg Cantor took the other way out:
+he decided that pairing is what &ldquo;the same size&rdquo; means, even when that leads to surprises.
+A collection that can be paired with the counting numbers is called <i>countable</i>.</p>
+<h3>All the integers</h3>
+<p>The integers are the counting numbers, zero and the negative numbers:
+&hellip;, &minus;3, &minus;2, &minus;1, 0, 1, 2, 3, &hellip;
+They go on forever in both directions, so there is no first one to start a list with.
+Can they be paired with the counting numbers?</p>
+<p>The <b>Negator</b> multiplies each number by &minus;1.
+<b>Merge</b> takes turns: one number from its first nest, then one from its second, back and forth.
+(Open its back to see how: after taking a number it swaps its two nests.)
+Its bird's nest starts with 0 already on it.</p>
+<div class='toontalk-json' translate='no'>
+This will be replaced by a work area.
+<div style='display:none;'>{
+ "semantic": {
+  "type": "top_level",
+  "backside_widgets": [
+   {
+    "widget": {
+     "semantic": {
+      "type": "element",
+      "html": "%3Cb%3EAdd%201%3C%2Fb%3E",
+      "attributes": [],
+      "attribute_values": []
+     },
+     "view": {
+      "frontside_left": 10,
+      "frontside_top": 32
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 3,
+      "contents": [
+       {
+        "semantic": {
+         "type": "number",
+         "operator": "+",
+         "numerator": "1",
+         "denominator": "1",
+         "format": "improper_fraction"
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "number",
+         "operator": "+",
+         "numerator": "1",
+         "denominator": "1",
+         "format": "improper_fraction"
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "bird",
+         "nest": {
+          "shared_widget_index": 0
+         }
+        },
+        "view": {},
+        "version": 1
+       }
+      ],
+      "horizontal": true,
+      "name": "next;change;bird;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 3,
+            "contents": [
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "remove",
+             "path": {
+              "type": "path.to_backside_widget_of_context",
+              "backside_index": 0,
+              "type_name": "nest",
+              "removing_widget": true
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up a copy of",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up a copy of",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0
+              }
+             }
+            }
+           ]
+          },
+          "name": "Add 1",
+          "backside_conditions": [
+           {
+            "semantic": {
+             "type": "number",
+             "operator": "+",
+             "numerator": "1",
+             "denominator": "1",
+             "format": "improper_fraction",
+             "erased": true
+            },
+            "view": {},
+            "version": 1
+           }
+          ]
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       },
+       {
+        "widget": {
+         "semantic": {
+          "type": "box",
+          "size": 4,
+          "contents": [
+           {
+            "shared_widget_index": 7
+           },
+           {
+            "semantic": {
+             "type": "bird",
+             "nest": {
+              "semantic": {
+               "type": "function_nest",
+               "function_type": "number",
+               "function_name": "delay"
+              },
+              "view": {},
+              "version": 1
+             }
+            },
+            "view": {},
+            "version": 1
+           },
+           {
+            "semantic": {
+             "type": "box",
+             "size": 2,
+             "contents": [
+              {
+               "semantic": {
+                "type": "bird",
+                "nest": {
+                 "shared_widget_index": 7
+                }
+               },
+               "view": {},
+               "version": 1
+              },
+              {
+               "semantic": {
+                "type": "number",
+                "operator": "+",
+                "numerator": "1",
+                "denominator": "2",
+                "format": "improper_fraction"
+               },
+               "view": {},
+               "version": 1
+              }
+             ],
+             "horizontal": true,
+             "name": "bird;seconds;"
+            },
+            "view": {},
+            "version": 1
+           },
+           {
+            "semantic": {
+             "type": "bird",
+             "nest": {
+              "shared_widget_index": 6
+             }
+            },
+            "view": {},
+            "version": 1
+           }
+          ],
+          "horizontal": true,
+          "name": "tock;clock;wait;tick;",
+          "backside_widgets": [
+           {
+            "widget": {
+             "semantic": {
+              "type": "robot",
+              "speed": 1,
+              "frontside_conditions": {
+               "semantic": {
+                "type": "box",
+                "size": 4,
+                "contents": [
+                 {
+                  "semantic": {
+                   "type": "number",
+                   "operator": "+",
+                   "numerator": "1",
+                   "denominator": "1",
+                   "format": "improper_fraction",
+                   "erased": true
+                  },
+                  "view": {},
+                  "version": 1
+                 },
+                 null,
+                 null,
+                 null
+                ],
+                "horizontal": true
+               },
+               "view": {},
+               "version": 1
+              },
+              "body": {
+               "type": "body",
+               "steps": [
+                {
+                 "type": "robot_action",
+                 "action_name": "remove",
+                 "path": {
+                  "type": "path.to_entire_context",
+                  "next_path": {
+                   "type": "box_path",
+                   "index": 0,
+                   "removing_widget": true
+                  }
+                 }
+                },
+                {
+                 "type": "robot_action",
+                 "action_name": "pick up",
+                 "path": {
+                  "type": "path.to_resource",
+                  "resource": {
+                   "type": "number",
+                   "operator": "+",
+                   "numerator": "1",
+                   "denominator": "1",
+                   "format": "improper_fraction"
+                  }
+                 }
+                },
+                {
+                 "type": "robot_action",
+                 "action_name": "drop it on",
+                 "path": {
+                  "type": "path.to_entire_context",
+                  "next_path": {
+                   "type": "box_path",
+                   "index": 3
+                  }
+                 }
+                },
+                {
+                 "type": "robot_action",
+                 "action_name": "pick up a copy of",
+                 "path": {
+                  "type": "path.to_entire_context",
+                  "next_path": {
+                   "type": "box_path",
+                   "index": 2
+                  }
+                 }
+                },
+                {
+                 "type": "robot_action",
+                 "action_name": "drop it on",
+                 "path": {
+                  "type": "path.to_entire_context",
+                  "next_path": {
+                   "type": "box_path",
+                   "index": 1
+                  }
+                 }
+                }
+               ]
+              },
+              "name": "Clock"
+             },
+             "view": {
+              "frontside_width": 66,
+              "frontside_height": 110,
+              "frontside_left": 20,
+              "frontside_top": 125
+             },
+             "version": 1
+            }
+           }
+          ]
+         },
+         "view": {
+          "backside_geometry": {
+           "x_scale": 1,
+           "y_scale": 1,
+           "original_width": 460,
+           "original_height": 270,
+           "grown": true
+          },
+          "frontside_width": 296,
+          "frontside_height": 68,
+          "frontside_left": 120,
+          "frontside_top": 265
+         },
+         "version": 1
+        }
+       },
+       {
+        "widget": {
+         "shared_widget_index": 6
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 380,
+       "grown": true
+      },
+      "frontside_width": 210,
+      "frontside_height": 68,
+      "frontside_left": 150,
+      "frontside_top": 10
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "element",
+      "html": "%3Cb%3ENegator%3C%2Fb%3E",
+      "attributes": [],
+      "attribute_values": []
+     },
+     "view": {
+      "frontside_left": 10,
+      "frontside_top": 144
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 4,
+      "contents": [
+       {
+        "shared_widget_index": 1
+       },
+       {
+        "semantic": {
+         "type": "number",
+         "operator": "*",
+         "numerator": "-1",
+         "denominator": "1",
+         "format": "improper_fraction"
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "bird",
+         "nest": {
+          "shared_widget_index": 2
+         }
+        },
+        "view": {},
+        "version": 1
+       },
+       null
+      ],
+      "horizontal": true,
+      "name": "in;do;out;;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 4,
+            "contents": [
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up a copy of",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            }
+           ]
+          },
+          "name": "Negator"
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 270,
+       "grown": true
+      },
+      "frontside_width": 296,
+      "frontside_height": 68,
+      "frontside_left": 150,
+      "frontside_top": 122
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "element",
+      "html": "%3Cb%3EMerge%3C%2Fb%3E",
+      "attributes": [],
+      "attribute_values": []
+     },
+     "view": {
+      "frontside_left": 480,
+      "frontside_top": 144
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 4,
+      "contents": [
+       {
+        "shared_widget_index": 0
+       },
+       {
+        "shared_widget_index": 2
+       },
+       {
+        "semantic": {
+         "type": "bird",
+         "nest": {
+          "shared_widget_index": 3
+         }
+        },
+        "view": {},
+        "version": 1
+       },
+       null
+      ],
+      "horizontal": true,
+      "name": "first;second;out;;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 4,
+            "contents": [
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0,
+               "removing_widget": true,
+               "not_to_be_dereferenced": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1,
+               "removing_widget": true,
+               "not_to_be_dereferenced": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "removing_widget": true,
+               "not_to_be_dereferenced": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            }
+           ]
+          },
+          "name": "Merge"
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 270,
+       "grown": true
+      },
+      "frontside_width": 296,
+      "frontside_height": 68,
+      "frontside_left": 590,
+      "frontside_top": 122
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 9,
+      "contents": [
+       {
+        "shared_widget_index": 4
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       }
+      ],
+      "horizontal": true,
+      "name": "arriving;;;;;;;;;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 9,
+            "contents": [
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null,
+             null,
+             null,
+             null,
+             null,
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "remove",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 5,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 6,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 5
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 7,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 6
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 8,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 7
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 8
+              }
+             }
+            }
+           ]
+          },
+          "name": "Show the newest"
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 270,
+       "grown": true
+      },
+      "frontside_width": 666,
+      "frontside_height": 68,
+      "frontside_left": 150,
+      "frontside_top": 234
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "element",
+      "html": "%3Cb%3EMatch%20Maker%3C%2Fb%3E",
+      "attributes": [],
+      "attribute_values": []
+     },
+     "view": {
+      "frontside_left": 10,
+      "frontside_top": 368
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 5,
+      "contents": [
+       {
+        "shared_widget_index": 3
+       },
+       {
+        "semantic": {
+         "type": "number",
+         "operator": "+",
+         "numerator": "1",
+         "denominator": "1",
+         "format": "improper_fraction"
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "bird",
+         "nest": {
+          "shared_widget_index": 5
+         }
+        },
+        "view": {},
+        "version": 1
+       },
+       null,
+       {
+        "semantic": {
+         "type": "box",
+         "size": 2,
+         "contents": [
+          null,
+          null
+         ],
+         "horizontal": true
+        },
+        "view": {},
+        "version": 1
+       }
+      ],
+      "horizontal": true,
+      "name": "in;count;dances;;pair;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 5,
+            "contents": [
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "pick up a copy of",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up a copy of",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "next": {
+                "type": "box_path",
+                "index": 0
+               },
+               "next_path": {
+                "type": "box_path",
+                "index": 0
+               }
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "next": {
+                "type": "box_path",
+                "index": 1
+               },
+               "next_path": {
+                "type": "box_path",
+                "index": 1
+               }
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_resource",
+              "resource": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction"
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            }
+           ]
+          },
+          "name": "Match Maker"
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 270,
+       "grown": true
+      },
+      "frontside_width": 370,
+      "frontside_height": 68,
+      "frontside_left": 150,
+      "frontside_top": 346
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 7,
+      "contents": [
+       {
+        "shared_widget_index": 5
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       }
+      ],
+      "horizontal": true,
+      "name": "arriving;;;;;;;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 7,
+            "contents": [
+             {
+              "semantic": {
+               "type": "box",
+               "size": 2,
+               "contents": [
+                null,
+                null
+               ],
+               "horizontal": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null,
+             null,
+             null,
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "remove",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 5,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 6,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 5
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 6
+              }
+             }
+            }
+           ]
+          },
+          "name": "Show the newest"
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 270,
+       "grown": true
+      },
+      "frontside_width": 770,
+      "frontside_height": 68,
+      "frontside_left": 150,
+      "frontside_top": 458
+     },
+     "version": 1
+    }
+   }
+  ]
+ },
+ "view": {
+  "background_color": "rgba(245, 240, 240, 0.941176)",
+  "frontside_width": 0,
+  "frontside_height": 0,
+  "backside_width": 960,
+  "backside_height": 580,
+  "backside_geometry": {
+   "x_scale": 1,
+   "y_scale": 1,
+   "original_width": 960,
+   "original_height": 580
+  },
+  "backside": true
+ },
+ "version": 1,
+ "shared_widgets": [
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_18",
+    "name": "counting numbers"
+   },
+   "view": {},
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_18",
+    "original_nest": {
+     "shared_widget_index": 0
+    },
+    "name": "counting numbers"
+   },
+   "view": {},
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_20",
+    "name": "negated"
+   },
+   "view": {},
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [
+     {
+      "widget": {
+       "semantic": {
+        "type": "number",
+        "operator": "+",
+        "numerator": "0",
+        "denominator": "1",
+        "format": "improper_fraction"
+       },
+       "view": {},
+       "version": 1
+      }
+     }
+    ],
+    "guid": "toontalk_id_essay404_21",
+    "name": "integers"
+   },
+   "view": {},
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [
+     {
+      "widget": {
+       "semantic": {
+        "type": "number",
+        "operator": "+",
+        "numerator": "0",
+        "denominator": "1",
+        "format": "improper_fraction"
+       },
+       "view": {},
+       "version": 1
+      }
+     }
+    ],
+    "guid": "toontalk_id_essay404_21",
+    "original_nest": {
+     "shared_widget_index": 3
+    },
+    "name": "integers"
+   },
+   "view": {},
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_23",
+    "name": "dances"
+   },
+   "view": {},
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_24",
+    "name": "tick"
+   },
+   "view": {
+    "frontside_left": 20,
+    "frontside_top": 275
+   },
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [
+     {
+      "widget": {
+       "semantic": {
+        "type": "number",
+        "operator": "+",
+        "numerator": "0",
+        "denominator": "1",
+        "format": "improper_fraction"
+       },
+       "view": {},
+       "version": 1
+      }
+     }
+    ],
+    "guid": "toontalk_id_essay404_25",
+    "name": "tock"
+   },
+   "view": {},
+   "version": 1
+  }
+ ]
+}</div></div>
+
+<p>The integers come out as 0, 1, &minus;1, 2, &minus;2, 3, &minus;3, &hellip;,
+and the Match Maker pairs them with 1, 2, 3, 4, 5, 6, 7, &hellip;
+Which counting number dances with &minus;10? With 10?</p>
+<details><summary>Answers</summary><p>&minus;10 dances with 21 and 10 with 20:
+a positive number <i>n</i> gets 2<i>n</i> and a negative number &minus;<i>n</i> gets 2<i>n</i>&nbsp;+&nbsp;1.</p></details>
+<h3>Make your own sequence</h3>
+<p>This machine is Add 1 again, but this time it is yours to change.
+Its <b>next</b> hole holds the next number it will give out and its <b>change</b> hole holds what it does to it each time.
+Click a number to open its back, where you can type a new value or pick a different operation. Try:</p>
+<ul>
+<li>change 1 to 1000 to get every thousandth number,</li>
+<li>change + to &times; (multiply) and 1 to 2 to get the powers of 2: 1, 2, 4, 8, 16, &hellip;</li>
+<li>change 1 to 0 to give the same number forever,</li>
+<li>change 1 to 1/1000 to get a sequence that creeps up very slowly.</li>
+</ul>
+<p>Then click the green flag and watch the Match Maker pair your sequence with the counting numbers.</p>
+<div class='toontalk-json' translate='no'>
+This will be replaced by a work area.
+<div style='display:none;'>{
+ "semantic": {
+  "type": "top_level",
+  "backside_widgets": [
+   {
+    "widget": {
+     "semantic": {
+      "type": "element",
+      "html": "%3Cb%3EYour%20sequence%3C%2Fb%3E",
+      "attributes": [],
+      "attribute_values": []
+     },
+     "view": {
+      "frontside_left": 10,
+      "frontside_top": 32
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 3,
+      "contents": [
+       {
+        "semantic": {
+         "type": "number",
+         "operator": "+",
+         "numerator": "1",
+         "denominator": "1",
+         "format": "improper_fraction"
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "number",
+         "operator": "+",
+         "numerator": "1",
+         "denominator": "1",
+         "format": "improper_fraction"
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "bird",
+         "nest": {
+          "shared_widget_index": 0
+         }
+        },
+        "view": {},
+        "version": 1
+       }
+      ],
+      "horizontal": true,
+      "name": "next;change;bird;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 3,
+            "contents": [
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "remove",
+             "path": {
+              "type": "path.to_backside_widget_of_context",
+              "backside_index": 0,
+              "type_name": "nest",
+              "removing_widget": true
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up a copy of",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up a copy of",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0
+              }
+             }
+            }
+           ]
+          },
+          "name": "Your sequence",
+          "backside_conditions": [
+           {
+            "semantic": {
+             "type": "number",
+             "operator": "+",
+             "numerator": "1",
+             "denominator": "1",
+             "format": "improper_fraction",
+             "erased": true
+            },
+            "view": {},
+            "version": 1
+           }
+          ]
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       },
+       {
+        "widget": {
+         "semantic": {
+          "type": "box",
+          "size": 4,
+          "contents": [
+           {
+            "shared_widget_index": 4
+           },
+           {
+            "semantic": {
+             "type": "bird",
+             "nest": {
+              "semantic": {
+               "type": "function_nest",
+               "function_type": "number",
+               "function_name": "delay"
+              },
+              "view": {},
+              "version": 1
+             }
+            },
+            "view": {},
+            "version": 1
+           },
+           {
+            "semantic": {
+             "type": "box",
+             "size": 2,
+             "contents": [
+              {
+               "semantic": {
+                "type": "bird",
+                "nest": {
+                 "shared_widget_index": 4
+                }
+               },
+               "view": {},
+               "version": 1
+              },
+              {
+               "semantic": {
+                "type": "number",
+                "operator": "+",
+                "numerator": "1",
+                "denominator": "2",
+                "format": "improper_fraction"
+               },
+               "view": {},
+               "version": 1
+              }
+             ],
+             "horizontal": true,
+             "name": "bird;seconds;"
+            },
+            "view": {},
+            "version": 1
+           },
+           {
+            "semantic": {
+             "type": "bird",
+             "nest": {
+              "shared_widget_index": 3
+             }
+            },
+            "view": {},
+            "version": 1
+           }
+          ],
+          "horizontal": true,
+          "name": "tock;clock;wait;tick;",
+          "backside_widgets": [
+           {
+            "widget": {
+             "semantic": {
+              "type": "robot",
+              "speed": 1,
+              "frontside_conditions": {
+               "semantic": {
+                "type": "box",
+                "size": 4,
+                "contents": [
+                 {
+                  "semantic": {
+                   "type": "number",
+                   "operator": "+",
+                   "numerator": "1",
+                   "denominator": "1",
+                   "format": "improper_fraction",
+                   "erased": true
+                  },
+                  "view": {},
+                  "version": 1
+                 },
+                 null,
+                 null,
+                 null
+                ],
+                "horizontal": true
+               },
+               "view": {},
+               "version": 1
+              },
+              "body": {
+               "type": "body",
+               "steps": [
+                {
+                 "type": "robot_action",
+                 "action_name": "remove",
+                 "path": {
+                  "type": "path.to_entire_context",
+                  "next_path": {
+                   "type": "box_path",
+                   "index": 0,
+                   "removing_widget": true
+                  }
+                 }
+                },
+                {
+                 "type": "robot_action",
+                 "action_name": "pick up",
+                 "path": {
+                  "type": "path.to_resource",
+                  "resource": {
+                   "type": "number",
+                   "operator": "+",
+                   "numerator": "1",
+                   "denominator": "1",
+                   "format": "improper_fraction"
+                  }
+                 }
+                },
+                {
+                 "type": "robot_action",
+                 "action_name": "drop it on",
+                 "path": {
+                  "type": "path.to_entire_context",
+                  "next_path": {
+                   "type": "box_path",
+                   "index": 3
+                  }
+                 }
+                },
+                {
+                 "type": "robot_action",
+                 "action_name": "pick up a copy of",
+                 "path": {
+                  "type": "path.to_entire_context",
+                  "next_path": {
+                   "type": "box_path",
+                   "index": 2
+                  }
+                 }
+                },
+                {
+                 "type": "robot_action",
+                 "action_name": "drop it on",
+                 "path": {
+                  "type": "path.to_entire_context",
+                  "next_path": {
+                   "type": "box_path",
+                   "index": 1
+                  }
+                 }
+                }
+               ]
+              },
+              "name": "Clock"
+             },
+             "view": {
+              "frontside_width": 66,
+              "frontside_height": 110,
+              "frontside_left": 20,
+              "frontside_top": 125
+             },
+             "version": 1
+            }
+           }
+          ]
+         },
+         "view": {
+          "backside_geometry": {
+           "x_scale": 1,
+           "y_scale": 1,
+           "original_width": 460,
+           "original_height": 270,
+           "grown": true
+          },
+          "frontside_width": 296,
+          "frontside_height": 68,
+          "frontside_left": 120,
+          "frontside_top": 265
+         },
+         "version": 1
+        }
+       },
+       {
+        "widget": {
+         "shared_widget_index": 3
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 380,
+       "grown": true
+      },
+      "frontside_width": 210,
+      "frontside_height": 68,
+      "frontside_left": 150,
+      "frontside_top": 10
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 9,
+      "contents": [
+       {
+        "shared_widget_index": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       }
+      ],
+      "horizontal": true,
+      "name": "arriving;;;;;;;;;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 9,
+            "contents": [
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null,
+             null,
+             null,
+             null,
+             null,
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "remove",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 5,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 6,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 5
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 7,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 6
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 8,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 7
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 8
+              }
+             }
+            }
+           ]
+          },
+          "name": "Show the newest"
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 270,
+       "grown": true
+      },
+      "frontside_width": 666,
+      "frontside_height": 68,
+      "frontside_left": 150,
+      "frontside_top": 122
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "element",
+      "html": "%3Cb%3EMatch%20Maker%3C%2Fb%3E",
+      "attributes": [],
+      "attribute_values": []
+     },
+     "view": {
+      "frontside_left": 10,
+      "frontside_top": 256
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 5,
+      "contents": [
+       {
+        "shared_widget_index": 0
+       },
+       {
+        "semantic": {
+         "type": "number",
+         "operator": "+",
+         "numerator": "1",
+         "denominator": "1",
+         "format": "improper_fraction"
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "bird",
+         "nest": {
+          "shared_widget_index": 2
+         }
+        },
+        "view": {},
+        "version": 1
+       },
+       null,
+       {
+        "semantic": {
+         "type": "box",
+         "size": 2,
+         "contents": [
+          null,
+          null
+         ],
+         "horizontal": true
+        },
+        "view": {},
+        "version": 1
+       }
+      ],
+      "horizontal": true,
+      "name": "in;count;dances;;pair;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 5,
+            "contents": [
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             {
+              "semantic": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction",
+               "erased": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "pick up a copy of",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up a copy of",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "next": {
+                "type": "box_path",
+                "index": 0
+               },
+               "next_path": {
+                "type": "box_path",
+                "index": 0
+               }
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "next": {
+                "type": "box_path",
+                "index": 1
+               },
+               "next_path": {
+                "type": "box_path",
+                "index": 1
+               }
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_resource",
+              "resource": {
+               "type": "number",
+               "operator": "+",
+               "numerator": "1",
+               "denominator": "1",
+               "format": "improper_fraction"
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            }
+           ]
+          },
+          "name": "Match Maker"
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 270,
+       "grown": true
+      },
+      "frontside_width": 370,
+      "frontside_height": 68,
+      "frontside_left": 150,
+      "frontside_top": 234
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 7,
+      "contents": [
+       {
+        "shared_widget_index": 2
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "element",
+         "html": "%E2%80%A6",
+         "attributes": [],
+         "attribute_values": []
+        },
+        "view": {},
+        "version": 1
+       }
+      ],
+      "horizontal": true,
+      "name": "arriving;;;;;;;",
+      "backside_widgets": [
+       {
+        "widget": {
+         "semantic": {
+          "type": "robot",
+          "speed": 1,
+          "frontside_conditions": {
+           "semantic": {
+            "type": "box",
+            "size": 7,
+            "contents": [
+             {
+              "semantic": {
+               "type": "box",
+               "size": 2,
+               "contents": [
+                null,
+                null
+               ],
+               "horizontal": true
+              },
+              "view": {},
+              "version": 1
+             },
+             null,
+             null,
+             null,
+             null,
+             null,
+             null
+            ],
+            "horizontal": true
+           },
+           "view": {},
+           "version": 1
+          },
+          "body": {
+           "type": "body",
+           "steps": [
+            {
+             "type": "robot_action",
+             "action_name": "remove",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 1
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 2
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 3
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 5,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 4
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 6,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 5
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "pick up",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 0,
+               "removing_widget": true
+              }
+             }
+            },
+            {
+             "type": "robot_action",
+             "action_name": "drop it on",
+             "path": {
+              "type": "path.to_entire_context",
+              "next_path": {
+               "type": "box_path",
+               "index": 6
+              }
+             }
+            }
+           ]
+          },
+          "name": "Show the newest"
+         },
+         "view": {
+          "frontside_width": 66,
+          "frontside_height": 110,
+          "frontside_left": 20,
+          "frontside_top": 125
+         },
+         "version": 1
+        }
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 270,
+       "grown": true
+      },
+      "frontside_width": 770,
+      "frontside_height": 68,
+      "frontside_left": 150,
+      "frontside_top": 346
+     },
+     "version": 1
+    }
+   }
+  ]
+ },
+ "view": {
+  "background_color": "rgba(245, 240, 240, 0.941176)",
+  "frontside_width": 0,
+  "frontside_height": 0,
+  "backside_width": 960,
+  "backside_height": 468,
+  "backside_geometry": {
+   "x_scale": 1,
+   "y_scale": 1,
+   "original_width": 960,
+   "original_height": 468
+  },
+  "backside": true
+ },
+ "version": 1,
+ "shared_widgets": [
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_26",
+    "name": "your sequence"
+   },
+   "view": {},
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_26",
+    "original_nest": {
+     "shared_widget_index": 0
+    },
+    "name": "your sequence"
+   },
+   "view": {},
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_28",
+    "name": "dances"
+   },
+   "view": {},
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [],
+    "guid": "toontalk_id_essay404_29",
+    "name": "tick"
+   },
+   "view": {
+    "frontside_left": 20,
+    "frontside_top": 275
+   },
+   "version": 1
+  },
+  {
+   "semantic": {
+    "type": "nest",
+    "contents": [
+     {
+      "widget": {
+       "semantic": {
+        "type": "number",
+        "operator": "+",
+        "numerator": "0",
+        "denominator": "1",
+        "format": "improper_fraction"
+       },
+       "view": {},
+       "version": 1
+      }
+     }
+    ],
+    "guid": "toontalk_id_essay404_30",
+    "name": "tock"
+   },
+   "view": {},
+   "version": 1
+  }
+ ]
+}</div></div>
+
+<p>Some questions to think about:</p>
+<ol>
+<li>When can you say that two infinite sequences are the same size?</li>
+<li>Can you give an example of two infinite sequences of different sizes? If not, why not?</li>
+<li>If a sequence repeats itself, like 5, 5, 5, &hellip;, can it still be paired with the counting numbers?</li>
+<li>Can you describe a sequence that can't be programmed?</li>
+<li>Are there infinite collections so big that they can't be paired with the counting numbers?</li>
+</ol>
+<p>Part 3 comes back to the last question.
+If you would like to train robots like these yourself, the worksheet for
+<a href='cardinality-activity-1.html'>Activity 1: Computing the Even Numbers in Two Ways</a> shows how.</p>
+<p><a href='how-big-is-infinity-2.html'>Go on to Part 2: All the fractions</a></p>
+<nav><b>Part 1: Pairing instead of counting</b>
+<a href='how-big-is-infinity-2.html'>Part 2: All the fractions</a>
+<a href='how-big-is-infinity-3.html'>Part 3: Too many to count</a>
+<a href='how-big-is-infinity-4.html'>Part 4: Resort Infinity</a></nav>
+</body>
+</html>
