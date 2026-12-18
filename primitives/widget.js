@@ -1106,7 +1106,7 @@ window.TOONTALK.widget = (function (TT) {
         },
 
         add_to_json: function (json_semantic, json_history) {
-            var json_view, json, position, frontside_element, parent_widget_of_frontside, backside, backside_element, frontside_width, backside_parent_view_of_this, index;
+            var json_view, json, position, frontside_element, parent_widget_of_frontside, backside, backside_element, frontside_width, backside_parent_view_of_this, index, geometry_needed;
             if (json_semantic) {
                 if (json_semantic.view) {
                     // already contains both semantic and view
@@ -1133,8 +1133,9 @@ window.TOONTALK.widget = (function (TT) {
                     json_semantic.running = true;
                 }
                 parent_widget_of_frontside = this.get_parent_widget_of_frontside();
-                if (!parent_widget_of_frontside || this.parent_of_frontside_is_backside() || parent_widget_of_frontside.is_element()) {
-                    // otherwise geometry isn't needed now
+                // e.g. the left and top of something in a box or on a nest isn't needed (issue #348)
+                geometry_needed = !parent_widget_of_frontside || this.parent_of_frontside_is_backside() || parent_widget_of_frontside.is_element();
+                if (geometry_needed) {
                     frontside_element = this.get_frontside_element && this.get_frontside_element();
                     if (frontside_element) {
                         frontside_width = $(frontside_element).width();
@@ -1201,8 +1202,9 @@ window.TOONTALK.widget = (function (TT) {
                     // backside is closed but this was saved when it was hidden
                     json_view.backside_geometry = this.backside_geometry;
                 }
-                if (json_view.frontside_left === undefined && this.json_view) {
+                if (geometry_needed && json_view.frontside_left === undefined && this.json_view) {
                     // if still undefined use saved view when this widget's parent was loaded
+                    // but not if it has since been put in a box or on a nest -- where it was then doesn't matter (issue #348)
                     json_view.frontside_left = this.json_view.frontside_left;
                     json_view.frontside_top = this.json_view.frontside_top;
                 }
