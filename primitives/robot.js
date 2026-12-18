@@ -717,7 +717,7 @@ window.TOONTALK.robot = (function (TT) {
         // top_level_context if defined is top level context is the top widget if there are backsides on backsides (and possibly so on)
         var frontside_condition_widget = this.get_frontside_conditions();
         var backside_conditions, backside_widgets, condition_frontside_element, to_run_when_non_empty, next_robot_match_status, clear_all_mismatch_displays,
-            backside_matched_widgets, backside;
+            backside_matched_widgets, backside, waiting_status;
         if (this.being_trained || this.running_or_in_run_queue()) {
             // should not run if being trained or already scheduled to run
             return this;
@@ -852,21 +852,29 @@ window.TOONTALK.robot = (function (TT) {
             if (this.match_status.is_widget) { // failed to match - this.match_status is the cause
                 $(this.match_status.get_frontside_element()).addClass("toontalk-conditions-not-matched");
                 this.rerender();
-                if (this.get_next_robot()) {
-                    return this.get_next_robot().run(context, context_is_backside, top_level_context, queue);
+                if (!this.get_next_robot()) {
+                    return this.match_status;
                 }
-                return this.match_status;
+                next_robot_match_status = this.get_next_robot().run(context, context_is_backside, top_level_context, queue);
+                if (!next_robot_match_status || next_robot_match_status === 'matched' || next_robot_match_status.is_widget || this.get_first_in_team() !== this) {
+                    return next_robot_match_status;
+                }
+                // this robot doesn't match but a later one in its team is waiting for a nest to be filled
+                // so the team needs to try again when it is -- it used to stop for good
+                // (e.g. a team that chooses what to do by the tilt of a scale and then waits for a nest)
+                waiting_status = next_robot_match_status;
+            } else {
+                // suspended waiting on a nest
+                this.match_status.forEach(function (waiting_widget) {
+                    if (waiting_widget[1]) {
+                        // true for nests but not birds busy delivering
+                        // waiting_widget is [widget, pattern]
+                        $(waiting_widget[1].get_element()).addClass("toontalk-conditions-waiting");
+                    }
+                });
             }
-            // suspended waiting on a nest
-            this.match_status.forEach(function (waiting_widget) {
-                if (waiting_widget[1]) {
-                    // true for nests but not birds busy delivering
-                    // waiting_widget is [widget, pattern]
-                    $(waiting_widget[1].get_element()).addClass("toontalk-conditions-waiting");
-                }
-            });
         }
-        if (this.get_next_robot()) {
+        if (this.get_next_robot() && !waiting_status) {
             next_robot_match_status = this.get_next_robot().run(context, context_is_backside, top_level_context, queue);
             if (next_robot_match_status === 'matched') {
                 return next_robot_match_status;
@@ -884,7 +892,7 @@ window.TOONTALK.robot = (function (TT) {
                  this.set_waiting(false);
                  this.run();
             }.bind(this);
-            this.match_status.forEach(function (sub_match_status) {
+            (waiting_status || this.match_status).forEach(function (sub_match_status) {
                 if (sub_match_status[0]) {
                     // e.g. a nest
                     sub_match_status[0].run_when_non_empty(to_run_when_non_empty, this);
@@ -895,7 +903,7 @@ window.TOONTALK.robot = (function (TT) {
             }.bind(this));
             this.set_waiting(true);
         }
-        return this.match_status;
+        return waiting_status || this.match_status;
     };
 
     robot.set_waiting = function (waiting) {
@@ -1154,7 +1162,7 @@ window.TOONTALK.robot = (function (TT) {
         return this.get_body().get_newly_created_widgets();
     };
 
-    robot.remove_from_container = function (part_side, container) {
+    robot.remove_from_container = function (part_side, container, not_to_be_dereferenced) {
         // this is used when running a robot -- not training
         // need to compute index now since parent may have changed by the time this runs
         // or perhaps not and a different bug was making it appear to be so
@@ -1166,7 +1174,11 @@ window.TOONTALK.robot = (function (TT) {
                 container.removed_from_container(part_side, undefined, index, true);
         };
         // if part_side is a covered nest then its contents are removed not the nest itself
-        part_side = part_side.dereference();
+        // unless the robot was trained to take the nest itself -- e.g. to move it from one hole to another
+        // (that used to leave a covered nest in the hole it was taken from as well as where it was dropped)
+        if (!not_to_be_dereferenced) {
+            part_side = part_side.dereference();
+        }
         if (this.animate_consequences_of_actions()) {
             // if animating then delay removing it
             // otherwise hole empties before the robot gets there

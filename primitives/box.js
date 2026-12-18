@@ -1163,7 +1163,7 @@ window.TOONTALK.box = (function (TT) {
                             TT.UTILITIES.display_message("Robot is trying to remove something from an empty hole. ", {only_if_new: true});
                             return;
                         } else if (!hole.get_infinite_stack()) {
-                            robot.remove_from_container(hole, this);
+                            robot.remove_from_container(hole, this, path.not_to_be_dereferenced);
                         }
                     }
                     return hole;

@@ -543,7 +543,7 @@ window.TOONTALK.newly_created_widgets_path =
                             container = container.get_parent_of_frontside();
                         }
                         if (container && container.removed_from_container) {
-                            robot.remove_from_container(widget, container);
+                            robot.remove_from_container(widget, container, this.not_to_be_dereferenced);
                         }
                     }
                     return widget;

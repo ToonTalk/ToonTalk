@@ -260,6 +260,14 @@ window.TOONTALK.bird = (function (TT) {
                                                                     make_message_nests_delivery_targets: nest_recieving_message.is_function_nest(),
                                                                     // as when the bird isn't seen, so a function bird such as 'clear drawing' knows which work area it is in (issue #411)
                                                                     delivery_bird: this});
+                            if (this.element_to_display_when_flying === message_element) {
+                                // the message is on the nest now so the bird flies back without it
+                                // (she used to 'set it down' where she ended up, taking it out of the nest --
+                                //  a copy of a bird delivering to a nest copy is gone by then so it was left in the work area's top left corner)
+                                $(message_element).removeClass("toontalk-carried-by-bird");
+                                this.element_to_display_when_flying = undefined;
+                                this.update_display();
+                            }
                             fly_back_continuation();
                         } catch (nest_or_error) {
                             if (nest_or_error.wait_for_nest_to_receive_something) {
@@ -404,7 +412,11 @@ window.TOONTALK.bird = (function (TT) {
             $(bird_frontside_element).removeClass("toontalk-bird-static " + this.get_class_name_with_color("toontalk-bird-static"));
             if (target_side && !target_side.is_function_nest()) {
                 // nests of functions are 'virtual'
-                target_offset = $(target_frontside_element).offset();
+                if (target_frontside_element && target_frontside_element.getClientRects().length > 0) {
+                    // jQuery 3 gives 0, 0 as the offset of something not on the page
+                    // so a bird whose nest can't be seen flew to the top left corner instead of offscreen (below)
+                    target_offset = $(target_frontside_element).offset();
+                }
                 if (nest_recieving_message.get_frontside_element) {
                     // function nests don't have a frontside_element
                     $top_level_backside_element = $(nest_recieving_message.get_frontside_element()).closest(".toontalk-backside-of-top-level");
@@ -1073,7 +1085,7 @@ window.TOONTALK.nest = (function (TT) {
             this.rerender();
         };
         new_nest.animate_bird_delivery = function (message_side, bird, options) {
-            var start_position, bird_parent_element, visible;
+            var start_position, bird_parent_element, visible, $bird_element, top_level_offset;
             if (this.get_parent_of_frontside() === undefined && !bird.visible()) {
                 // is acting like a sink for messages
                 message_side.remove();
@@ -1085,7 +1097,17 @@ window.TOONTALK.nest = (function (TT) {
             bird.animate_delivery_to(message_side, this, options);
             if (nest_copies) {
                 // TODO: determine if .closest(":visible") is needed here -- :visible is a JQuery hack to avoid
-                start_position = $(bird.closest_visible_ancestor().get_widget().get_frontside_element()).closest(":visible").position();
+                $bird_element = $(bird.closest_visible_ancestor().get_widget().get_frontside_element()).closest(":visible");
+                // the copies start where the bird is, in the coordinates of her work area (as animate_delivery_to expects)
+                // position() is relative to the bird's box so the copies used to start near the work area's top left corner
+                start_position = $bird_element.offset();
+                top_level_offset = $bird_element.closest(".toontalk-backside-of-top-level").offset();
+                if (start_position && top_level_offset) {
+                    start_position = {left: start_position.left-top_level_offset.left,
+                                      top:  start_position.top -top_level_offset.top};
+                } else {
+                    start_position = $bird_element.position();
+                }
                 bird_parent_element = bird.get_parent_of_frontside() && bird.get_parent_of_frontside().get_element();
                 visible = this.visible();
                 nest_copies.forEach(function (nest_copy) {
@@ -1093,8 +1115,9 @@ window.TOONTALK.nest = (function (TT) {
                     var bird_copy, bird_frontside_element;
                     if (!nest_copy.has_ancestor(message_side.get_widget())) {
                         // ignore if nest_copy is inside message
-                        if (!start_position || (!nest_copy.visible() && !visible)) {
-                            // neither are visible so just add contents to nest
+                        if (!start_position || !nest_copy.visible()) {
+                            // the copy can't be seen so just add contents to nest
+                            // (the delivery to the original nest is shown if it can be seen)
                             nest_copy.add_to_contents(message_copy, options);
                         } else {
                             bird_copy = bird.copy({just_value: true});

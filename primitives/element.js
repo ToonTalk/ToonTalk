@@ -1113,7 +1113,7 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                     }
                     if (path.removing_widget) {
                         if (!child.get_infinite_stack()) {
-                            robot.remove_from_container(child, this);
+                            robot.remove_from_container(child, this, path.not_to_be_dereferenced);
                         }
                     }
                     return child;
