@@ -262,8 +262,9 @@ window.TOONTALK.UTILITIES =
                         // this can happen if to avoid stack overflows setTimeout was used and now event is not "live"
                     }
                 }
-                if (widget_side.drag_started) {
-                    widget_side.drag_started(json, is_resource);
+                if (widget_side.drag_started && !event.toontalk_robot_already_told) {
+                    // a touch drag of a copy from the tool shelf is of the copy not the resource (issue #384)
+                    widget_side.drag_started(json, is_resource || !!event.toontalk_copy_from_resource);
                 }
             };
 //             if (event.dataTransfer) {
@@ -5027,7 +5028,16 @@ window.TOONTALK.UTILITIES =
                 if (widget) {
                     widget.being_dragged = true;
                 }
+                robot_already_told = false;
+                is_copy_from_resource = false;
                 if (widget && widget.get_infinite_stack()) {
+                    if (widget.robot_in_training()) {
+                        // a robot being trained learns 'pick up a copy of' the stack just as when a mouse drags it
+                        // so it must be told now while this is still the stack (issue #384)
+                        widget.robot_in_training().picked_up(widget);
+                        robot_already_told = true;
+                    }
+                    // the copy becomes the stack and this is what is dragged
                     widget_copy = widget.copy();
                     widget.set_infinite_stack(false);
                     widget_copy.set_infinite_stack(true);
@@ -5037,12 +5047,13 @@ window.TOONTALK.UTILITIES =
                     // need to capture the position of the original
                     element_position = $(element).offset();
                     element = widget_copy.get_frontside_element(true);
+                    // a robot being trained learns to 'pick up' a fresh one as when a mouse drags it (issue #384)
+                    is_copy_from_resource = true;
                 }
                 if (widget_copy) {
+                    // robots being trained used to be told this was a 'copy' (followed by 'pick up' the copy)
+                    // so when they ran they copied things with the wand, which was confusing (issue #384)
                     widget.add_copy_to_container(widget_copy, 0, 0);
-                    if (widget.robot_in_training()) {
-                        widget.robot_in_training().copied(widget, widget_copy, false);
-                    }
                 }
                 // TODO: figure out why the following doesn't always help -- e.g.  drag number from box to another box
                 // maybe it is because the child still "thinks" its parent is the old container
@@ -5051,6 +5062,7 @@ window.TOONTALK.UTILITIES =
                     element_position = $(element).offset();
                 }
                 if (element === original_element) {
+                    event.toontalk_robot_already_told = robot_already_told;
                     drag_start_handler(event);
                 } else {
                     // it is the copy taken from the tool shelf that is being dragged, so it is the copy that should be dropped
@@ -5059,6 +5071,7 @@ window.TOONTALK.UTILITIES =
                                         target:           event.target,
                                         currentTarget:    element,
                                         changedTouches:   event.changedTouches,
+                                        toontalk_copy_from_resource: is_copy_from_resource,
                                         stopPropagation:  function () {
                                                               event.stopPropagation();
                                                           }});
@@ -5197,6 +5210,7 @@ window.TOONTALK.UTILITIES =
             var drag_x_offset = 0;
             var drag_y_offset = 0;
             var element_being_dragged, original_location, drag_start_time, widget, widget_drag_entered, closest_top_level_backside;
+            var robot_already_told, is_copy_from_resource;
             var touch_start_location, moved_too_far_for_a_tap, touch_started_on_button;
             element.addEventListener("touchstart",  touch_start_handler, true);
             element.addEventListener("touchmove",   touch_move_handler,  true);
