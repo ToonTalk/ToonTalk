@@ -633,6 +633,10 @@ window.TOONTALK.widget = (function (TT) {
                     var frontside_element = this.get_frontside_element();
                     var description = this.get_description();
                     var title = "";
+                    if (TT.widget_help === false) {
+                        // the page's option widget_help=0 means balloons show only what the page's author wrote (issue #398)
+                        return this.title_from_description_only();
+                    }
                     if ($(frontside_element).is(".toontalk-top-level-resource")) {
                         if (this.can_run && this.can_run()) {
                             if (this.get_running()) {
@@ -699,6 +703,20 @@ window.TOONTALK.widget = (function (TT) {
 
         directly_inside_conditions_container: function () {
              return $(this.get_frontside_element()).parent(".toontalk-conditions-container").is("*");
+        },
+
+        title_from_description_only: function () {
+            // "I'm " followed by the description (which is typed after "I'm" on the widget's back)
+            // or no title (and so no balloon) if the widget hasn't been described
+            var description = this.get_description && this.get_description();
+            if (!description || !description.trim()) {
+                return "";
+            }
+            description = "I'm " + description.trim();
+            if (".?!".indexOf(description[description.length-1]) < 0) {
+                description += ".";
+            }
+            return description;
         },
 
         get_title_of_erased_widget: function () {

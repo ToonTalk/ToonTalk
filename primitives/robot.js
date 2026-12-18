@@ -1306,6 +1306,10 @@ window.TOONTALK.robot = (function (TT) {
     robot.get_title = function () {
         var description = this.get_description();
         var frontside_element;
+        if (TT.widget_help === false) {
+            // the page's option widget_help=0 means balloons show only what the page's author wrote (issue #398)
+            return this.title_from_description_only();
+        }
         if (description) {
             description = "I'm " + description;
             if (description.lastIndexOf('.') < 0) {

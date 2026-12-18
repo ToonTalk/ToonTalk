@@ -341,6 +341,10 @@ window.TOONTALK.backside =
                                                 new_title = "You are pointing to the back of " + TT.UTILITIES.add_a_or_an(widget_HTML) +
                                                             " You can put robots on the back to make it come 'alive'.";
                                             }
+                                            if (TT.widget_help === false) {
+                                                // the page's option widget_help=0 means only what the page's author wrote is shown (issue #398)
+                                                new_title = "";
+                                            }
                                             TT.UTILITIES.give_tooltip(backside_element, new_title);
                                        });
             backside.get_element = function () {

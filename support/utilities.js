@@ -2854,6 +2854,12 @@ window.TOONTALK.UTILITIES =
                 utilities.widget_side_of_element(element).get_title) {
                 element.title = utilities.widget_side_of_element(element).get_title();
             }
+            if (!element.title && TT.widget_help === false) {
+                // with widget_help=0 a widget with no description has nothing to say (issue #398)
+                // an empty title would still be found by JQuery UI which then blanks the titles of the elements it is inside
+                // (so their balloons don't show at the same time) but never restores them since no balloon opened
+                element.removeAttribute('title');
+            }
             $element.tooltip(
                 {position: {
                      my: "center bottom-20",
@@ -2907,6 +2913,9 @@ window.TOONTALK.UTILITIES =
                           var text = tooltip.textContent;
                           var default_capacity = 100;
                           var is_robot = $(element).is(".toontalk-robot");
+                          // short balloons (e.g. a widget's description when widget_help=0 -- issue #398) stay long enough to be read
+                          // like messages they are shown for at least 2 seconds
+                          var duration = Math.max(2000, text.length*(TT.MAXIMUM_TOOLTIP_DURATION_PER_CHARACTER || 100));
                           var new_width, position, when_speaking_finished;
                           // not repeating the same text for the same element wasn't a good way to cut down on excessive help
 //                           if (text === element.toontalk_previous_text) {
@@ -2955,7 +2964,7 @@ window.TOONTALK.UTILITIES =
                           ui.tooltip.css({"z-index": 99999999});
                           // if tooltip is referring to an iframe than remove its drag bar
                           ui.tooltip.find(".toontalk-iframe-container").removeClass("toontalk-iframe-container");
-                          fit_tool_tip_in_window(tooltip, text.length*(TT.MAXIMUM_TOOLTIP_DURATION_PER_CHARACTER || 100));
+                          fit_tool_tip_in_window(tooltip, duration);
                           // need to add the arrow here since the replacing of the innerHTML above removed the arrow
                           // when it was added earlier
                           // TODO: position it better
@@ -2985,7 +2994,7 @@ window.TOONTALK.UTILITIES =
                                          }
                                          element_displaying_tooltip = undefined;
                                      },
-                                     text.length*(TT.MAXIMUM_TOOLTIP_DURATION_PER_CHARACTER || 100));
+                                     duration);
                       },
                close: function () {
                           if ($(this).data('ui-tooltip')) {
@@ -6497,6 +6506,8 @@ Edited by Ken Kahn for better integration with the rest of the ToonTalk code
                 utilities.display_message("This browser doesn't support speech input. listen=1 in URL ignored.");
             }
             TT.balloons                      = TT.get_boolean_option('balloons', true);
+            // widget_help=0 is for finished pages whose readers don't need ToonTalk's help with widgets (issue #398)
+            TT.widget_help                   = TT.get_boolean_option('widget_help', true);
             TT.TRANSLATION_ENABLED           = TT.get_boolean_option('translate', false);
             // according to http://www.webspaceworks.com/resources/fonts-web-typography/43/
             // the aspect ratio of monospace fonts varies from .43 to .55
