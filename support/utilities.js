@@ -4952,11 +4952,15 @@ window.TOONTALK.UTILITIES =
 
         utilities.enable_touch_events = function (element, maximum_click_duration) {
             var original_element = element;
+            var left_to_the_browser = function (target) {
+                // a menu (e.g. on the back of a sensor) only opens if its touch isn't cancelled below (issue #418)
+                // and the words beside a check box only toggle it if their tap becomes a click (issue #408)
+                return target.tagName === 'SELECT' || $(target).closest("label").length > 0;
+            };
             var touch_start_handler = function (event) {
                 var touch = event.changedTouches[0];
                 var sub_widget, bounding_rectangle, widget_copy, element_position;
-                if (event.target.tagName === 'SELECT') {
-                    // a menu (e.g. on the back of a sensor) only opens if its touch isn't cancelled below (issue #418)
+                if (left_to_the_browser(event.target)) {
                     return;
                 }
                 // where it was, so a tap can put it back exactly
@@ -5056,8 +5060,8 @@ window.TOONTALK.UTILITIES =
             };
             var touch_end_handler = function (event) {
                 var touch, simulatedEvent;
-                if (event.target.tagName === 'SELECT') {
-                    // cancelling the end of a touch on a menu would stop it opening (issue #418)
+                if (left_to_the_browser(event.target)) {
+                    // cancelling the end of a touch on a menu or label would stop it working (issues #418 and #408)
                     return;
                 }
                 event.preventDefault();
