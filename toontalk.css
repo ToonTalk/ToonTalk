@@ -781,6 +781,12 @@ table.toontalk-documentation-table {
 	position: absolute;
 	top:   -50px;
 }
+/* the green flag and stop sign of a backside with nothing to run (issue #324) */
+.toontalk-green-flag.toontalk-nothing-to-run, .toontalk-stop-sign.toontalk-nothing-to-run {
+	filter: grayscale(100%);
+	opacity: 0.5;
+}
+
 .toontalk-stop-sign-icon::after {
 	content: url("images/stop-sign-active.png");
 	width:  21px;

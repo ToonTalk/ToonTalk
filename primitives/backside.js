@@ -67,6 +67,27 @@ window.TOONTALK.backside =
                     $(stop_sign_element) .addClass   ("toontalk-stop-sign-active toontalk-button")
                                          .removeClass("toontalk-stop-sign-inactive");
                 }
+                update_whether_anything_can_run(true);
+            };
+            var whether_anything_can_run_timer;
+            var update_whether_anything_can_run = function (now) {
+                // the green flag and stop sign are greyed if there is nothing to run (issue #324)
+                // checked a little after things are added, removed, or the pointer moves over this backside
+                // (since checking can mean looking at everything on this backside)
+                var check = function () {
+                    var nothing_to_run = !widget.get_running() && !widget.can_run();
+                    whether_anything_can_run_timer = undefined;
+                    $(green_flag_element).toggleClass("toontalk-nothing-to-run", nothing_to_run);
+                    $(stop_sign_element) .toggleClass("toontalk-nothing-to-run", nothing_to_run);
+                };
+                if (whether_anything_can_run_timer) {
+                    clearTimeout(whether_anything_can_run_timer);
+                }
+                if (now) {
+                    check();
+                } else {
+                    whether_anything_can_run_timer = setTimeout(check, 300);
+                }
             };
             var description_label = this.create_description_label(backside, widget);
             var update_green_flag_title = function () {
@@ -223,6 +244,11 @@ window.TOONTALK.backside =
             }
             $(green_flag_element).addClass("toontalk-green-flag toontalk-green-flag-inactive toontalk-button");
             green_flag_element.addEventListener('click', green_flag_clicked);
+            backside_element.addEventListener('pointerover', function () {
+                update_whether_anything_can_run();
+            });
+            // and check once this backside has been made -- adding things to it checks again
+            update_whether_anything_can_run();
             green_flag_element.addEventListener('mouseenter', update_stop_sign_title);
             $(stop_sign_element).addClass("toontalk-stop-sign toontalk-stop-sign-active toontalk-button");
             stop_sign_element.addEventListener('click', stop_sign_clicked);
@@ -469,6 +495,7 @@ window.TOONTALK.backside =
                 name_text_input = new_value;
             };
             backside.removed_from_container = function (side_of_other, event, index, ignore_if_not_on_backside) {
+                update_whether_anything_can_run();
                 if (!backside.get_widget().robot_in_training()) {
                     // robots in training take care of this (and need to record things properly)
                     this.remove_backside_widget(side_of_other, ignore_if_not_on_backside);
@@ -482,6 +509,8 @@ window.TOONTALK.backside =
                     // options.event serves 2 functions: info for adjusting for scrolling and whether to update the display
                     // undefined if this is done by a robot
                     var other, side_of_other_element, backside_of_other, widget_offset;
+                    // what was dropped may be something that can run (issue #324)
+                    update_whether_anything_can_run();
                     if (side_of_other === this) {
                         // drop on self is interpreted as drop on parent
                         return (this.get_parent() || this.top_level_widget().get_backside()).widget_side_dropped_on_me(side_of_other, options);
@@ -613,6 +642,7 @@ window.TOONTALK.backside =
             backside.add_backside_widget_element = function (widget_side, widget_side_element) {
                 // returns true if the element was put in an area of its own rather than anywhere on this backside
                 var team_area = this.get_team_area_for && this.get_team_area_for(widget_side);
+                update_whether_anything_can_run();
                 if (team_area) {
                     // the backside of the next robot in a team goes where that robot is shown in the advanced settings
                     if (!this.get_advanced_settings_showing()) {
