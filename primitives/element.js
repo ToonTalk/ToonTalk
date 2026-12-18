@@ -997,7 +997,8 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
         var attribute_widgets_in_backside_table = this.get_attribute_widgets_in_backside_table();
         var attribute_widgets_in_backside_table_copy = {};
         var backside = copy.get_backside(this.visible());
-        copy.set_source_URL(this.get_source_URL());
+        // a sound from a URL is already loaded by its Audio object so no need to fetch it again (issue #351)
+        copy.set_source_URL(this.get_source_URL(), !!this.get_sound_effect());
         copy.set_pen(this.get_pen());
         if (parameters) {
             if (!parameters.elements_copied) {
@@ -2132,8 +2133,12 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
             reconstructed_element.set_additional_classes(json.additional_classes);
         }
         if (json.source_URL) {
-            reconstructed_element.set_source_URL(json.source_URL);
-            reconstructed_element.refresh();
+            // this used to refresh twice -- once in set_source_URL and then again
+            reconstructed_element.set_source_URL(json.source_URL, true);
+            if (!reconstructed_element.get_sound_effect()) {
+                // a sound from a URL is already loaded by its Audio object (issue #351)
+                reconstructed_element.refresh();
+            }
         }
         if (children) {
             TT.UTILITIES.when_attached(function () {
@@ -2161,6 +2166,13 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                                                 function (up_to_date_element) {
                                                     if (up_to_date_element) {
                                                         this.set_HTML(up_to_date_element.get_HTML());
+                                                        if (up_to_date_element.get_sound_effect()) {
+                                                            // the URL of a sound was changed (issue #351)
+                                                            if (this.get_sound_effect()) {
+                                                                this.get_sound_effect().pause();
+                                                            }
+                                                            this.set_sound_effect(up_to_date_element.get_sound_effect());
+                                                        }
                                                     }
                                                 }.bind(this));
         }
@@ -2436,7 +2448,7 @@ window.TOONTALK.element_backside =
                         if (dropped && element_widget.robot_in_training()) {
                             element_widget.robot_in_training().dropped_on_text_area(dropped, element_widget, {area_selector: ".toontalk-URL-input",
                                                                                                               setter: 'receive_URL_from_dropped',
-                                                                                                              toString: "for the URL source of the text"});
+                                                                                                              toString: "for the URL source of the " + (element_widget.get_sound_effect() ? "sound" : "text")});
                         }
                         event.stopPropagation();
                     };
@@ -2453,7 +2465,7 @@ window.TOONTALK.element_backside =
                     URL_input = TT.UTILITIES.create_text_input(element_widget.get_source_URL(),
                                                                "toontalk-URL-input",
                                                                "",
-                                                               "Edit the URL where this text comes from.",
+                                                               "Edit the URL where this " + (element_widget.get_sound_effect() ? "sound" : "text") + " comes from.",
                                                                undefined,
                                                                undefined,
                                                                URL_drop_handler);

@@ -1845,6 +1845,8 @@ window.TOONTALK.UTILITIES =
                         utilities.display_message("Error trying to play a sound from " + (original_url || url) + ". Errror is " + e.message);
                     });
                     widget.set_sound_effect(audio_object);
+                    // remember where the sound came from so its back can show and change it (issue #351)
+                    widget.set_source_URL(original_url || url, true);
                 } else if (type.indexOf("image") === 0 || extension_is_of_type(original_url, 'image')) {
                     widget = TT.element.create("<img src='" + (original_url || url) + "' class = 'toontalk-image' alt='" + url + "'/>");
                 } else if (type.indexOf("video") === 0 || extension_is_of_type(original_url, 'video')) {
