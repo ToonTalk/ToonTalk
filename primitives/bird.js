@@ -36,6 +36,8 @@ window.TOONTALK.bird = (function (TT) {
         $(select_menu.menu).on('selectmenuselect', function (event) {
             // not sure why addEventListener didn't work
             bird.set_function_name(event.target.value);
+            // the name shown on the back is the name of the function (issue #339)
+            $(bird.get_backside_element()).find(".toontalk-name-input").val(bird.get_name());
             if (!bird.get_description()) {
                 $description_text_area = $(bird.get_backside_element()).find(".toontalk-description-input");
                 if ($description_text_area.length > 0) {
@@ -628,8 +630,15 @@ window.TOONTALK.bird = (function (TT) {
         };
         new_bird.create_backside = function () {
             var backside = TT.bird_backside.create(this);
+            var name_input;
             if (nest && nest.is_function_nest()) {
                 add_function_choice(nest, backside, this);
+                // a function bird's name is the name of its function -- renaming it was possible but did nothing (issue #339)
+                name_input = backside.get_name_text_input() && backside.get_name_text_input().button;
+                if (name_input) {
+                    name_input.readOnly = true;
+                    TT.UTILITIES.give_tooltip(name_input, "My name comes from my function. To change it choose another function above.");
+                }
             }
             return backside;
         };

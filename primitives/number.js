@@ -1794,7 +1794,7 @@ window.TOONTALK.number.function =
                              return functions.n_ary_widget_function(message, TT.number.ONE, TT.number.multiply, 'product', options);
                         },
                         "The bird will return with the product of the numbers in the box.",
-                        "ÃƒÆ’Ã¢â‚¬â€");
+                        "\u00D7"); // the multiplication sign (it was garbled in 2016 -- issue #339)
     functions.add_function_object('division',
                         function (message, options) {
                              var not_zero = function (divisor, index) {
@@ -1805,7 +1805,7 @@ window.TOONTALK.number.function =
                              return functions.n_ary_widget_function(message, TT.number.ONE, TT.number.divide, 'division', options, not_zero);
                         },
                         "The bird will return with the result of dividing the numbers into the first number in the box.",
-                        "ÃƒÆ’Ã‚Â·"); // CSS can't contain HTML -- see http://www.evotech.net/blog/2007/04/named-html-entities-in-numeric-order/
+                        "\u00F7"); // the division sign (it was garbled in 2016 -- issue #339) // CSS can't contain HTML -- see http://www.evotech.net/blog/2007/04/named-html-entities-in-numeric-order/
     functions.add_function_object('modulo',
                         function (message, options) {
                             return functions.n_ary_function(message, functions.bigrat_function_to_widget_function(modulo), 2, 'modulo', options);

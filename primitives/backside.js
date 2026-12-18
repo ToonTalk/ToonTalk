@@ -1369,7 +1369,12 @@ window.TOONTALK.backside =
             var type_name = widget.get_type_name();
             var name_drop_handler =
                 function (event) {
-                    var dropped = widget.receive_name_from_dropped && TT.UTILITIES.input_area_drop_handler(event, widget.receive_name_from_dropped.bind(widget), widget);
+                    var dropped;
+                    if (name_text_input.button.readOnly) {
+                        // e.g. the name of a function bird (issue #339)
+                        return;
+                    }
+                    dropped = widget.receive_name_from_dropped && TT.UTILITIES.input_area_drop_handler(event, widget.receive_name_from_dropped.bind(widget), widget);
                     if (dropped && widget.robot_in_training()) {
                         widget.robot_in_training().dropped_on_text_area(dropped, widget, {area_selector: ".toontalk-name-input",
                                                                                           setter: 'receive_name_from_dropped',
@@ -1385,7 +1390,7 @@ window.TOONTALK.backside =
                                                                  'text',
                                                                  name_drop_handler);
             var name_change = function () {
-                if (widget.set_name) {
+                if (widget.set_name && !name_text_input.button.readOnly) {
                     widget.set_name(name_text_input.button.value.trim(), true, true);
                 }
             };
