@@ -388,6 +388,7 @@ window.TOONTALK.sensor_backside =
           events: [{name: 'widget added',          attributes: ['back', 'where', 'index']},
                    {name: 'widget added to front', attributes: ['back', 'index']},
                    {name: 'widget added to back',  attributes: ['back']},
+                   {name: 'widget removed from front', attributes: ['back']},
                    {name: 'value changed',         attributes: ['new_value', 'old_value']}]},
          {group:  "Mouse",
           events: with_attributes(['click', 'dblclick', 'mousedown', 'mouseup', 'mousemove', 'mouseenter', 'mouseleave'], mouse_attributes)

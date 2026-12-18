@@ -5569,6 +5569,15 @@ window.TOONTALK.UTILITIES =
            }
        };
 
+       utilities.dispatch_widget_removed = function (target, details) {
+           // a 'widget removed' event and also 'widget removed from front' (or back)
+           // so that programs can keep track of the parts of an element (issue #349)
+           target.dispatchEvent(utilities.create_event('widget removed', details));
+           if (details.where) {
+               target.dispatchEvent(utilities.create_event('widget removed from ' + details.where, details));
+           }
+       };
+
        utilities.create_event = function (name, details) {
            var event;
            try {

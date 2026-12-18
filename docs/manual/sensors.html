@@ -381,6 +381,12 @@ If the widget was dropped in a box then '<i>index</i>' is the number of the hole
 To hear only one of these, use a '<i>widget added to front</i>' or a '<i>widget added to back</i>' sensor instead.
 </p>
 <p>
+When a part is taken off the front of an element widget, by you or by a robot, a '<i>widget removed</i>' event and a '<i>widget removed from front</i>' event happen.
+Their '<i>back</i>' property is a backside of the part that was taken off.
+With these and 'widget added to front' a program can keep a list of an element's parts.
+Since a part's backside shows its <i>left</i>, <i>top</i>, <i>width</i>, and <i>height</i>, such a program can also tell when two parts overlap.
+</p>
+<p>
 Here is a toy example using a 'widget added' sensor:
 </p>
 <div class='toontalk-json' translate='no'>

@@ -801,9 +801,13 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
             // will enable/disable as appropriate
             this.set_ignore_pointer_events(this.get_ignore_pointer_events());
         };
-        new_element.initialize_element = function () {
+        new_element.initialize_element = function (only_if_not_initialized) {
             var frontside_element = this.get_frontside_element();
             var additional_classes, htmnl;
+            if (only_if_not_initialized && initialized) {
+                // resetting the HTML would remove its parts (issue #349)
+                return;
+            }
             if (frontside_element) {
                 html = this.get_HTML();
                 frontside_element.innerHTML = html;
@@ -943,6 +947,9 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
             var index = children.indexOf(child_side);
             if (index >= 0) {
                 children.splice(index, 1);
+                // signal event in case a sensor is listening (issue #349)
+                TT.UTILITIES.dispatch_widget_removed(this.get_frontside_element(true), {element_widget: child_side.get_frontside_element(true),
+                                                                                       where: 'front'});
             }
         };
         new_element.set_HTML(original_html.toString());
@@ -2401,7 +2408,8 @@ window.TOONTALK.element_backside =
                 play_sound_effect_button_clicked, play_video_button_clicked,
                 good_height;
             // need to ensure that it 'knows' its textContent, etc.
-            element_widget.initialize_element();
+            // but if already initialized doing it again removes the element's parts (issue #349)
+            element_widget.initialize_element(true);
             text = element_widget[getter]().trim();
             if (text.length > 0 && !element_widget.is_image_element()) {
                 drop_handler = function (event) {
