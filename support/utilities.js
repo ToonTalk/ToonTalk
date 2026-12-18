@@ -3456,14 +3456,24 @@ window.TOONTALK.UTILITIES =
         };
 
         utilities.check_radio_button = function (button_elements) {
-            var $table = $(button_elements.button).closest(".ui-controlgroup");
-            if ($table.length > 0) {
-                // un-highlight all before setting one
-                $table.find(".ui-state-active").removeClass("ui-state-active")
-                                               .prop("checked", false);
-            };
-            $(button_elements.button).prop("checked", true);
-            $(button_elements.label).addClass('ui-state-active');
+            // the other buttons of the group have the same name and are on the same backside
+            // (this used to look for the group's 'ui-controlgroup' class but that is removed since it doesn't look good
+            //  so when a robot changed a number's format both the old and new formats were shown selected -- issue #352)
+            var button = button_elements.button;
+            var $container = $(button).closest(".toontalk-backside");
+            if ($container.length === 0) {
+                // not yet on a backside
+                $container = $(button).parent().parent();
+            }
+            $container.find("input[type='radio']").each(function () {
+                if (this.name !== button.name || this === button) {
+                    return;
+                }
+                this.checked = false;
+                $(this.labels).removeClass("ui-state-active ui-checkboxradio-checked");
+            });
+            $(button).prop("checked", true);
+            $(button_elements.label).addClass("ui-state-active ui-checkboxradio-checked");
         };
 
         utilities.create_alert_element = function (text) {

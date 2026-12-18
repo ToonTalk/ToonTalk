@@ -436,16 +436,24 @@ window.TOONTALK.robot_action =
     };
     var button_use_animation = function (widget, robot, continuation, class_name_selector, additional_info, delay) {
         var button_element = find_backside_element(widget, class_name_selector);
+        // JQuery UI hides a radio button and shows its label instead, so that is where the robot goes (issue #352)
+        var is_radio_button = button_element && button_element.type === 'radio' && button_element.labels && button_element.labels.length > 0;
+        var element_to_press = is_radio_button ? button_element.labels[0] : button_element;
         var robot_frontside_element = robot.get_frontside_element();
-        var button_visible = button_element && TT.UTILITIES.visible_element(button_element);
+        var button_visible = button_element && TT.UTILITIES.visible_element(element_to_press);
         var new_continuation = function () {
             continuation(button_element);
-            $(button_element).addClass("ui-state-active");
+            if (!is_radio_button) {
+                // a radio button shows it is selected as soon as the robot changes the setting
+                $(button_element).addClass("ui-state-active");
+            }
             if (class_name_selector === ".toontalk-select-function" || class_name_selector === ".toontalk-box-size-input") {
                 button_element.value = additional_info.argument_1;
             }
             setTimeout(function () {
-                           $(button_element).removeClass("ui-state-active");
+                           if (!is_radio_button) {
+                               $(button_element).removeClass("ui-state-active");
+                           }
                            TT.UTILITIES.remove_highlight();
                            robot.run_next_step(true);
                       },
@@ -453,12 +461,12 @@ window.TOONTALK.robot_action =
         };
         var animation_continuation = function () {
             var backside;
-            if (!TT.UTILITIES.visible_element(button_element)) {
+            if (!TT.UTILITIES.visible_element(element_to_press)) {
                 // open advanced settings if button isn't visible
                 backside = widget.get_backside(true);
                 backside.set_advanced_settings_showing(true, backside.get_element());
             }
-            robot.animate_to_element(button_element,
+            robot.animate_to_element(element_to_press,
                                      new_continuation,
                                      robot.transform_animation_speed(TT.animation_settings.ROBOT_ANIMATION_SPEED),
                                      0, 0, true,

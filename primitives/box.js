@@ -74,7 +74,7 @@ window.TOONTALK.box = (function (TT) {
                                                  argument_1: new_value,
                                                  toString: "by changing the orientation to " + (new_value ? "horizontal" : "vertical"),
                                                  // just use the first className to find this button later
-                                                 button_selector: new_value ? ".toontalk-horiztonal-radio-button" : "toontalk-vertical-radio-button"});
+                                                 button_selector: new_value ? ".toontalk-horiztonal-radio-button" : ".toontalk-vertical-radio-button"});
             }
             return this;
         };
