@@ -568,6 +568,35 @@ body > .toontalk-local-alert {
     -o-border-image: url("images/number-border-eighth-size.png") 4 4 round repeat;
     border-image: url("images/number-border-eighth-size.png") 4 4 round repeat;
 }
+/* numbers displayed as bars (issue #298) */
+.toontalk-number-as-length {
+	border: none;
+	background: none;
+}
+.toontalk-length {
+	position: relative;
+	overflow: hidden;
+	background-color: rgb(140, 225, 160);
+	box-shadow: inset 0 0 0 1px rgb(20, 130, 50);
+	color: black;
+	font-family: 'Lucida console', monospace;
+	line-height: 1;
+}
+.toontalk-negative-length {
+	background-color: rgb(250, 170, 160);
+	box-shadow: inset 0 0 0 1px rgb(180, 40, 30);
+}
+.toontalk-length > span {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	white-space: nowrap;
+	text-shadow: 0 0 2px white, 0 0 3px white, 0 0 4px white;
+}
+.toontalk-highlight.toontalk-number-as-length {
+	outline: solid 4px white;
+}
 .toontalk-number-size-unconstrained-by-container {
 /* 	digits in numbers appear too high but this fix causes the numbers to become too big for their container */
 	

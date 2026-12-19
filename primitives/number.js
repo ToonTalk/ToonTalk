@@ -275,9 +275,11 @@ window.TOONTALK.number = (function () {
     var format_radio_button_class_name = function (format) {
         switch (format) {
             case "decimal":             return "toontalk-decimal-radio-button";
+            case "mixed_number":
             case "proper_fraction":     return "toontalk-proper-fraction-radio-button";
             case "improper_fraction":   return "toontalk-improper-fraction-radio-button";
             case "scientific_notation": return "toontalk-scientific-notation-radio-button";
+            case "length":              return "toontalk-length-radio-button";
             default:
                 TT.UTILITIES.report_internal_error("Unsupported number format: " + format);
                 return "";
@@ -466,7 +468,7 @@ window.TOONTALK.number = (function () {
         new_number.set_description(description);
         if (TT.listen) {
             var operations = 'add | plus | sum | addition | subtract | subtraction | take away | times | multiply | multiplication | divide | division | equal | equals';
-            var formats    = 'decimal number | decimal | mixed number | mixed | improper fraction | improper | fraction | scientific notation | scientific';
+            var formats    = 'decimal number | decimal | mixed number | mixed | improper fraction | improper | fraction | scientific notation | scientific | length';
             var number_spoken, plain_text_message, previous_message;
             new_number.add_speech_listeners({commands: (operations + " | " + formats),
                                              numbers_acceptable: true,
@@ -517,6 +519,9 @@ window.TOONTALK.number = (function () {
                                                      case 'scientific notation':
                                                      case 'scientific':
                                                          target_number.set_format('scientific_notation', true, true);
+                                                         break;
+                                                     case 'length':
+                                                         target_number.set_format('length', true, true);
                                                          break;
                                                      default:
                                                           number_spoken = parseFloat(command);
@@ -616,6 +621,54 @@ window.TOONTALK.number = (function () {
             return 1;
         }
         return -1;
+    };
+
+    // a number displayed as a length is a bar with marks that are 1 (or 10, 100, ...) apart (issue #298)
+    var PIXELS_IN_LENGTH_OF_1 = 20;
+    var MINIMUM_LENGTH_IN_PIXELS = 4; // so there is something to see and pick up
+
+    number.is_displayed_as_length = function () {
+        return this.get_format() === 'length' && !this.get_erased();
+    };
+
+    number.length_on_screen = function (room) {
+        // in pixels -- if there isn't room then 1 is shorter than usual (half, a quarter, a tenth, ... as long)
+        var length = Math.min(1e300, Math.abs(bigrat.toDecimal(this.get_value())));
+        var length_of_1 = PIXELS_IN_LENGTH_OF_1;
+        var largest, power_of_10;
+        if (length*length_of_1 > room) {
+            largest = room/length;
+            power_of_10 = Math.pow(10, Math.floor(Math.log(largest)/Math.LN10));
+            length_of_1 = power_of_10*(largest >= 5*power_of_10 ? 5 : (largest >= 2*power_of_10 ? 2 : 1));
+        }
+        return {length:      Math.max(MINIMUM_LENGTH_IN_PIXELS, length*length_of_1),
+                length_of_1: length_of_1};
+    };
+
+    number.to_length_HTML = function (room, height) {
+        var on_screen = this.length_on_screen(room);
+        var operator = this.get_operator();
+        var value = this.toString({without_operator: true});
+        var between_marks = on_screen.length_of_1;
+        var marks = function (distance, thickness) {
+            return "repeating-linear-gradient(to right, transparent 0 " + (distance-thickness) + "px, rgba(0, 60, 0, .45) " +
+                   (distance-thickness) + "px " + distance + "px)";
+        };
+        var label, font_size;
+        while (between_marks < 6) {
+            between_marks *= 10;
+        }
+        if (value.length > 7 && !this.is_integer()) {
+            value = bigrat.toDecimal(this.get_value()).toPrecision(3);
+        }
+        label = (operator === '+' ? "" : html_for_operator(operator)) + value;
+        font_size = Math.min(height*0.5, on_screen.length/((value.length+(operator === '+' ? 0 : 1))*0.65));
+        return "<div class='toontalk-length" + (this.is_negative() ? " toontalk-negative-length" : "") +
+               (this.get_approximate() ? " toontalk-approximate-number" : "") +
+               "' style='width: " + on_screen.length + "px; height: " + height + "px; font-size: " + font_size + "px; " +
+               "background-image: " + marks(between_marks*10, 2) + ", " + marks(between_marks, 1) + ";'>" +
+               // too small to read if there isn't room
+               (font_size < 8 ? "" : "<span>" + label + "</span>") + "</div>";
     };
 
     number.update_display = function () {
@@ -726,9 +779,19 @@ window.TOONTALK.number = (function () {
             child_element = document.createElement('div');
             frontside_element.appendChild(child_element);
         }
-        $(frontside_element).removeClass("toontalk-number-eighth-size-border toontalk-number-quarter-size-border toontalk-number-half-size-border toontalk-number-full-size-border");
+        $(frontside_element).removeClass("toontalk-number-eighth-size-border toontalk-number-quarter-size-border toontalk-number-half-size-border toontalk-number-full-size-border toontalk-number-as-length");
         border_size = this.get_border_size(client_width, client_height);
-        if (no_borders) {
+        if (this.is_displayed_as_length()) {
+            // without a border so that lengths can be compared and added
+            $(frontside_element).addClass("toontalk-number-as-length toontalk-number");
+            if (size_unconstrained_by_container) {
+                if (!frontside_element.toontalk_width_before_length) {
+                    frontside_element.toontalk_width_before_length = Math.max(client_width, this.get_default_width());
+                }
+                client_width = Math.max(300, $(frontside_element).closest(".toontalk-backside-of-top-level").width() || 0)-40;
+                $(frontside_element).css({width: this.length_on_screen(client_width).length});
+            }
+        } else if (no_borders) {
             // e.g. part of an element widget
         } else if (border_size === 4) {
             $(frontside_element).addClass("toontalk-number-eighth-size-border toontalk-number");
@@ -739,13 +802,25 @@ window.TOONTALK.number = (function () {
         } else {
             $(frontside_element).addClass("toontalk-number-full-size-border toontalk-number");
         }
+        if (frontside_element.toontalk_width_before_length && !this.is_displayed_as_length()) {
+            // no longer as wide as its value
+            if (size_unconstrained_by_container) {
+                client_width = frontside_element.toontalk_width_before_length;
+                $(frontside_element).css({width: client_width});
+            }
+            frontside_element.toontalk_width_before_length = undefined;
+        }
         font_height = (client_height-border_size*2);
 //      font_size = TT.UTILITIES.get_style_numeric_property(frontside, "font-size");
         font_width = font_height * TT.FONT_ASPECT_RATIO;
         // could find the font name and use the precise value
         max_decimal_places = client_width / font_width;
-        new_HTML = this.to_HTML(max_decimal_places, client_width, client_height, font_height, this.get_format(), true, this.get_operator(), size_unconstrained_by_container);
-        if (TT.UTILITIES.on_a_nest_in_a_box(frontside_element)) {
+        if (this.is_displayed_as_length()) {
+            new_HTML = this.to_length_HTML(client_width, client_height);
+        } else {
+            new_HTML = this.to_HTML(max_decimal_places, client_width, client_height, font_height, this.get_format(), true, this.get_operator(), size_unconstrained_by_container);
+        }
+        if (TT.UTILITIES.on_a_nest_in_a_box(frontside_element) && !this.is_displayed_as_length()) {
             // need to work around a CSS problem where nested percentage widths don't behave as expected
             new_HTML = add_to_style(new_HTML, "width:"  + (client_width-border_size*2)  + "px;");
             new_HTML = add_to_style(new_HTML, "height:" + (client_height-border_size*2) + "px;");
@@ -775,6 +850,9 @@ window.TOONTALK.number = (function () {
     };
 
     number.get_border_size = function (width, height) {
+        if (this.is_displayed_as_length()) {
+            return 0;
+        }
         if (width <= 64 || height <= 64) {
             return 4;
         } else if (width <= 128 || height <= 128) {
@@ -1537,6 +1615,7 @@ window.TOONTALK.number_backside =
             var mixed_number_format = TT.UTILITIES.create_radio_button("number_format", "proper_fraction", "toontalk-proper-fraction-radio-button", "Mixed number", "Display number as an integer part and a proper fraction.", true);
             var improper_format     = TT.UTILITIES.create_radio_button("number_format", "improper_fraction", "toontalk-improper-fraction-radio-button", "Improper fraction", "Display number as a simple fraction.", true);
             var scientific_format   = TT.UTILITIES.create_radio_button("number_format", "scientific_notation", "toontalk-scientific-notation-radio-button", "Scientific notation", "Display number as a decimal between 1 and 10 multiplied by ten to some power.", true);
+            var length_format       = TT.UTILITIES.create_radio_button("number_format", "length", "toontalk-length-radio-button", "Length", "Display number as a bar that is as long as the number.", true);
             var plus     = TT.UTILITIES.create_radio_button("operator", "+", "toontalk-plus-radio-button", "+", "Add me to what I'm dropped on.", true); // no need for &plus;
             var minus    = TT.UTILITIES.create_radio_button("operator", "-", "toontalk-minus-radio-button", "&minus;", "Subtract me from what I'm dropped on.", true);
             var multiply = TT.UTILITIES.create_radio_button("operator", "*", "toontalk-times-radio-button", "&times;", "Multiply me with what I'm dropped on.", true);
@@ -1645,7 +1724,7 @@ window.TOONTALK.number_backside =
                 number.render_if_visible();
             };
             var update_format = function () {
-                var selected = TT.UTILITIES.selected_radio_button(decimal_format, mixed_number_format, improper_format, scientific_format);
+                var selected = TT.UTILITIES.selected_radio_button(decimal_format, mixed_number_format, improper_format, scientific_format, length_format);
                 var format;
                 if (selected) {
                     format = selected.button.value;
@@ -1661,7 +1740,7 @@ window.TOONTALK.number_backside =
                 }
             };
             var number_set   = TT.UTILITIES.create_horizontal_table(numerator_input.container, slash, denominator_input.container);
-            var format_set   = TT.UTILITIES.create_div(decimal_format, mixed_number_format, improper_format, scientific_format);
+            var format_set   = TT.UTILITIES.create_div(decimal_format, mixed_number_format, improper_format, scientific_format, length_format);
             var operator_set = TT.UTILITIES.create_div(plus, minus, multiply, divide, set);
             var advanced_settings_button = TT.backside.create_advanced_settings_button(backside, number);
             var generic_backside_update = backside.update_display.bind(backside);
@@ -1677,6 +1756,8 @@ window.TOONTALK.number_backside =
                 return mixed_number_format;
                 case "scientific_notation":
                 return scientific_format;
+                case "length":
+                return length_format;
                 }
             };
             var button_for_operator = function () {
@@ -1711,6 +1792,7 @@ window.TOONTALK.number_backside =
             mixed_number_format.button.addEventListener('change', update_format);
             improper_format.button    .addEventListener('change', update_format);
             scientific_format.button  .addEventListener('change', update_format);
+            length_format.button      .addEventListener('change', update_format);
             TT.UTILITIES.check_radio_button(button_for_format());
             TT.UTILITIES.check_radio_button(button_for_operator());
             plus.button    .addEventListener('change', update_operator);
