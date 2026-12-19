@@ -264,7 +264,7 @@ window.TOONTALK.actions =
                     } else {
                         first_robot.run();
                     }
-                    robot.rerender();
+                    robot.render_if_visible();
                 };
                 if (first_robot_still_visible) {
                     if (!frontside_element.parentElement && robot.get_parent_of_frontside()) {

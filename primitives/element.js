@@ -339,6 +339,11 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                           old_value: old_html,
                           new_value: html});
             });
+            if (initialized) {
+                // user sensors, as numbers do (issue #147)
+                TT.UTILITIES.dispatch_toontalk_event(this, 'value changed', {old_value: old_html,
+                                                                             new_value: html});
+            }
             return true;
         };
         // sub classes can call set_HTML_from_sub_classes from within their set_HTML without recurring
@@ -718,7 +723,7 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                 style_attributes.forEach(function (attribute_name) {
                                              this.add_to_css(attribute_name, this.get_attribute(attribute_name));
                                          }.bind(this));
-                this.rerender();
+                this.render_if_visible();
             }
             children.forEach(function (child) {
                 child.set_running(new_value, top_level_context);
@@ -923,7 +928,7 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                                                  original_height = height;
                                                  if (parent) {
                                                      if (parent.get_box) {
-                                                         parent.get_box().rerender();
+                                                         parent.get_box().render_if_visible();
                                                          return;
                                                      } // else if there is another container that constrains the dimensions of this rerender it too
                                                  }
@@ -932,7 +937,7 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                                                                               // should this be conditional on attribute name not being 'left' or 'top'?
                                                                               this.add_to_css(attribute_name, this.get_attribute(attribute_name));
                                                                           }.bind(this));
-                                                 this.rerender();
+                                                 this.render_if_visible();
                                              }.bind(this),
                                              recompute);
         };
@@ -1239,7 +1244,7 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
             side_of_other.remove();
         } else {
             this.add_child(side_of_other);
-            this.rerender();
+            this.render_if_visible();
         }
         return true;
     };
@@ -1374,7 +1379,7 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                     style_attributes.push(attribute);
                 }
             }
-            this.rerender();
+            this.render_if_visible();
         }
         return true;
     };
@@ -1548,7 +1553,7 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                     style_attributes.push(attribute);
                 }
             }
-            this.rerender();
+            this.render_if_visible();
             // and show the new value in its attribute widgets
             (this.get_original_copies()[attribute] || []).forEach(function (attribute_widget) {
                 attribute_widget.set_HTML_from_sub_classes(new_value);
@@ -1878,7 +1883,7 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
             value_setter = attribute_widget.set_value_from_decimal.bind(attribute_widget);
             if (attributes_needing_updating.indexOf(attribute_name) >= 0) {
                 this.on_update_display(function () {
-                    attribute_widget.rerender();
+                    attribute_widget.render_if_visible();
                     return true; // don't remove
                 });
                 if (attribute_name === 'left' || attribute_name === 'top') {
@@ -2292,7 +2297,7 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
             this.set_attribute('height', height);
         }
         TT.UTILITIES.set_timeout(function () {
-            this.rerender();
+            this.render_if_visible();
             // -20 for top margin
             $(this.get_frontside_element()).find("iframe").attr('width',  width)
                                                           .attr('height', height-20);
@@ -2793,7 +2798,7 @@ window.TOONTALK.element_backside =
                 }
                 element_widget.get_backside_widgets().forEach(function (widget) {
                     if (widget && widget.get_widget().is_attribute_widget()) {
-                        widget.rerender();
+                        widget.render_if_visible();
                     }
                 });
                 generic_backside_update();

@@ -308,7 +308,7 @@ window.TOONTALK.robot = (function (TT) {
                 if (this.visible()) {
                     $(this.get_frontside_element()).removeClass("toontalk-robot-waiting");
                     this.set_animating(false);
-                    this.rerender();
+                    this.render_if_visible();
                 }
             }
             if (this.get_next_robot()) {
@@ -596,6 +596,7 @@ window.TOONTALK.robot = (function (TT) {
             if (this.robot_training_this_robot()) {
                 this.robot_training_this_robot().started_training_another(this);
             }
+            TT.UTILITIES.dispatch_toontalk_event(this, 'training started');
         };
         new_robot.training_finished = function () {
             if (!this.being_trained) {
@@ -612,10 +613,11 @@ window.TOONTALK.robot = (function (TT) {
                 }
             }
             $(this.get_frontside_element()).removeClass("toontalk-ghost-robot");
-            this.rerender();
+            this.render_if_visible();
             this.being_trained = false;
             this.update_title();
             this.backup_all();
+            TT.UTILITIES.dispatch_toontalk_event(this, 'training finished');
             this.robot_finished_training();
             if (this.robot_in_training()) {
                 // robot finished training a robot
@@ -835,7 +837,7 @@ window.TOONTALK.robot = (function (TT) {
                                        .find(".toontalk-conditions-not-matched, .toontalk-conditions-waiting").removeClass("toontalk-conditions-not-matched toontalk-conditions-waiting");
             };
             clear_all_mismatch_displays(frontside_condition_widget);
-            this.rerender();
+            this.render_if_visible();
         }
         if (context) {
             // context should be undefined if this robot is just repeatedly running
@@ -959,7 +961,7 @@ window.TOONTALK.robot = (function (TT) {
         if (this.match_status) {
             if (this.match_status.is_widget) { // failed to match - this.match_status is the cause
                 $(this.match_status.get_frontside_element()).addClass("toontalk-conditions-not-matched");
-                this.rerender();
+                this.render_if_visible();
                 if (!this.get_next_robot()) {
                     return this.match_status;
                 }
@@ -1389,7 +1391,7 @@ window.TOONTALK.robot = (function (TT) {
                     css.top  = relative_top;
                     $(thing_in_hand_element).css(css);
                     if (thing_in_hand) {
-                        thing_in_hand.rerender();
+                        thing_in_hand.render_if_visible();
                     }
                 }
             });
@@ -1866,7 +1868,7 @@ window.TOONTALK.robot_backside =
                                     // if custom CSS wasn't generated set it here
                                     $(condition_element).css(css);
                                 }
-                                condition_widget.rerender();
+                                condition_widget.render_if_visible();
                             };
         var conditions_panel;
         $(condition_element).addClass("toontalk-conditions-contents " + class_name);
@@ -1913,7 +1915,7 @@ window.TOONTALK.robot_backside =
                                               backside_element.firstChild);
             }
             frontside_condition_widget.set_visible(robot_visible);
-            frontside_condition_widget.rerender();
+            frontside_condition_widget.render_if_visible();
         }
         if (backside_conditions && $(backside_element).find(".toontalk-backside-condition").length === 0) {
             // there are extra conditions and they haven't already been added
@@ -1960,7 +1962,7 @@ window.TOONTALK.robot_backside =
                         backside_element.insertBefore(condition_element, backside_element.firstChild.nextSibling);
                     }
                     backside_condition.set_visible(robot_visible);
-                    backside_condition.rerender();
+                    backside_condition.render_if_visible();
                 }
             });
         }

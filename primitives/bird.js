@@ -95,7 +95,7 @@ window.TOONTALK.bird = (function (TT) {
                         $(frontside_element).removeClass("toontalk-bird-gimme")
                                             .addClass("toontalk-bird-static " + this.get_class_name_with_color("toontalk-bird-static"));
                         if (this.get_parent_of_frontside()) {
-                            this.get_parent_of_frontside().rerender();
+                            this.get_parent_of_frontside().render_if_visible();
                         }
                     }.bind(this));
                     message_side.set_visible(nest.visible()); // since nest is
@@ -194,7 +194,7 @@ window.TOONTALK.bird = (function (TT) {
                             $(bird_frontside_element).removeClass("toontalk-bird-morph-to-static");
                             $(bird_frontside_element).addClass("toontalk-bird-static " + this.get_class_name_with_color("toontalk-bird-static"));
                             if (parent) {
-                                parent.get_widget().rerender();
+                                parent.get_widget().render_if_visible();
                             }
                         }.bind(this);
                         bird_frontside_element.style.position = bird_style_position;
@@ -204,9 +204,9 @@ window.TOONTALK.bird = (function (TT) {
                         }
                         if (parent) {
                             if (parent.get_widget().is_top_level()) {
-                                this.rerender();
+                                this.render_if_visible();
                             } else {
-                                parent.get_widget().rerender();
+                                parent.get_widget().render_if_visible();
                             }
                         }
                         // note that if the bird left a container unwatched
@@ -362,7 +362,7 @@ window.TOONTALK.bird = (function (TT) {
                         TT.UTILITIES.set_absolute_position(this.element_to_display_when_flying, where_to_leave_it);
                         parent = message_side.get_parent_of_frontside();
                         if (parent && !parent.is_backside()) {
-                            parent.rerender();
+                            parent.render_if_visible();
                             // don't understand why parentless widgets should be made visible
                         }
                     } else {
@@ -739,7 +739,7 @@ window.TOONTALK.bird = (function (TT) {
         };
         new_bird.set_function_name = function (new_name) {
             if (nest && nest.is_function_nest() && nest.set_function_name(new_name)) {
-                this.rerender();
+                this.render_if_visible();
                 if (this.robot_in_training()) {
                     this.robot_in_training().edited(this, {setter_name: "set_function_name",
                                                            argument_1:  new_name,
@@ -1090,7 +1090,7 @@ window.TOONTALK.nest = (function (TT) {
                 }
                 widget_side.set_visible(nest_visible);
                 if (nest_visible) {
-                    this.get_containing_widget().rerender();
+                    this.get_containing_widget().render_if_visible();
                 } else {
                     widget_side.hide();
                 }
@@ -1105,7 +1105,7 @@ window.TOONTALK.nest = (function (TT) {
             if (options.event) {
                 this.backup_all();
             }
-            this.rerender();
+            this.render_if_visible();
         };
         new_nest.animate_bird_delivery = function (message_side, bird, options) {
             var start_position, bird_parent_element, visible, $bird_element, top_level_offset;
@@ -1457,7 +1457,7 @@ window.TOONTALK.nest = (function (TT) {
                                },
                                1000);
                 }
-                this.rerender();
+                this.render_if_visible();
                 frontside_element = this.get_frontside_element(true);
                 TT.UTILITIES.add_animation_class(frontside_element, "toontalk-hatch-egg");
                 hatching_finished_handler = function () {
@@ -1549,7 +1549,7 @@ window.TOONTALK.nest = (function (TT) {
                                                        top:  resting_top +top_level_backside_position.top},
                                                       bird_fly_continuation,
                                                       options.robot && options.robot.transform_animation_speed(TT.animation_settings.BIRD_ANIMATION_SPEED));
-                    this.rerender();
+                    this.render_if_visible();
                 }.bind(this);
                 TT.UTILITIES.add_one_shot_event_handler(frontside_element, "animationend", 2000, hatching_finished_handler);
             }
@@ -1653,7 +1653,7 @@ window.TOONTALK.nest = (function (TT) {
             TT.UTILITIES.give_tooltip(frontside_element, this.get_title());
             $(frontside_element).addClass("toontalk-nest");
             if (backside) {
-                backside.rerender();
+                backside.render_if_visible();
             }
         };
         if (!add_copy_private_key) {
@@ -1808,7 +1808,7 @@ window.TOONTALK.nest = (function (TT) {
                         // then just some time wasted re-rendering them
                         bird = TT.UTILITIES.widget_side_of_element(this);
                         TT.UTILITIES.set_css(bird.get_element(), {'font-size': TT.UTILITIES.font_size(new_value, .4*bird.get_width(), {height: .6*bird.get_height()})});
-                        bird.rerender();
+                        bird.render_if_visible();
                     }
                 });
             }

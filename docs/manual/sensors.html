@@ -387,6 +387,14 @@ With these and 'widget added to front' a program can keep a list of an element's
 Since a part's backside shows its <i>left</i>, <i>top</i>, <i>width</i>, and <i>height</i>, such a program can also tell when two parts overlap.
 </p>
 <p>
+A '<i>value changed</i>' event happens when a number, or the text of an element widget, changes. Its properties are '<i>new_value</i>' and '<i>old_value</i>'.
+A '<i>back opened</i>' event happens when you (or a robot) open the back of something, and a '<i>back closed</i>' event when it is closed.
+</p>
+<p>
+If you write JavaScript for a page that uses ToonTalk, for example for an interactive tutorial, you can listen for all of these events on the widget's element.
+Robots also have '<i>training started</i>' and '<i>training finished</i>' events.
+</p>
+<p>
 Here is a toy example using a 'widget added' sensor:
 </p>
 <div class='toontalk-json' translate='no'>

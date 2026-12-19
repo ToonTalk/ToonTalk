@@ -67,7 +67,7 @@ window.TOONTALK.box = (function (TT) {
             horizontal = new_value;
             if (update_display) {
                 $(this.get_frontside_element()).children(".toontalk-side").remove();
-                this.rerender();
+                this.render_if_visible();
             }
             if (train && this.robot_in_training()) {
                 this.robot_in_training().edited(this,
@@ -107,9 +107,9 @@ window.TOONTALK.box = (function (TT) {
                 // subtract 20 since that is the top border of toontalk-iframe-container
                 $(content_element).find("iframe").attr('width',  hole_dimensions.width)
                                                  .attr('height', hole_dimensions.height-20);
-                new_content.rerender();
+                new_content.render_if_visible();
             }
-            this.rerender();
+            this.render_if_visible();
             if (TT.debugging) {
                 this._debug_string = this.to_debug_string();
             }
@@ -163,15 +163,15 @@ window.TOONTALK.box = (function (TT) {
             size = new_size;
             if (update_display) {
                 if (this.constrained_by_container()) {
-                    // dimensions depend upon parent so rerender it too
+                    // dimensions depend upon parent so render it too
                     // box is grandparent
                     parent = this.get_parent_of_frontside();
                     if (parent.is_hole()) {
                         parent = parent.get_parent_of_frontside();
                     }
-                    parent.rerender();
+                    parent.render_if_visible();
                 } else {
-                    this.rerender();
+                    this.render_if_visible();
                 }
             }
             listeners = this.get_listeners('contents_or_properties_changed');
@@ -259,7 +259,7 @@ window.TOONTALK.box = (function (TT) {
             }
             hole_descriptions = new_value;
             if (update_display) {
-                this.rerender();
+                this.render_if_visible();
             }
             if (train && this.robot_in_training()) {
                 this.robot_in_training().edited(this,
@@ -710,7 +710,7 @@ window.TOONTALK.box = (function (TT) {
                 }
                 // tried to delay the following until the changes to this box in the DOM have settled down
                 // but the hole's contents may have changed
-                hole.get_contents().rerender();
+                hole.get_contents().render_if_visible();
             }
             if (hole.is_element()) {
                 css = {width:  new_width,
@@ -775,7 +775,7 @@ window.TOONTALK.box = (function (TT) {
                         hole_element = hole.get_element();
                         $(hole_element).addClass("toontalk-hole-number-" + index);
                         if (hole.get_contents()) {
-                            hole.get_contents().rerender();
+                            hole.get_contents().render_if_visible();
                         }
                         update_hole(hole_element, hole, index);
                         frontside_element.appendChild(hole_element);
@@ -973,7 +973,7 @@ window.TOONTALK.box = (function (TT) {
         }
         result = side_of_other.box_dropped_on_me && side_of_other.box_dropped_on_me(this, options);
         if (options.event) {
-            side_of_other.rerender();
+            side_of_other.render_if_visible();
         }
         if (result) {
             this.remove();
@@ -1072,7 +1072,7 @@ window.TOONTALK.box = (function (TT) {
                 rest.saved_width  = width;
                 rest.saved_height = Math.max(minimum_size, height*(size-number_of_holes)/size);
             }
-            this.rerender();
+            this.render_if_visible();
         } else {
             // the new box gets the default size for its holes when it is shown
             rest.saved_width = rest.saved_height = undefined;
@@ -1108,7 +1108,7 @@ window.TOONTALK.box = (function (TT) {
         if (index >= 0) {
             this.set_hole(index, undefined, update_display);
             if (update_display) {
-                this.rerender();
+                this.render_if_visible();
                 part_side.restore_dimensions();
             }
         }
@@ -1302,7 +1302,7 @@ window.TOONTALK.box_backside =
                 function (event) {
                     var dropped = TT.UTILITIES.input_area_drop_handler(event, box.receive_size_from_dropped.bind(box), box);
                     if (dropped) {
-                        box.rerender();
+                        box.render_if_visible();
                         if (box.robot_in_training()) {
                             box.robot_in_training().dropped_on_text_area(dropped, box, {area_selector: ".toontalk-box-size-input",
                                                                                         setter: 'receive_size_from_dropped',
@@ -1368,7 +1368,7 @@ window.TOONTALK.box_backside =
                                                // primary backsides update when frontside does
                                                box.add_listener('contents_or_properties_changed',
                                                                 function () {
-                                                                    backside.rerender();
+                                                                    backside.render_if_visible();
                                                                 });
                                            }
                                        });
@@ -1377,7 +1377,7 @@ window.TOONTALK.box_backside =
             $(buttons).controlgroup()
                       .removeClass("ui-controlgroup"); // doesn't look good
             backside_element.appendChild(advanced_settings_button);
-            backside.rerender();
+            backside.render_if_visible();
             return backside;
         }};
 }(window.TOONTALK));
@@ -1502,7 +1502,7 @@ window.TOONTALK.box_hole =
                                                                                          index: this.get_index()});
                     }
                 } else {
-                    box.rerender();
+                    box.render_if_visible();
                     this.set_contents(dropped, options);
                 }
                 return true;
@@ -1639,7 +1639,7 @@ window.TOONTALK.box_hole =
                 }
                 // otherwise nothing to do
             };
-            hole.rerender = function () {
+            hole.render_if_visible = function () {
                 if (contents && this.visible()) {
                     return this.render();
                 }

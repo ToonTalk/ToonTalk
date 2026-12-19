@@ -58,7 +58,7 @@ window.TOONTALK.robot_action =
                          }
                          thing_in_hand.drop_on(target, {robot: robot});
                          robot.set_thing_in_hand(undefined);
-                         target.rerender();
+                         target.render_if_visible();
                          robot.add_newly_created_widget_if_new(thing_in_hand);
                          if (thing_in_hand.robot_waiting_before_next_step === robot) {
                              // NOTE thing_in_hand needs to call robot.run_next_step();
@@ -360,7 +360,7 @@ window.TOONTALK.robot_action =
                         }
                     }
                 }
-                robot.rerender();
+                robot.render_if_visible();
             }
             continuation();
             if (thing_in_hand.drop_on && thing_in_hand.visible()) {
@@ -412,7 +412,7 @@ window.TOONTALK.robot_action =
             // will be called once the backside exists
             return $(target.get_backside_element()).find(additional_info.area_selector).get(0);
         };
-        robot.rerender();
+        robot.render_if_visible();
         if (!TT.UTILITIES.visible_element(target.get_backside_element())) {
             click_and_open_backside(target,
                                     robot,
@@ -549,7 +549,7 @@ window.TOONTALK.robot_action =
             if (parent && parent.get_widget().get_type_name() !== 'top-level' && parent.update_display) {
                 parent.update_display();
             }
-            widget.rerender(); // if wasn't removed
+            widget.render_if_visible(); // if wasn't removed
         };
         move_to_tool_and_use_animation(widget, robot, new_continuation, "toontalk-vacuum-ready-small", "toontalk-vacuum");
     };

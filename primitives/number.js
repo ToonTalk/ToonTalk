@@ -365,7 +365,7 @@ window.TOONTALK.number = (function () {
                                                                                new_value: new_value}));
                 }
                 value = new_value;
-                this.rerender(); // will update if visible
+                this.render_if_visible(); // will update if visible
                 if (TT.debugging) {
                     this._debug_string = this.to_debug_string();
                     if (new_value.toString() === "0,0") {
@@ -415,7 +415,7 @@ window.TOONTALK.number = (function () {
             function (new_value, update_now, train) {
                 format = new_value;
                 if (update_now) {
-                    this.rerender();
+                    this.render_if_visible();
                 }
                 if (train && this.robot_in_training()) {
                     this.robot_in_training().edited(this,
@@ -434,7 +434,7 @@ window.TOONTALK.number = (function () {
             function (new_value, update_now, train) {
                 operator = new_value;
                 if (update_now) {
-                    this.rerender();
+                    this.render_if_visible();
                 }
                 if (train && this.robot_in_training()) {
                     this.robot_in_training().edited(this,
@@ -453,7 +453,7 @@ window.TOONTALK.number = (function () {
             function (new_value, update_now) {
                 approximate = new_value;
                 if (update_now) {
-                    this.rerender();
+                    this.render_if_visible();
                 }
                 return this;
             };
@@ -1033,7 +1033,7 @@ window.TOONTALK.number = (function () {
                  }
                  if (this.number_dropped_on_me_semantics(side_of_other_number, options) && options.robot) {
                      // will stop if drop signaled an error
-                     this.rerender();
+                     this.render_if_visible();
                      options.robot.run_next_step();
                  }
                  if (options.event) {
@@ -1151,7 +1151,7 @@ window.TOONTALK.number = (function () {
                                      width:  rest.saved_width,
                                      height: rest.saved_height});
             }
-            rest.rerender();
+            rest.render_if_visible();
             if (TT.sounds && (options.event || (options.robot && options.robot.visible()))) {
                 // desktop ToonTalk plays a click as the box cracks
                 TT.sounds.click.play();
@@ -1634,7 +1634,7 @@ window.TOONTALK.number_backside =
                                                                    button_selector: "." + first_class_name});
                     }
                 }
-                number.rerender();
+                number.render_if_visible();
             };
             var update_format = function () {
                 var selected = TT.UTILITIES.selected_radio_button(decimal_format, mixed_number_format, improper_format, scientific_format);
@@ -1729,7 +1729,7 @@ window.TOONTALK.number_backside =
                                            if (!backside.is_primary_backside()) {
                                                // primary backsides update when frontside does
                                                number.add_listener('value_changed', function () {
-                                                     backside.rerender();
+                                                     backside.render_if_visible();
                                                  });
                                            }
                                        });

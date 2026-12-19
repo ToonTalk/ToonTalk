@@ -23,7 +23,7 @@ window.TOONTALK.scale = (function (TT) {
         var full_size_height = 91;
         var aspect_ratio = full_size_width/full_size_height;
         var contents_listener = function () {
-                                    new_scale.rerender();
+                                    new_scale.render_if_visible();
                                 };
         // what the scale depends upon now, i.e. what is in each pan or, if that is a nest, what is on top of it (issue #274)
         // and if it is a box also what is in its holes (issue #180)
@@ -547,7 +547,7 @@ window.TOONTALK.scale = (function (TT) {
         set_visible_as_box = new_scale.set_visible;
         new_scale.set_visible = function (new_value, depth) {
             set_visible_as_box.call(this, new_value, depth?depth+1:1);
-            // need to rerender the scale when what it compares changes but only if watched
+            // need to render the scale again when what it compares changes but only if watched
             listen_to_compared(new_value);
         };
         new_scale.set_name = undefined; // unlike boxes which re-use name for labels

@@ -4197,7 +4197,7 @@ window.TOONTALK.UTILITIES =
                                                 place_element('left', ui.position.left-ui.originalPosition.left);
                                                 place_element('top',  ui.position.top -ui.originalPosition.top);
                                             }
-                                            widget.rerender();
+                                            widget.render_if_visible();
                                 },
                                 stop: function (event, ui) {
                                           if (widget.robot_in_training && widget.robot_in_training()) {
@@ -4569,7 +4569,7 @@ window.TOONTALK.UTILITIES =
                                            // so putting it back in original_parent would take it from where it now belongs (issue #513)
                                        } else if (original_parent) {
                                            original_parent.appendChild(element);
-                                           TT.UTILITIES.widget_side_of_element(element).rerender();
+                                           TT.UTILITIES.widget_side_of_element(element).render_if_visible();
                                        } else {
                                            $(element).remove();
                                        }
@@ -5743,7 +5743,7 @@ window.TOONTALK.UTILITIES =
                           $(element).removeClass("toontalk-has-attached-callback");
                           element.toontalk_attached_callback = undefined;
                           if (element.toontalk_widget_side) {
-                              element.toontalk_widget_side.rerender();
+                              element.toontalk_widget_side.render_if_visible();
                           }
                       };
            element.toontalk_attached_callback = callback;
@@ -5770,6 +5770,14 @@ window.TOONTALK.UTILITIES =
            target.dispatchEvent(utilities.create_event('widget removed', details));
            if (details.where) {
                target.dispatchEvent(utilities.create_event('widget removed from ' + details.where, details));
+           }
+       };
+
+       utilities.dispatch_toontalk_event = function (widget, name, details) {
+           // sensors on the back of the widget and a page's own JavaScript can listen for these (issue #147)
+           var frontside_element = widget.get_frontside_element();
+           if (frontside_element) {
+               frontside_element.dispatchEvent(utilities.create_event(name, details || {}));
            }
        };
 
@@ -6294,10 +6302,10 @@ Edited by Ken Kahn for better integration with the rest of the ToonTalk code
         let success_callback = function (spoken, event) {
             if (options.descriptions_acceptable && options.widget && utilities.spoken_command_is_a_description(spoken, options.widget)) {
                 // description updated
-                options.widget.rerender();
+                options.widget.render_if_visible();
             } else if (options.names_acceptable && options.widget && utilities.spoken_command_is_a_naming(spoken, options.widget)) {
                 // name updated
-                options.widget.rerender();
+                options.widget.render_if_visible();
             } else if (options.success_callback) {
                 options.success_callback(spoken, event);
             }
@@ -6408,10 +6416,10 @@ Edited by Ken Kahn for better integration with the rest of the ToonTalk code
 //                 console.log(command + " confidence : " + confidence);
 //                 if (options.descriptions_acceptable && options.widget && utilities.spoken_command_is_a_description(command, options.widget)) {
 //                     // description updated
-//                     options.widget.rerender();
+//                     options.widget.render_if_visible();
 //                 } else if (options.names_acceptable && options.widget && utilities.spoken_command_is_a_naming(command, options.widget)) {
 //                     // name updated
-//                     options.widget.rerender();
+//                     options.widget.render_if_visible();
 //                 } else if (options.success_callback) {
 //                     options.success_callback(command, event);
 //                 }

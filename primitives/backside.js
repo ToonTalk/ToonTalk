@@ -365,7 +365,7 @@ window.TOONTALK.backside =
                                                 $(close_button).hide();
                                                 // and use my description as the tool tip
                                                 new_title = "This will match " + backside.toString() + ".";
-                                                backside.rerender();
+                                                backside.render_if_visible();
                                             } else if (widget.is_robot()) {
                                                 new_title = "On the back of the robot you can change the conditions and setting of the robot.";
                                             } else if (widget.is_top_level()) {
@@ -429,7 +429,7 @@ window.TOONTALK.backside =
                 }
                 erased = new_value;
                 if (update_now) {
-                    this.rerender();
+                    this.render_if_visible();
                 }
             };
             if (!widget.get_backside) {
@@ -535,7 +535,7 @@ window.TOONTALK.backside =
                             TT.sounds.drop.play();
                         }
                         side_of_other_element = side_of_other.get_element(this.visible());
-                        side_of_other.rerender();
+                        side_of_other.render_if_visible();
                         this.grow_to_hold(side_of_other_element);
                         if (options.event) {
                             backside_element.appendChild(side_of_other_element);
@@ -756,7 +756,7 @@ window.TOONTALK.backside =
                                             $(widget_side_element).css(css);
                                         }
                                         backside_widget_side.set_visible(backside_visible);
-                                        backside_widget_side.get_widget().rerender();
+                                        backside_widget_side.get_widget().render_if_visible();
                                     }.bind(this));
                     }.bind(this),
                     100);
@@ -1570,6 +1570,9 @@ window.TOONTALK.backside =
                 return;
             }
             widget = this.get_widget();
+            if (this.visible()) {
+                TT.UTILITIES.dispatch_toontalk_event(widget, 'back closed');
+            }
             robot_in_training = widget.robot_in_training();
             if (robot_in_training && robot_in_training.get_training_context() === widget) {
                 // closing the backside of a context while a robot is being trained to work on it
@@ -1708,7 +1711,7 @@ window.TOONTALK.backside =
             TT.DISPLAY_UPDATES.pending_update(this);
         },
 
-        rerender: function () {
+        render_if_visible: function () {
             // state has changed so needs to be rendered again (if visible)
             if (this.visible()) {
                 TT.DISPLAY_UPDATES.pending_update(this);

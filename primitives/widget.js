@@ -220,7 +220,7 @@ window.TOONTALK.widget = (function (TT) {
                 widget.set_erased = function (new_value, update_now) {
                     erased = new_value;
                     if (update_now) {
-                        this.rerender();
+                        this.render_if_visible();
                     }
                 };
             }
@@ -492,7 +492,7 @@ window.TOONTALK.widget = (function (TT) {
                                             backside_widget.set_running(new_value);
                                         }
                                    }
-                                   backside_widget.rerender();
+                                   backside_widget.render_if_visible();
                              }.bind(this));
                          }.bind(this));
                     }
@@ -517,7 +517,7 @@ window.TOONTALK.widget = (function (TT) {
                         }
                     }
                     if (!unchanged_value) {
-                        this.rerender();
+                        this.render_if_visible();
                     }
                 };
             }
@@ -576,7 +576,7 @@ window.TOONTALK.widget = (function (TT) {
                     var new_continuation =
                         function () {
                              this.animate_to_element(find_widget_element(target_widget, robot), continuation, speed, left_offset, top_offset, more_animation_follows, duration && Math.max(0, duration-100));
-                             this.rerender();
+                             this.render_if_visible();
                          }.bind(this);
                     if (duration) {
                         // delay for DOM to settle down in case target_widget is brand new
@@ -913,7 +913,7 @@ window.TOONTALK.widget = (function (TT) {
                     }
                     description = new_value;
                     if (update_display) {
-                        this.rerender();
+                        this.render_if_visible();
                     }
                     if (train && this.robot_in_training()) {
                         this.robot_in_training().edited(this,
@@ -955,7 +955,7 @@ window.TOONTALK.widget = (function (TT) {
                     // name change may cause font size change
                     TT.UTILITIES.set_css(this.get_element(), {'font-size': this.name_font_size()});
                     if (update_display) {
-                        this.rerender();
+                        this.render_if_visible();
                     }
                     if (train && this.robot_in_training()) {
                         this.robot_in_training().edited(this,
@@ -1842,6 +1842,7 @@ window.TOONTALK.widget = (function (TT) {
                         }
                 }.bind(this));
             }
+            TT.UTILITIES.dispatch_toontalk_event(this, 'back opened');
             return backside;
         },
 
@@ -1890,7 +1891,7 @@ window.TOONTALK.widget = (function (TT) {
             TT.DISPLAY_UPDATES.pending_update(this);
         },
 
-        rerender: function () {
+        render_if_visible: function () {
             // state has changed so needs to be rendered again (if visible)
             if (this.visible()) {
                 this.render();

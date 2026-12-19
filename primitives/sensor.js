@@ -19,7 +19,7 @@ window.TOONTALK.sensor = (function (TT) {
         if (widget.get_type_name() === 'element') {
             widget.set_additional_classes("toontalk-string-value-from-sensor");
             if (sensor.visible()) {
-                widget.rerender();
+                widget.render_if_visible();
             }
         }
     };
@@ -303,7 +303,7 @@ window.TOONTALK.sensor = (function (TT) {
                              } else if (event.detail && event.detail.element_widget && attribute === 'front') {
                                  return TT.UTILITIES.widget_side_of_element(event.detail.element_widget);
                              } else if (event.detail && event.detail[attribute] !== undefined) {
-                                 if (event.type === 'value changed') {
+                                 if (event.type === 'value changed' && typeof event.detail[attribute] !== 'string') {
                                      return TT.number.create_from_bigrat(event.detail[attribute]);
                                  }
                                  return event.detail[attribute];
@@ -355,7 +355,7 @@ window.TOONTALK.sensor = (function (TT) {
                 previous_contents.forEach(function (side) {
                     style_contents(side.get_widget(), sensor);
                 });
-                sensor.rerender();
+                sensor.render_if_visible();
             },
             500);
         }
@@ -389,7 +389,9 @@ window.TOONTALK.sensor_backside =
                    {name: 'widget added to front', attributes: ['back', 'index']},
                    {name: 'widget added to back',  attributes: ['back']},
                    {name: 'widget removed from front', attributes: ['back']},
-                   {name: 'value changed',         attributes: ['new_value', 'old_value']}]},
+                   {name: 'value changed',         attributes: ['new_value', 'old_value']},
+                   {name: 'back opened',           attributes: ['type']},
+                   {name: 'back closed',           attributes: ['type']}]},
          {group:  "Mouse",
           events: with_attributes(['click', 'dblclick', 'mousedown', 'mouseup', 'mousemove', 'mouseenter', 'mouseleave'], mouse_attributes)
                       .concat([{name: 'wheel', attributes: ['deltaY', 'deltaX'].concat(mouse_attributes)}])},
