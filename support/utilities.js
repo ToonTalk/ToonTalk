@@ -3009,6 +3009,8 @@ window.TOONTALK.UTILITIES =
                           if (TT.speak) {
                               // first cancel any old speech
                               window.speechSynthesis.cancel();
+                              // and say this even if everything is paused (issue #285)
+                              window.speechSynthesis.resume();
                               if (!is_robot) {
                                   // prevent repeating the same text for the same element - except robots which have complex generated titles
                                   when_speaking_finished = function (event) {
@@ -5817,6 +5819,13 @@ window.TOONTALK.UTILITIES =
            audio_objects_playing = [];
        };
 
+       utilities.get_audio_objects_playing = function () {
+           // without duplicates (e.g. if started, paused, and started again)
+           return audio_objects_playing.filter(function (audio_object, index) {
+               return audio_objects_playing.indexOf(audio_object) === index;
+           });
+       };
+
        utilities.stop_audio_objects = function () {
             audio_objects_playing.forEach(function (audio_object) {
                 audio_object.pause();
@@ -6813,6 +6822,8 @@ Edited by Ken Kahn for better integration with the rest of the ToonTalk code
         var unload_listener = function (event) {
             try {
                 window.speechSynthesis.cancel();
+                // otherwise if paused (issue #285) other pages may be unable to speak
+                window.speechSynthesis.resume();
             } catch (e) {
                 // ignore error
             }

@@ -79,6 +79,7 @@ window.TOONTALK.backside =
                     whether_anything_can_run_timer = undefined;
                     $(green_flag_element).toggleClass("toontalk-nothing-to-run", nothing_to_run);
                     $(stop_sign_element) .toggleClass("toontalk-nothing-to-run", nothing_to_run);
+                    $(pause_button_element).toggleClass("toontalk-nothing-to-run", nothing_to_run);
                 };
                 if (whether_anything_can_run_timer) {
                     clearTimeout(whether_anything_can_run_timer);
@@ -124,7 +125,17 @@ window.TOONTALK.backside =
                 }
             });
             var green_flag_clicked = function (event) {
+                                         var paused = TT.queue.is_paused();
+                                         if (widget.is_top_level()) {
+                                             // nothing would happen if still paused (issue #285)
+                                             TT.queue.set_paused(false);
+                                         }
                                          if (widget.can_run()) {
+                                             if (paused && !widget.is_top_level()) {
+                                                 TT.UTILITIES.display_message("This will start when you click " +
+                                                                              "<span class='toontalk-resume-icon'></span> since everything is paused.",
+                                                                              {element: event.target});
+                                             }
                                              update_flag_and_stop_sign_classes(true);
                                              widget.set_running(true);
                                              update_stop_sign_title();
@@ -146,6 +157,10 @@ window.TOONTALK.backside =
             var stop_sign_clicked = function (event) {
                                         update_flag_and_stop_sign_classes(false);
                                         widget.set_running(false);
+                                        if (widget.is_top_level()) {
+                                            // robots that were paused in the middle of what they were doing finish it
+                                            TT.queue.set_paused(false, true);
+                                        }
                                         update_green_flag_title();
                                         if (widget.robot_in_training()) {
                                             widget.robot_in_training().button_clicked(".toontalk-stop-sign", widget);
@@ -156,6 +171,14 @@ window.TOONTALK.backside =
                                         }
                                         widget.backup_all();
                                     };
+            var pause_button_element;
+            var update_pause_button = function () {
+                var paused = TT.queue.is_paused();
+                $(pause_button_element).toggleClass("toontalk-resume-button", paused);
+                TT.UTILITIES.give_tooltip(pause_button_element,
+                                          paused ? "Everything is paused. Click to let it continue." :
+                                                   "Click to pause everything. Robots will finish the step they are on and then wait.");
+            };
             var help_button_clicked = function (event) {
                                           if (relative_URL) {
                                               // is a relative path so no problem with iframes
@@ -282,6 +305,22 @@ window.TOONTALK.backside =
                 backside_element.appendChild(description_label);
             }
             if (widget.is_top_level()) {
+                // between the green flag and the stop sign (issue #285)
+                pause_button_element = document.createElement('div');
+                $(pause_button_element).addClass("toontalk-pause-button toontalk-button")
+                                       .on('toontalk-paused-or-resumed', function (event) {
+                                           update_pause_button();
+                                           event.stopPropagation();
+                                       });
+                pause_button_element.addEventListener('click',
+                                                      function (event) {
+                                                          // the tool tip was for the other way
+                                                          $(".ui-tooltip").remove();
+                                                          TT.queue.set_paused(!TT.queue.is_paused());
+                                                          event.stopPropagation();
+                                                      });
+                backside_element.appendChild(pause_button_element);
+                update_pause_button();
                 settings_button = document.createElement('div');
                 $(settings_button).addClass("toontalk-settings-button");
                 settings_button.addEventListener('click',
@@ -924,7 +963,7 @@ window.TOONTALK.backside =
             };
             var lay_out_buttons = function () {
                 var scale = buttons_scale_to_fit();
-                var sign_width, close_button_width, green_flag_width, help_button_width;
+                var sign_width, close_button_width, green_flag_width, help_button_width, pause_button_width;
                 [close_button, stop_sign_element, green_flag_element, help_button].forEach(function (button) {
                     if (button) {
                         // shrink towards the bottom right so the buttons still sit on this backside
@@ -941,6 +980,13 @@ window.TOONTALK.backside =
                 $(stop_sign_element) .css({right: close_button_width});
                 $(green_flag_element).css({right: close_button_width+sign_width+6*scale}); // smaller gap needed
                 green_flag_width = $(green_flag_element).width()*scale;
+                if (pause_button_element) {
+                    // only top-level backsides have one
+                    pause_button_width = $(pause_button_element).width()+8;
+                    $(pause_button_element).css({right: sign_width+7});
+                    $(green_flag_element)  .css({right: sign_width+pause_button_width+6});
+                    green_flag_width += pause_button_width;
+                }
                 if (help_button) {
                     $(help_button).css({right: close_button_width+sign_width+green_flag_width+12*scale});
                 }
@@ -1085,7 +1131,7 @@ window.TOONTALK.backside =
                     name_text_input.button.value = this.get_widget().get_name();
                 }
                 if (this.get_erased()) {
-                    $(backside_element).find(":not(.ui-resizable-handle, .toontalk-green-flag, .toontalk-stop-sign, .toontalk-close-button, .toontalk-help-button)").hide();
+                    $(backside_element).find(":not(.ui-resizable-handle, .toontalk-green-flag, .toontalk-stop-sign, .toontalk-pause-button, .toontalk-close-button, .toontalk-help-button)").hide();
                 } else {
                     $(backside_element).find().show();
                 }

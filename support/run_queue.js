@@ -7,6 +7,10 @@
 window.TOONTALK.queue =
 (function (TT) {
     "use strict";
+    // what happens when no longer paused (issue #285)
+    var waiting_until_resumed = [];
+    var sounds_and_videos_paused = [];
+    var timers = [];
     var queue = {
         create: function () {
             var result = Object.create(this);
@@ -34,7 +38,9 @@ window.TOONTALK.queue =
             if (TT.cycles_per_second > 0 && robot.get_first_in_team().visible()) {
                 // watched robots needn't wait since every step is displayed and they have a speed of their own
                 TT.UTILITIES.set_timeout(function () {
-                                             robot.run_actions();
+                                             queue.when_not_paused(function () {
+                                                 robot.run_actions();
+                                             });
                                          });
                 return;
             }
@@ -46,9 +52,101 @@ window.TOONTALK.queue =
 
         maximum_run: 50, // milliseconds
 
+        running: false,
+
+        // pausing is for everything on the page (issue #285)
+        // robots finish the step they are on and then wait, birds finish delivering,
+        // and sounds, speech, and videos stop where they are
+
         paused: false,
 
-        running: false,
+        is_paused: function () {
+            return queue.paused;
+        },
+
+        set_paused: function (new_value, forget_sounds_and_videos) {
+            var to_do;
+            if (queue.paused === new_value) {
+                return;
+            }
+            queue.paused = new_value;
+            if (new_value) {
+                sounds_and_videos_paused = TT.UTILITIES.get_audio_objects_playing().concat($("video").get()).filter(function (media) {
+                    return !media.paused && !media.ended;
+                });
+                sounds_and_videos_paused.forEach(function (media) {
+                    media.pause();
+                });
+                if (window.speechSynthesis && window.speechSynthesis.speaking) {
+                    window.speechSynthesis.pause();
+                }
+                timers.forEach(function (timer) {
+                    timer.pause();
+                });
+            } else {
+                if (!forget_sounds_and_videos) {
+                    sounds_and_videos_paused.forEach(function (media) {
+                        var promise = media.play();
+                        if (promise && promise.catch) {
+                            promise.catch(function (ignore_error) {
+                                // e.g. what was playing has been removed
+                            });
+                        }
+                    });
+                }
+                sounds_and_videos_paused = [];
+                if (window.speechSynthesis) {
+                    window.speechSynthesis.resume();
+                }
+                timers.forEach(function (timer) {
+                    timer.start();
+                });
+                to_do = waiting_until_resumed;
+                waiting_until_resumed = [];
+                to_do.forEach(function (callback) {
+                    TT.UTILITIES.set_timeout(function () {
+                        // might have been paused again
+                        queue.when_not_paused(callback);
+                    });
+                });
+                TT.DEFAULT_QUEUE.start();
+            }
+            $(".toontalk-pause-button").trigger('toontalk-paused-or-resumed');
+        },
+
+        when_not_paused: function (callback) {
+            if (queue.paused) {
+                waiting_until_resumed.push(callback);
+            } else {
+                callback();
+            }
+        },
+
+        set_timer: function (callback, delay) {
+            // like setTimeout but doesn't count the time spent paused
+            // callback is called with how long it waited
+            var waited = 0;
+            var started, timeout;
+            var timer = {
+                start: function () {
+                    started = Date.now();
+                    timeout = setTimeout(function () {
+                                             timers.splice(timers.indexOf(timer), 1);
+                                             callback(waited+Date.now()-started);
+                                         },
+                                         Math.max(0, delay-waited));
+                },
+                pause: function () {
+                    clearTimeout(timeout);
+                    waited += Date.now()-started;
+                }
+            };
+            timers.push(timer);
+            started = Date.now();
+            if (!queue.paused) {
+                timer.start();
+            }
+        },
 
         start: function () {
             if (this.running) {
@@ -63,6 +161,11 @@ window.TOONTALK.queue =
         run: function () {
             var end_time = Date.now()+queue.maximum_run;
             var next_robot_run, context, now, element;
+            if (this.paused) {
+                // set_paused will start this again
+                this.running = false;
+                return;
+            }
             this.running = true;
             if (TT.cycles_per_second > 0) {
                 this.run_one_cycle_each();

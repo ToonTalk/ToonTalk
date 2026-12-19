@@ -196,6 +196,13 @@ window.TOONTALK.actions =
                 step_number = 0;
             }
             robot.run_next_step = function (now_visible) {
+                if (TT.queue.is_paused()) {
+                    // e.g. paused while a bird was making a delivery (issue #285)
+                    TT.queue.when_not_paused(function () {
+                        robot.run_next_step(now_visible);
+                    });
+                    return;
+                }
                 // stopping mid-cycle can leave things that break subsequent runs (e.g. leaving extra stuff on workspace)
 //                 if (this.stopped()) {
 //                     return;
@@ -409,6 +416,13 @@ window.TOONTALK.actions =
                 if (saying_step) {
                     // the step is done but the robot hasn't finished saying it
                     waiting_to_finish_saying = true;
+                    return;
+                }
+                if (TT.queue.is_paused()) {
+                    // the robot stays where it is (issue #285)
+                    TT.queue.when_not_paused(function () {
+                        robot.run_next_step();
+                    });
                     return;
                 }
                 if (context_backside &&
