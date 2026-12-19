@@ -51,6 +51,7 @@ window.TOONTALK.box = (function (TT) {
     box.create = function (size, horizontal, initial_contents, description, labels) {
         var new_box = Object.create(box);
         var holes = [];
+        var hole_descriptions = "";
         var i;
         if (typeof horizontal === 'undefined') {
             // default is horizontal
@@ -233,6 +234,7 @@ window.TOONTALK.box = (function (TT) {
                 }
             );
             copy = box.create(size, horizontal, holes_copied, this.get_description(), this.get_name());
+            copy.set_hole_descriptions(this.get_hole_descriptions());
             return this.add_to_copy(copy, parameters);
         };
         new_box.generate_name = function () {
@@ -246,6 +248,31 @@ window.TOONTALK.box = (function (TT) {
             }
             return name;
         }
+        // what each hole is for -- shown in the tool tip of a hole when it is empty (issue #284)
+        // like the labels (see generate_name) each is separated by a ;
+        new_box.get_hole_descriptions = function () {
+            return hole_descriptions;
+        };
+        new_box.set_hole_descriptions = function (new_value, update_display, train) {
+            if (hole_descriptions === new_value || typeof new_value !== 'string') {
+                return false;
+            }
+            hole_descriptions = new_value;
+            if (update_display) {
+                this.rerender();
+            }
+            if (train && this.robot_in_training()) {
+                this.robot_in_training().edited(this,
+                                                {setter_name: "set_hole_descriptions",
+                                                 argument_1: new_value,
+                                                 toString: 'change the descriptions of the holes of the ' + this.get_type_name() + ' to "' + new_value + '"',
+                                                 button_selector: ".toontalk-hole-descriptions-input"});
+            }
+            return true;
+        };
+        new_box.get_hole_description = function (index) {
+            return (hole_descriptions.split(";")[index] || "").trim();
+        };
         new_box.add_standard_widget_functionality(new_box);
         new_box.has_name(new_box);
         new_box.set_name(labels);
@@ -482,14 +509,18 @@ window.TOONTALK.box = (function (TT) {
         var contents_json = [];
         var collect_contents_json = function (index, start_time, depth) {
             // this is similar to utilities.get_json_of_array but iterates and terminates differently
-            var widget_side, new_callback;
+            var widget_side, new_callback, json_of_box;
             if (index >= this.get_size()) {
-                callback({type: "box",
-                          size: this.get_size(),
-                          contents: contents_json,
-                          horizontal: this.get_horizontal(),
-                          name: this.get_name()
-                         },
+                json_of_box = {type: "box",
+                               size: this.get_size(),
+                               contents: contents_json,
+                               horizontal: this.get_horizontal(),
+                               name: this.get_name()
+                              };
+                if (this.get_hole_descriptions()) {
+                    json_of_box.hole_descriptions = this.get_hole_descriptions();
+                }
+                callback(json_of_box,
                          start_time,
                          depth+1);
                 return;
@@ -559,9 +590,12 @@ window.TOONTALK.box = (function (TT) {
         additional_info.box_nesting = (additional_info.box_nesting || 0) + 1;
         try {
             if (additional_info.box_nesting <= box_nesting_to_create_at_once) {
-                return box.create(json.size, json.horizontal, TT.UTILITIES.create_array_from_json(json.contents, additional_info), json.description, json.name);
+                new_box = box.create(json.size, json.horizontal, TT.UTILITIES.create_array_from_json(json.contents, additional_info), json.description, json.name);
+                new_box.set_hole_descriptions(json.hole_descriptions);
+                return new_box;
             }
             new_box = box.create(json.size, json.horizontal, [], json.description, json.name);
+            new_box.set_hole_descriptions(json.hole_descriptions);
             contents_json = json.contents;
             TT.UTILITIES.avoid_stack_overflow(function () {
                 // starts with an empty stack so another box_nesting_to_create_at_once levels can be created
@@ -646,6 +680,7 @@ window.TOONTALK.box = (function (TT) {
             if (hole_labels[index]) {
                 hole_element.setAttribute("toontalk_name", hole_labels[index]);
             }
+            update_hole_tooltip(hole_element, contents ? "" : get_hole_description(index));
             if (!TT.UTILITIES.has_animating_image(content_element)) {
                 // explicit size interferes with animation
                 if (index > 0) {
@@ -800,6 +835,22 @@ window.TOONTALK.box = (function (TT) {
             }
         }.bind(this);
         var hole_labels = this.get_name().split(";");
+        var get_hole_description = this.get_hole_description;
+        var update_hole_tooltip = function (hole_element, description) {
+            // an empty hole with a description has its own tool tip instead of showing the box's (issue #284)
+            if (description) {
+                if (hole_element.toontalk_hole_description !== description) {
+                    hole_element.toontalk_hole_description = description;
+                    TT.UTILITIES.give_tooltip(hole_element, description);
+                }
+            } else if (hole_element.toontalk_hole_description) {
+                hole_element.toontalk_hole_description = undefined;
+                if ($(hole_element).data("ui-tooltip")) {
+                    $(hole_element).tooltip('destroy');
+                }
+                hole_element.removeAttribute('title');
+            }
+        };
         var i, hole, hole_element, box_left, box_width, hole_width, first_hole_width, box_height, hole_height,
             border_class, border_size, backside;
         if (TT.logging && TT.logging.indexOf('display') >= 0) {
@@ -970,11 +1021,12 @@ window.TOONTALK.box = (function (TT) {
         // this box keeps its first number_of_holes holes and the others go into a new box that is returned
         var size = this.get_size();
         var name = this.get_name();
+        var hole_descriptions = this.get_hole_descriptions();
         var horizontal = this.get_horizontal();
         var frontside_element = this.get_frontside_element();
         var rest = TT.box.create(size-number_of_holes, horizontal);
         var minimum_size = 20; // so a box with no holes can still be seen and picked up
-        var width, height, resize, i, contents;
+        var width, height, resize, i, contents, part_for_holes;
         if (this.saved_width > 0) {
             // e.g. saved when a robot picked it up -- otherwise the robot would give the part it keeps
             // the size of the whole box after dropping it
@@ -994,14 +1046,19 @@ window.TOONTALK.box = (function (TT) {
                 rest.set_hole(i-number_of_holes, contents);
             }
         }
+        part_for_holes = function (text, start, end) {
+            // the labels or descriptions of the holes -- each ends with a ';'
+            return text.split(";").slice(start, end).map(function (label) {
+                                                             return label + ";";
+                                                         }).join("");
+        };
         if (name) {
-            // the labels of the holes -- each ends with a ';'
-            rest.set_name(name.split(";").slice(number_of_holes, size).map(function (label) {
-                                                                             return label + ";";
-                                                                         }).join(""));
-            this.set_name(name.split(";").slice(0, number_of_holes).map(function (label) {
-                                                                         return label + ";";
-                                                                     }).join(""));
+            rest.set_name(part_for_holes(name, number_of_holes, size));
+            this.set_name(part_for_holes(name, 0, number_of_holes));
+        }
+        if (hole_descriptions) {
+            rest.set_hole_descriptions(part_for_holes(hole_descriptions, number_of_holes, size));
+            this.set_hole_descriptions(part_for_holes(hole_descriptions, 0, number_of_holes));
         }
         this.set_size(number_of_holes, true);
         if (resize) {
@@ -1274,13 +1331,30 @@ window.TOONTALK.box_backside =
             var backside_element = backside.get_element();
             var advanced_settings_button = TT.backside.create_advanced_settings_button(backside, box);
             var generic_backside_update = backside.update_display.bind(backside);
+            var generic_add_advanced_settings = backside.add_advanced_settings;
             var buttons = TT.UTILITIES.create_div(horizontal, vertical);
+            var hole_descriptions_input = TT.UTILITIES.create_text_input(box.get_hole_descriptions(),
+                                                                         "toontalk-hole-descriptions-input",
+                                                                         "My holes are for",
+                                                                         "Type what each hole is for followed by a ';'. It will be shown when the mouse is over the hole if the hole is empty.");
+            var update_hole_descriptions = function () {
+                box.set_hole_descriptions(hole_descriptions_input.button.value.trim(), true, true);
+            };
             size_input.button.addEventListener('change',   update_value);
             size_input.button.addEventListener('mouseout', update_value);
+            hole_descriptions_input.button.addEventListener('change',   update_hole_descriptions);
+            hole_descriptions_input.button.addEventListener('mouseout', update_hole_descriptions);
+            backside.add_advanced_settings = function () {
+                generic_add_advanced_settings.call(backside);
+                // just after the labels of the holes
+                $(backside_element).find(".toontalk-name-input").first().closest("tr")
+                                   .after(TT.UTILITIES.create_row(hole_descriptions_input.container));
+            };
             horizontal.button.addEventListener('change',   update_orientation);
             vertical.button  .addEventListener('change',   update_orientation);
             backside.update_display = function () {
                 size_input.button.value = box.get_size().toString();
+                hole_descriptions_input.button.value = box.get_hole_descriptions();
                 if (box.get_horizontal()) {
                     TT.UTILITIES.check_radio_button(horizontal);
                 } else {
