@@ -3011,6 +3011,22 @@ window.TOONTALK.UTILITIES =
                }});
         };
 
+        var speak_without_ecraft2learn = function (text, pitch, rate, voice_number, volume, language, when_finished) {
+            var utterance = new SpeechSynthesisUtterance(text);
+            utterance.pitch  = pitch;
+            utterance.rate   = rate;
+            utterance.volume = volume;
+            if (voice_number) {
+                utterance.voice = window.speechSynthesis.getVoices()[voice_number-1] || null;
+            } else if (language && /^[a-z]{2,3}(-[a-z0-9]+)*$/i.test(language)) {
+                utterance.lang = language;
+            }
+            if (when_finished) {
+                utterance.onend = when_finished;
+            }
+            window.speechSynthesis.speak(utterance);
+        };
+
         utilities.speak = function (text, options) {
             // options include when_finished, volume, pitch, rate, voice_number, no_translation
 //             var speech_utterance = new SpeechSynthesisUtterance(text);
@@ -3110,6 +3126,11 @@ window.TOONTALK.UTILITIES =
                 // a language code (rather than a name such as Italian) so choose a voice for it here
                 // since ecraft2learn matches it against voice names (and 'it' is in 'Great Britain')
                 voice_number = voice_number_for_language(language);
+            }
+            if (typeof ecraft2learn === 'undefined') {
+                // couldn't be loaded, e.g. there is no connection to the Internet (issue #163)
+                speak_without_ecraft2learn(text, pitch, rate, voice_number, volume, language, options.when_finished);
+                return;
             }
             ecraft2learn.speak(text, pitch, rate, voice_number, volume, language, options.when_finished);
             // following is how it worked before using the ecraft2learn library
@@ -6281,6 +6302,10 @@ Edited by Ken Kahn for better integration with the rest of the ToonTalk code
                 options.success_callback(spoken, event);
             }
         };
+        if (typeof ecraft2learn === 'undefined') {
+            utilities.display_message("ToonTalk can't listen to you without a connection to the Internet.", {only_if_new: true});
+            return;
+        }
         let language = options.language;
         // ecraft2learn lists Mandarin under the codes of its spoken language rather than its writing
         let translation_language = {'zh-CN': 'cmn-Hans-CN', 'zh-TW': 'cmn-Hant-TW'}[utilities.translation_language_code()] ||

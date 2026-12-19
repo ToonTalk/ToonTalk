@@ -191,7 +191,9 @@ if (reason_unable_to_run()) {
 }
 
 if (TOONTALK.TOONTALK_URL.indexOf("http:") === 0 && !TOONTALK.RUNNING_LOCALLY) {
-    if (window.confirm("You are using a URL that begins with 'http:'. ToonTalk runs better if the URL starts with 'https:'. " +
+    // no point asking if this comes from the user's own computer since there is rarely an HTTPS version there (issue #163)
+    if (!/^(localhost|.*\.localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname) &&
+        window.confirm("You are using a URL that begins with 'http:'. ToonTalk runs better if the URL starts with 'https:'. " +
                        "OK to reload with HTTPS?")) {
         window.location.replace("https" + window.location.href.substring(4));
     }
@@ -525,7 +527,7 @@ var debugging = get_boolean_option('debugging', false);
 
 var together = get_boolean_option('together', false);
 
-var add_css = function (URL) {
+var add_css = function (URL, local_URL) {
     var css;
     if (no_need_to_load_css) {
         return;
@@ -535,6 +537,11 @@ var add_css = function (URL) {
     css.media = 'all';
     if (URL.indexOf("https:") >= 0) {
         css.href = URL;
+        if (local_URL) {
+            css.addEventListener('error', function () {
+                add_css(local_URL);
+            });
+        }
     } else {
         css.href = path_prefix + URL; 
     }
@@ -550,7 +557,7 @@ setTimeout(function () {
 });
 
 add_css('libraries/jquery-ui-1.13.2/jquery-ui.min.css'); 
-add_css('https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css');
+add_css('https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css', 'libraries/DataTables-1.10.13/media/css/jquery.dataTables.min.css');
 add_css('toontalk.css');
 
 // <link rel="shortcut icon" href="../../images/favicon.ico" />
@@ -621,8 +628,36 @@ if (together) {
 
 var local_replacements =
     // needed for running off-line
-    {"https://ajax.googleapis.com/ajax/libs/jquery/3.4.0/jquery.min.js": "libraries/jquery-3.4.0.min.js",
-     "https://ajax.googleapis.com/ajax/libs/jquery/3.4.0/jquery.js":     "libraries/jquery-3.4.0.min.js"};
+    {"https://ajax.googleapis.com/ajax/libs/jquery/3.4.0/jquery.min.js":       "libraries/jquery_3.4.0_jquery.min.js",
+     "https://ajax.googleapis.com/ajax/libs/jquery/3.4.0/jquery.js":           "libraries/jquery_3.4.0_jquery.min.js",
+     "https://ajax.googleapis.com/ajax/libs/jqueryui/1.13.2/jquery-ui.min.js": "libraries/jquery-ui-1.13.2/jquery-ui.min.js",
+     "https://ajax.googleapis.com/ajax/libs/jqueryui/1.13.2/jquery-ui.js":     "libraries/jquery-ui-1.13.2/jquery-ui.js",
+     "https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js":          "libraries/DataTables-1.10.13/media/js/jquery.dataTables.min.js",
+     "https://cdn.datatables.net/1.13.6/js/jquery.dataTables.js":              "libraries/DataTables-1.10.13/media/js/jquery.dataTables.js"};
+
+var unable_to_start = function (file_name) {
+    // "Loading. Please wait..." used to stay there forever (issue #163)
+    var show = function () {
+        loading_please_wait.innerHTML =
+            "<div style='max-width: 600px; margin: 20px; padding: 16px; font: 18px sans-serif; background: #fffbe6; border: 2px solid #b45309; border-radius: 10px;'>" +
+            "<p style='margin-top: 0'><b>Sorry, ToonTalk couldn't start.</b></p>" +
+            "<p>One of its files (<span></span>) couldn't be loaded. Check that you are connected to the Internet and then <a href=''>try again</a>.</p>" +
+            "<p style='margin-bottom: 0'>You can also use ToonTalk without a connection. When you are next connected " +
+            "<a href='https://github.com/ToonTalk/ToonTalk/archive/refs/heads/master.zip'>download all of it</a> (a ZIP file of about 45 MB), " +
+            "unpack it, and open the file index.html. " +
+            "If this keeps happening please <a href='https://github.com/ToonTalk/ToonTalk/issues' target='_blank' rel='noopener'>tell us</a>.</p></div>";
+        loading_please_wait.querySelector('span').textContent = file_name;
+        loading_please_wait.querySelector('a').href = window.location.href;
+        document.body.appendChild(loading_please_wait);
+    };
+    if (document.body) {
+        show();
+    } else {
+        document.addEventListener('DOMContentLoaded', show);
+    }
+};
+
+var files_tried_again = {};
 
 var load_file = function (index, offline) {
                    var script = document.createElement("script");
@@ -672,14 +707,26 @@ var load_file = function (index, offline) {
                    }
                    script.addEventListener('load', load_next_file);
                    script.addEventListener('error', function (event) {
-                       if (script.src.indexOf("https:") >= 0) {
-                           if (local_replacements[file_name]) {
-                               // try again with local file
-                               load_file(index, true);
-                           }
+                       // note that ToonTalk's own files usually also come from an https address
+                       var from_elsewhere = file_name.indexOf("http") >= 0;
+                       if (from_elsewhere && !local_replacements[file_name]) {
+                           // ToonTalk can start without it, e.g. ecraft2learn.js is only for speech (issue #163)
+                           console.error("Couldn't load " + script.src);
+                           load_next_file();
+                       } else if (from_elsewhere && !offline) {
+                           // try again with local file
+                           load_file(index, true);
+                       } else if (!files_tried_again[file_name]) {
+                           // the connection may have been lost only briefly
+                           files_tried_again[file_name] = true;
+                           setTimeout(function () {
+                                          load_file(index, offline);
+                                      },
+                                      1000);
                        } else {
                            console.error(event);
                            window.TOONTALK.report_error("Couldn't load " + script.src, 'loading');
+                           unable_to_start(file_name);
                        }
                    });
                    document.head.appendChild(script);
