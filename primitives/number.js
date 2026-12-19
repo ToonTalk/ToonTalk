@@ -667,9 +667,9 @@ window.TOONTALK.number = (function () {
             $dimensions_holder = $dimensions_holder.parent();
         }
         if ($(frontside_element).is(".toontalk-carried-by-bird")) {
-            // good enough values when carried by a bird
-            client_width  = 100;
-            client_height = 100;
+            // same as in the CSS for numbers carried by birds (issue #292)
+            client_width  = this.get_default_width();
+            client_height = this.get_default_height();
 //         } else  if ($(frontside_element).is(".toontalk-held-by-robot")) {
 //             client_width  = 76;
 //             client_height = 55;
