@@ -843,6 +843,12 @@ table.toontalk-documentation-table {
 /* 	Need enough width for interface and links to published pages */
 	min-width: 800px;
 }
+.toontalk-save-status {
+	margin-left: 10px;
+}
+.toontalk-report-a-problem {
+	color: blue;
+}
 .toontalk-delete-program-button {
 	cursor: pointer;
 	min-width: 60px;

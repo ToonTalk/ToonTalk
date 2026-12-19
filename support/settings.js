@@ -11,6 +11,52 @@ window.TOONTALK.SETTINGS =
     "use strict";
     // a program saved to a file holds the same JSON that this browser's storage keeps for it
     var program_file_extension = ".json";
+    var create_save_status = function () {
+        // says whether the program was saved (issue #252)
+        var status = document.createElement('span');
+        status.className = "toontalk-save-status ui-widget";
+        status.setAttribute('role', 'status'); // so screen readers say it
+        return status;
+    };
+    var save_to_browser = function (widget, status) {
+        var program_name = widget.get_setting('program_name');
+        var start_time   = Date.now();
+        if (!program_name) {
+            status.textContent = "Not saved. First give your program a name.";
+            return;
+        }
+        status.textContent = "Saving...";
+        widget.save(true, {local_storage: true}, function () {
+            // look at what was stored rather than trust that it was
+            TT.UTILITIES.retrieve_object(TT.UTILITIES.local_storage_program_meta_data_key(program_name), function (meta_data) {
+                TT.UTILITIES.retrieve_string(TT.UTILITIES.local_storage_program_key(program_name), function (program) {
+                    if (meta_data && meta_data.last_modified >= start_time && program && program.length === meta_data.file_size) {
+                        status.textContent = "Saved " + program_name + " at " + new Date().toLocaleTimeString() + ".";
+                    } else {
+                        status.textContent = "Not saved!";
+                    }
+                });
+            });
+        });
+    };
+    var create_report_a_problem_link = function () {
+        // opens a new GitHub issue with a few facts already filled in (issue #207)
+        // the person reporting sees them and nothing is sent until they submit it
+        var page = window.location.protocol.indexOf('http') === 0 ? window.location.origin+window.location.pathname : "a page on this computer";
+        var body = "**What happened? Or what would you like?**\n\n\n" +
+                   "**What did you do just before that?**\n\n\n" +
+                   "---\nPage: " + page + "\nBrowser: " + navigator.userAgent + "\nWindow: " + window.innerWidth + " by " + window.innerHeight + "\n";
+        var container = document.createElement('div');
+        var link = document.createElement('a');
+        link.href = "https://github.com/ToonTalk/ToonTalk/issues/new?body=" + encodeURIComponent(body);
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.className = "toontalk-report-a-problem ui-widget";
+        link.textContent = "Report a problem or suggest an improvement";
+        TT.UTILITIES.give_tooltip(link, "Opens a page on GitHub where you can describe it. You need a (free) GitHub account. Nothing is sent until you submit it there.");
+        container.appendChild(link);
+        return container;
+    };
     var add_files_tabs = function (widget, settings_panel) {
         TT.UTILITIES.create_local_files_table(function (local_files_table) {
             settings_panel.appendChild(TT.UTILITIES.create_tabs(["Programs stored in browser"], [local_files_table]));
@@ -424,8 +470,9 @@ window.TOONTALK.SETTINGS =
                                                           "toontalk-save-button",
                                                           "Click to save your program now to this browser's local storage.",
                                                           function () {
-                                                              widget.save(true, {local_storage: true});
+                                                              save_to_browser(widget, save_status);
                                                           });
+          var save_status          = create_save_status();
           var save_to_file         = TT.UTILITIES.create_button("Save to a file",
                                                           "toontalk-save-to-file-button",
                                                           "Click to save your program to a file on this computer. You can open the file later in this or another browser, or give it to someone.",
@@ -490,7 +537,8 @@ window.TOONTALK.SETTINGS =
           }
           $(settings_panel).addClass("toontalk-settings-panel")
                            .css({width:  $(widget_element).width() +29,
-                                 height: $(widget_element).height()+50,
+                                 // as tall as the work area or as its contents, whichever is taller
+                                 "min-height": $(widget_element).height()+50,
                                  left:  -2,
                                  top:  -25,
                                  // settings panel should be on top of everything
@@ -540,6 +588,8 @@ window.TOONTALK.SETTINGS =
           }
           local_storage.container.appendChild(TT.UTILITIES.create_space());
           local_storage.container.appendChild(save_now_local);
+          local_storage.container.appendChild(save_status);
+          contents_div.appendChild(create_report_a_problem_link());
           if (widget.get_setting('auto_save_to_local_storage')) {
               $(save_now_local).hide();
           }
