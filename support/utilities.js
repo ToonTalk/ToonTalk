@@ -6566,7 +6566,8 @@ Edited by Ken Kahn for better integration with the rest of the ToonTalk code
                                          BUTTON_USE_DELAY:        200,
                                          STOP_TRAINING_DELAY:    1500,
                                          PAUSE_BETWEEN_STEPS:      50,
-                                         PAUSE_BETWEEN_BIRD_STEPS: 50}; // was 300
+                                         PAUSE_BETWEEN_BIRD_STEPS: 50, // was 300
+                                         TIMES_TO_SHOW_BIRD_MOVING_NEST_CONTENTS: 3}; // for each nest
             }
             // for top-level resources since they are not on the backside 'work space' we need a way to turn them off
             // clicking on a running widget may not work since its HTML may be changing constantly

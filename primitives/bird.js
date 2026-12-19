@@ -479,8 +479,10 @@ window.TOONTALK.bird = (function (TT) {
                                                   nest_recieving_message.get_contents_element();
             }
             if (nest_contents_frontside_element && nest_recieving_message.visible() &&
-                (!options.robot || options.robot.animate_consequences_of_actions())) {
+                (!options.robot || options.robot.animate_consequences_of_actions()) &&
+                nest_recieving_message.show_moving_contents()) {
                 // just fly to nest and return if unwatched robot caused this
+                // or if how this is done has already been shown enough times
                 // head near the nest (southeast) to set down message,
                 // move nest contents,
                 // put message on nest
@@ -924,6 +926,7 @@ window.TOONTALK.nest = (function (TT) {
     nest.create = function (description, contents, guid, original_nest, serial_number, name, new_nest) {
         var non_empty_listeners           = [];
         var nest_under_capacity_listeners = [];
+        var times_moving_contents_shown = 0;
         var waiting_widgets               = [];
         var robot_removed_contents_since_empty = false; // has any of its contents been removed since this was empty -- needed for maximum_capacity
         var nest_copies, generic_set_name, generic_set_visible;
@@ -1152,6 +1155,17 @@ window.TOONTALK.nest = (function (TT) {
             if (contents.length > 0) {
                 return contents[0].get_element();
             }
+        };
+        new_nest.show_moving_contents = function () {
+            // a bird moves what is on the nest out of the way in order to put a message underneath
+            // but that can take a long time (e.g. if a sensor sends many messages)
+            // so after the first few times birds just deliver directly to the bottom (issue #314)
+            if (this.get_locked()) {
+                // another bird is in the midst of doing so -- wait for her so that the messages stay in order
+                return true;
+            }
+            times_moving_contents_shown++;
+            return times_moving_contents_shown <= TT.animation_settings.TIMES_TO_SHOW_BIRD_MOVING_NEST_CONTENTS;
         };
         new_nest.get_locked = function () {
             return this.locked_for_animating_deliveries;
