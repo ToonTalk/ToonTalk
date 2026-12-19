@@ -15,10 +15,13 @@ window.TOONTALK.frontside =
     // whatever is on a nest shrinks to half size so the nest shows around it (and can be picked up there),
     // a box with thin borders gets thicker ones that grow outwards (only the innermost box under the mouse -- see toontalk.css),
     // and very small widgets grow.
+    // Also the birds of a nest glow while the mouse is over the nest (or its back) and the nests of a bird
+    // while it is over the bird (issue #72).
     // Touch screens have no hover so these are only for a mouse or pen.
     var TINY_SIZE    = 16; // widgets narrower or shorter than this grow until they are at least GROWN_SIZE
     var GROWN_SIZE   = 24;
-    var showing_nest_element, thickened_element, grown_element;
+    var showing_nest_element, thickened_element, grown_element, widget_with_partners;
+    var partner_elements = [];
     var frontside_element_of = function (element) {
         // the frontside of the widget that element is part of (if not part of a backside)
         while (element && !element.toontalk_widget_side) {
@@ -81,10 +84,52 @@ window.TOONTALK.frontside =
             grown_element.style.scale = Math.min(3, GROWN_SIZE/smaller);
         }
     };
+    var address_of = function (widget) {
+        // the same for a nest, its copies, and the birds that deliver to them
+        if (widget.is_nest()) {
+            return widget.get_guid();
+        }
+        return widget.get_nest_guid && widget.get_nest_guid();
+    };
+    var show_partners = function (widget) {
+        var address, partner_class;
+        if (widget && !widget.is_bird() && !widget.is_nest()) {
+            widget = undefined;
+        }
+        if (widget === widget_with_partners) {
+            return;
+        }
+        widget_with_partners = widget;
+        partner_elements.forEach(function (element) {
+            $(element).removeClass("toontalk-partner");
+        });
+        partner_elements = [];
+        address = widget && address_of(widget);
+        if (!address) {
+            // also if the nest hasn't hatched yet
+            return;
+        }
+        partner_class = widget.is_nest() ? ".toontalk-bird" : ".toontalk-nest";
+        $(".toontalk-backside-of-top-level").find(partner_class).each(function () {
+            var partner = this.toontalk_widget_side && this.toontalk_widget_side.get_widget();
+            if (partner && partner !== widget && address_of(partner) === address) {
+                $(this).addClass("toontalk-partner");
+                partner_elements.push(this);
+            }
+        });
+    };
+    var widget_of_backside = function (element) {
+        // if element is part of a backside (and not of a widget there) then returns the widget it is the back of
+        var $side = $(element).closest(".toontalk-side");
+        if ($side.is(".toontalk-backside")) {
+            return $side.get(0).toontalk_widget_side && $side.get(0).toontalk_widget_side.get_widget();
+        }
+    };
     var update_hover_cues = function (target) {
         var element = frontside_element_of(target);
         var widget = element && element.toontalk_widget_side.get_widget();
         var nest;
+        show_partners((widget && (nest_to_show(widget) || widget)) || (target && widget_of_backside(target)));
         if (!widget ||
             $(element).is(".toontalk-top-level-resource") ||
             $(element).closest(".toontalk-conditions-contents").length > 0) {
@@ -123,6 +168,7 @@ window.TOONTALK.frontside =
             var frontside_element = document.createElement('div');
             var $frontside_element = $(frontside_element);
             var click_handler = function (event) {
+                var resource_element, to_run;
                 if ($(event.target).is('.ui-resizable-handle')) {
                     // don't let resize events cause click response
                     // see http://stackoverflow.com/questions/5709220/how-to-cancel-click-after-resizable-events
@@ -135,9 +181,15 @@ window.TOONTALK.frontside =
                 if (widget.get_open_backside_only_if_stopped() && widget.still_running()) {
                     return;
                 }
-                if ($frontside_element.is(".toontalk-top-level-resource") && !event.altKey) {
+                resource_element = $frontside_element.closest(".toontalk-top-level-resource").get(0);
+                if (resource_element && !event.altKey) {
                     // can open top-level resources with Alt key
-                    widget.set_running(!widget.still_running());
+                    // clicking a part of one (e.g. a number in a box) runs that part or, if it has nothing to run, the whole thing (issue #66)
+                    to_run = widget;
+                    if (resource_element !== frontside_element && !(widget.can_run && widget.can_run())) {
+                        to_run = resource_element.toontalk_widget_side.get_widget();
+                    }
+                    to_run.set_running(!to_run.still_running());
                 } else {
                     if (TT.open_backside_only_if_alt_key && !event.altKey) {
                         // URL parameter used to restrict opening backside -- useful for puzzle construction

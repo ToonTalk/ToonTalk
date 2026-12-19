@@ -57,6 +57,10 @@ window.TOONTALK.bird = (function (TT) {
         if (!new_bird) {
             new_bird = Object.create(bird);
         }
+        new_bird.get_nest_guid = function () {
+            // undefined if a function bird or if the egg hasn't hatched
+            return nest && nest.get_guid && nest.get_guid();
+        };
         new_bird.set_nest = function (new_value, old_nest) {
             // ability to set the nest of a bird is private to the bird and its nest
             // hence the check that this is authorised

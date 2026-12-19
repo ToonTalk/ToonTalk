@@ -138,6 +138,10 @@ html {
           animation: wiggle .1s linear 0s infinite alternate;
 }
 
+/* the birds of the nest, or the nests of the bird, that the mouse is over (issue #72) */
+.toontalk-partner {
+	filter: drop-shadow(0 0 2px rgb(255, 120, 0)) drop-shadow(0 0 6px rgb(255, 200, 0)) drop-shadow(0 0 10px rgb(255, 230, 120));
+}
 /* while the mouse is over a nest or what is on it, what is on it shrinks so the nest shows around it (issue #400)
    in a box hole what is on a nest is displayed beside the nest rather than inside it */
 .toontalk-nest-showing > .toontalk-side,
