@@ -413,11 +413,14 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
         };
         new_element.apply_css = function () {
             var transform = "";
-            var parent, frontside_element, current_pending_css, new_dimensions, dimensions_from_parent;
+            var parent, frontside_element, current_pending_css, new_dimensions, dimensions_from_parent, in_conditions;
             frontside_element = this.get_frontside_element();
             if (!frontside_element) {
                 return;
             }
+            // what a robot expects is shown without being rotated or skewed
+            // since otherwise it sticks out of the small area for showing it (issue #322)
+            in_conditions = $(frontside_element).closest(".toontalk-conditions-contents").length > 0;
             if ($(frontside_element).is(".toontalk-not-observable")) {
                 // trying to figure out its original dimensions
                 return;
@@ -490,7 +493,10 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
             // otherwise rotations become more like revolutions
             // though this problem only occurs if left or top attributes have also been used in the element widget
             pending_css.position = 'absolute';
-            if (transform_css) {
+            if (transform_css && in_conditions) {
+                // may have been transformed before being added to the robot's conditions
+                pending_css.transform = '';
+            } else if (transform_css) {
                 if (typeof transform_css['rotate'] === 'number') {
                     transform += 'rotate(' + transform_css['rotate'] + 'deg)';
                 }
