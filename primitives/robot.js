@@ -12,6 +12,25 @@
 
 window.TOONTALK.robot = (function (TT) {
 
+    var explain_if_will_use_a_copy = function (path, action_name, widget) {
+        // the person training the robot might expect it to use the thing itself when it runs (issue #332)
+        var its_type = widget.get_widget().get_type_name();
+        var message;
+        if (!path.is_to_copy_of_something_elsewhere || !widget.visible() ||
+            action_name === "copy" || action_name === "pick up a copy of") {
+            return;
+        }
+        if (action_name === "pick up") {
+            message = "Each time this robot runs it will use a new copy of this " + its_type + ". " +
+                      "To use this one, first put it on the back of what the robot works on.";
+        } else {
+            message = "This won't happen when the robot runs since this " + its_type + " isn't part of what the robot works on.";
+        }
+        TT.UTILITIES.display_message(message,
+                                     {element: widget.get_element(),
+                                      only_if_new: true});
+    };
+
     var add_step_to_robot = function (widget, action_name, robot, additional_info, new_widget) {
         var path, now;
         robot.current_action_name = action_name;
@@ -25,6 +44,7 @@ window.TOONTALK.robot = (function (TT) {
             additional_info.time = now-robot.time_of_last_step;
             robot.time_of_last_step = now;
             robot.add_step(TT.robot_action.create(path, action_name, additional_info), new_widget);
+            explain_if_will_use_a_copy(path, action_name, widget);
         } else {
             console.log("No path found for " + action_name);
         }
@@ -1102,6 +1122,7 @@ window.TOONTALK.robot = (function (TT) {
             this.time_of_last_step = now;
             step = TT.robot_action.create(path, this.current_action_name, additional_info);
             this.add_step(step, new_widget_side);
+            explain_if_will_use_a_copy(path, this.current_action_name, widget_side);
         }
         widget_side.last_action = this.current_action_name;
         this.current_action_name = undefined;
@@ -1157,6 +1178,7 @@ window.TOONTALK.robot = (function (TT) {
             this.time_of_last_step = now;
             step = TT.robot_action.create(path, this.current_action_name, additional_info);
             this.add_step(step);
+            explain_if_will_use_a_copy(path, this.current_action_name, target_widget_side);
         }
         source_widget.last_action = this.current_action_name + " " + target_widget_side.get_type_name();
         this.current_action_name = undefined;

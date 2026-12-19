@@ -141,6 +141,8 @@ window.TOONTALK.path =
                 }
                 path = TT.path.get_path_to_resource(widget.dereference().copy());
                 if (path) {
+                    // not part of what the robot is working on so when it runs it will use a copy (issue #332)
+                    path.is_to_copy_of_something_elsewhere = true;
                     path.is_backside = is_backside;
                 }
                 return path;
