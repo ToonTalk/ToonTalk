@@ -1153,6 +1153,10 @@ window.TOONTALK.widget = (function (TT) {
                             view:     json_view};
                 }
                 json.version = 1;
+                if (this.get_horizontal && !this.get_horizontal()) {
+                    // boxes are horizontal unless the view says otherwise (issue #184)
+                    json_view.horizontal = false;
+                }
                 if (this.get_erased && this.get_erased()) {
                     json_semantic.erased = this.get_erased() === 'anything' ? 'anything' : true;
                 }

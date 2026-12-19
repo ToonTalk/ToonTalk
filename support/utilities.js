@@ -1331,6 +1331,10 @@ window.TOONTALK.UTILITIES =
                 }
                 widget_side.json_view = json_view;
                 // needed while loading for at least the width and height
+                if (json.view && json.view.horizontal === false && widget_side.set_horizontal) {
+                    // before this was part of the view it was part of the semantics (issue #184)
+                    widget_side.set_horizontal(false);
+                }
             }
             if (json_semantic.backside_widgets) {
                 if (delay_backside_widgets) {

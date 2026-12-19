@@ -514,7 +514,7 @@ window.TOONTALK.box = (function (TT) {
                 json_of_box = {type: "box",
                                size: this.get_size(),
                                contents: contents_json,
-                               horizontal: this.get_horizontal(),
+                               // whether it is horizontal is part of the view (issue #184) -- see add_to_json
                                name: this.get_name()
                               };
                 if (this.get_hole_descriptions()) {
@@ -579,6 +579,7 @@ window.TOONTALK.box = (function (TT) {
     var box_nesting_to_create_at_once = 200;
 
     TT.creators_from_json['box'] = function (json, additional_info) {
+        // json.horizontal is from before the orientation was moved to the view (issue #184) -- see create_from_json
         var new_box, contents_json;
         if (!json) {
             // no possibility of cyclic references so don't split its creation into two phases
