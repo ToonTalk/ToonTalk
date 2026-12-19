@@ -5545,11 +5545,11 @@ window.TOONTALK.UTILITIES =
             return event[attribute];
         };
 
-        utilities.find_widget_side_on_page = function (event, element, x_offset, y_offset) {
-            // return what is under the element
+        utilities.find_element_on_page = function (event, element, x_offset, y_offset) {
+            // return the part of the page that is under the element
             var page_x = utilities.get_mouse_or_first_touch_event_attribute("pageX", event);
             var page_y = utilities.get_mouse_or_first_touch_event_attribute("pageY", event);
-            var element_on_page, widget_side_on_page, in_page_flow, visibility;
+            var element_on_page, in_page_flow, visibility;
             // hide the tool so it is not under itself
             // if it is part of the flow of the page then removing it would move everything below it
             // and the wrong widget would be found (issue #318)
@@ -5566,6 +5566,13 @@ window.TOONTALK.UTILITIES =
             } else if (element) {
                 $(element).show();
             }
+            return element_on_page;
+        };
+
+        utilities.find_widget_side_on_page = function (event, element, x_offset, y_offset) {
+            // return what is under the element
+            var element_on_page = utilities.find_element_on_page(event, element, x_offset, y_offset);
+            var widget_side_on_page;
             while (element_on_page && !element_on_page.toontalk_widget_side &&
                    (!$(element_on_page).is(".toontalk-backside") && !$(element_on_page).is(".toontalk-button") && !$(element_on_page).is(".ui-button"))) {
                 // element might be a 'sub-element' so go up parent links to find ToonTalk widget

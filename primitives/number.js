@@ -397,7 +397,12 @@ window.TOONTALK.number = (function () {
         new_number.set_value_from_decimal =
             function (decimal_string) {
                 // e.g. an attribute value
-                this.set_value(bigrat.fromDecimal(decimal_string));
+                if (typeof decimal_string === 'string' && /^\s*-?\d{16,}\s*$/.test(decimal_string)) {
+                    // bigrat.fromDecimal would keep only the first 16 or so digits
+                    this.set_value(bigrat.fromValues(decimal_string.trim(), 1));
+                } else {
+                    this.set_value(bigrat.fromDecimal(decimal_string));
+                }
                 if (TT.debugging && this.get_value().toString() === "0,0") {
                     TT.UTILITIES.report_internal_error("Number being set to 0/0 from " + decimal_string);
                 }

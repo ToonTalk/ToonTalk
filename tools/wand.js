@@ -54,6 +54,79 @@ window.TOONTALK.wand = (function (TT) {
         return copy;
     };
 
+    // input areas include the menus on the backs of things
+    var INPUT_AREAS = "textarea, input, .ui-selectmenu-button";
+
+    var find_input_area = function (element_on_page) {
+        // returns the input area on the back of something that element_on_page is (or is part of), if any
+        var input_area = $(element_on_page).closest(INPUT_AREAS).get(0);
+        var $side = $(input_area).closest(".toontalk-side");
+        if (!input_area || !$side.is(".toontalk-backside") || $side.is(".toontalk-backside-of-top-level")) {
+            // e.g. part of what an element displays
+            return;
+        }
+        if (input_area.tagName === 'INPUT' &&
+            ['checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'image', 'range', 'color', 'hidden'].indexOf(input_area.type) >= 0) {
+            return;
+        }
+        return input_area;
+    };
+
+    var widget_from_input_area = function (input_area) {
+        // a number if that is what is there, otherwise a text
+        var is_menu = $(input_area).is(".ui-selectmenu-button");
+        var text = (is_menu ? input_area.innerText : input_area.value).trim();
+        var number, parts;
+        if (text === "") {
+            return;
+        }
+        if (/^[-+]?(\d+\.?\d*|\.\d+)$/.test(text)) {
+            // exactly that number -- e.g. 3.25 is 325/100
+            parts = text.replace(/^\+/, "").split(".");
+            number = TT.number.ZERO();
+            number.set_value(bigrat.fromValues(parts.join(""), "1" + "0".repeat(parts[1] ? parts[1].length : 0)));
+            if (parts.length > 1) {
+                number.set_format('decimal');
+            }
+            return number;
+        }
+        if (!$(input_area).is(".toontalk-html-input")) {
+            text = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+        return TT.element.create(text);
+    };
+
+    var copy_input_area = function (input_area) {
+        // puts a number or text with what is in the input area near it on the work area (issue #337)
+        var widget = TT.UTILITIES.widget_side_of_element($(input_area).closest(".toontalk-side").get(0)).get_widget();
+        var new_widget, work_area_bounds, input_bounds, element, bounds;
+        if (widget.robot_in_training()) {
+            TT.UTILITIES.display_message("Robots can't learn to copy what is in here, so nothing was copied.",
+                                         {element: input_area});
+            return;
+        }
+        new_widget = widget_from_input_area(input_area);
+        if (!new_widget) {
+            TT.UTILITIES.display_message("There is nothing in here to copy.",
+                                         {element: input_area});
+            return;
+        }
+        if (TT.sounds) {
+            TT.sounds.magic.play();
+        }
+        element = widget.add_to_top_level_backside(new_widget);
+        work_area_bounds = widget.top_level_widget().get_backside_element().getBoundingClientRect();
+        input_bounds = input_area.getBoundingClientRect();
+        bounds = element.getBoundingClientRect();
+        // overlaps the bottom right of the input area so it is clear where it came from
+        $(element).css({position: "absolute",
+                        left: Math.max(0, Math.min(input_bounds.right -20, work_area_bounds.right -bounds.width) -work_area_bounds.left),
+                        top:  Math.max(0, Math.min(input_bounds.bottom-10, work_area_bounds.bottom-bounds.height)-work_area_bounds.top),
+                        "z-index": TT.UTILITIES.next_z_index()});
+        new_widget.update_display();
+        return new_widget;
+    };
+
     wand.create = function () {
         var held = false;
         var element;
@@ -77,6 +150,8 @@ window.TOONTALK.wand = (function (TT) {
                                 }
                             }
                         },
+            find_input_area: find_input_area,
+            copy_input_area: copy_input_area,
             get_element: function () {
                             if (!element) {
                                 element = document.createElement("div");
@@ -96,7 +171,10 @@ window.TOONTALK.wand = (function (TT) {
                                                     success_callback: function (command, event) {
                                                        var $highlighted_element, widget_side_under_tool, top_level_widget;
                                                        $highlighted_element = $(".toontalk-highlight");
-                                                       if ($highlighted_element.length > 0) {
+                                                       if ($highlighted_element.is(INPUT_AREAS)) {
+                                                           copy_input_area($highlighted_element.get(0));
+                                                           listen_for_command();
+                                                       } else if ($highlighted_element.length > 0) {
                                                            widget_side_under_tool = TT.UTILITIES.widget_side_of_jquery($highlighted_element);
                                                            if (widget_side_under_tool && widget_side_under_tool.top_level_widget) {
                                                                // need to determine the top_level_widget first since if tool is vacuum

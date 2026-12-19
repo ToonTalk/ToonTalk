@@ -662,9 +662,10 @@ td.toontalk-number.toontalk-fraction-part-of-mixed-number {/* padding-bottom:  8
 	padding-top: 10px;
 }
 .toontalk-drop-area.toontalk-highlight,
-.toontalk-box-size-input.toontalk-highlight,
-.toontalk-numerator-input.toontalk-highlight,
-.toontalk-denominator-input.toontalk-highlight {
+.toontalk-backside textarea.toontalk-highlight,
+.toontalk-backside input.toontalk-highlight,
+.toontalk-backside .ui-selectmenu-button.toontalk-highlight {
+	background-image: none;
 	background-color: rgb(243, 189, 176);
 }
 .toontalk-box-size-input {

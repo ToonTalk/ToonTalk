@@ -158,7 +158,18 @@ window.TOONTALK.tool = (function (TT) {
                 drag_y_offset = TT.UTILITIES.get_mouse_or_first_touch_event_attribute('clientY', event) - bounding_rect.top;
             };
 
+            var input_area_under_tool = function (event) {
+                // only some tools can be used on an input area on the back of something (issue #337)
+                var element_on_page;
+                if (!tool.find_input_area) {
+                    return;
+                }
+                element_on_page = TT.UTILITIES.find_element_on_page(event, element, drag_x_offset, drag_y_offset-tool_height/2);
+                return element_on_page && tool.find_input_area(element_on_page);
+            };
+
             var mouse_move = function (event) {
+                var input_area = input_area_under_tool(event);
                 widget_side_under_tool = TT.UTILITIES.find_widget_side_on_page(event, element, drag_x_offset, drag_y_offset-tool_height/2);
                 var new_highlighted_element, scroll_adjustment, origin;
                 var point = {};
@@ -186,6 +197,14 @@ window.TOONTALK.tool = (function (TT) {
                 if (TT.logging && TT.logging.indexOf('touch') === 0) {
                     TT.debugging += "\nmouse_move at " + Date.now() + " now at " + element.style.left + ", " + element.style.top;
                 }
+                if (input_area) {
+                    if (input_area !== highlighted_element) {
+                        TT.UTILITIES.remove_highlight();
+                        $(input_area).addClass("toontalk-highlight");
+                        highlighted_element = input_area;
+                    }
+                    return;
+                }
                 if (widget_side_under_tool && widget_side_under_tool.get_widget().is_top_level()) {
                     if (highlighted_element) { // remove old highlighting
                         TT.UTILITIES.remove_highlight();
@@ -199,14 +218,18 @@ window.TOONTALK.tool = (function (TT) {
                         return; // no change
                     }
                 }
+                if (!new_highlighted_element) {
+                    TT.UTILITIES.remove_highlight();
+                }
                 highlighted_element = new_highlighted_element;
                 TT.UTILITIES.highlight_element(highlighted_element);
             };
 
             var mouse_up = function (event) {
                 var widget_side_under_tool = TT.UTILITIES.find_widget_side_on_page(event, element, drag_x_offset, drag_y_offset-tool_height/2);
+                var input_area = input_area_under_tool(event);
                 event.preventDefault();
-                release_tool(element.toontalk_tool, widget_side_under_tool, event);
+                release_tool(element.toontalk_tool, widget_side_under_tool, event, input_area);
             }.bind(this);
 
             var scroll_if_needed = function (event) {
@@ -258,7 +281,7 @@ window.TOONTALK.tool = (function (TT) {
                 }
             };
 
-            var release_tool = function (tool, widget_side_under_tool, event) {
+            var release_tool = function (tool, widget_side_under_tool, event, input_area) {
                 // defined so that this can be called by tool "sub-classes"
                 var top_level_widget;
                 if (widget_side_under_tool && widget_side_under_tool.is_of_type("empty hole")) {
@@ -272,7 +295,11 @@ window.TOONTALK.tool = (function (TT) {
                         // need to determine the top_level_widget first since if tool is vacuum
                         // it will be removed
                         top_level_widget = widget_side_under_tool.top_level_widget();
-                        tool.apply_tool(widget_side_under_tool, event);
+                        if (input_area) {
+                            tool.copy_input_area(input_area);
+                        } else {
+                            tool.apply_tool(widget_side_under_tool, event);
+                        }
                         last_event_type = event.type;
                         top_level_widget.backup_all();
                     }
