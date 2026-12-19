@@ -66,7 +66,7 @@ window.TOONTALK.wand = (function (TT) {
             return;
         }
         if (input_area.tagName === 'INPUT' &&
-            ['checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'image', 'range', 'color', 'hidden'].indexOf(input_area.type) >= 0) {
+            ['checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'image', 'range', 'hidden'].indexOf(input_area.type) >= 0) {
             return;
         }
         return input_area;

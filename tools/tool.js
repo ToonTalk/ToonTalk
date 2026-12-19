@@ -284,6 +284,10 @@ window.TOONTALK.tool = (function (TT) {
             var release_tool = function (tool, widget_side_under_tool, event, input_area) {
                 // defined so that this can be called by tool "sub-classes"
                 var top_level_widget;
+                if (input_area) {
+                    // a menu is also a button and find_widget_side_on_page ignores buttons
+                    widget_side_under_tool = TT.UTILITIES.widget_side_of_element($(input_area).closest(".toontalk-side").get(0));
+                }
                 if (widget_side_under_tool && widget_side_under_tool.is_of_type("empty hole")) {
                     widget_side_under_tool = widget_side_under_tool.get_parent_of_frontside();
                 }
