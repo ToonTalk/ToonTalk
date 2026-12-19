@@ -75,7 +75,7 @@ window.TOONTALK.backside =
                 // checked a little after things are added, removed, or the pointer moves over this backside
                 // (since checking can mean looking at everything on this backside)
                 var check = function () {
-                    var nothing_to_run = !widget.get_running() && !widget.can_run();
+                    var nothing_to_run = !widget.still_running() && !widget.can_run();
                     whether_anything_can_run_timer = undefined;
                     $(green_flag_element).toggleClass("toontalk-nothing-to-run", nothing_to_run);
                     $(stop_sign_element) .toggleClass("toontalk-nothing-to-run", nothing_to_run);
@@ -92,7 +92,7 @@ window.TOONTALK.backside =
             var description_label = this.create_description_label(backside, widget);
             var update_green_flag_title = function () {
                                               var title;
-                                              if (widget.get_running()) {
+                                              if (widget.still_running()) {
                                                   title = "To stop this click on the stop sign " +
                                                           TT.UTILITIES.encode_HTML_for_title("<span class='toontalk-stop-sign-icon'></span>");
                                               } else if (widget.can_run()) {
@@ -104,7 +104,7 @@ window.TOONTALK.backside =
                                           };
             var update_stop_sign_title = function () {
                                              var title;
-                                             if (widget.get_running()) {
+                                             if (widget.still_running()) {
                                                  title = "Click to stop this from running.";
                                              } else if (widget.can_run()) {
                                                  title = "This has stopped. Click on the flag " +
@@ -115,6 +115,14 @@ window.TOONTALK.backside =
                                              }
                                              TT.UTILITIES.give_tooltip(stop_sign_element, title);
                                          };
+            $(backside_element).on('toontalk-check-if-still-running', function (event) {
+                // the flag and stop sign show whether any robots are running or waiting (issue #179)
+                var running = widget.still_running();
+                event.stopPropagation(); // each backside is told
+                if (running !== $(green_flag_element).is(".toontalk-green-flag-active")) {
+                    update_flag_and_stop_sign_classes(running);
+                }
+            });
             var green_flag_clicked = function (event) {
                                          if (widget.can_run()) {
                                              update_flag_and_stop_sign_classes(true);
@@ -631,7 +639,9 @@ window.TOONTALK.backside =
 //                         // so run the widget who just got a robot or widget on the back
 //                         this.get_widget().set_running(true);
 //                     }
-                    if (!side_of_other.is_backside() && side_of_other.is_robot() && this.get_widget().get_running() && !this.is_top_level()) {
+                    if (!side_of_other.is_backside() && side_of_other.is_robot() && !this.is_top_level() &&
+                        // a person sees whether the flag is raised while a robot is part of a program that is running
+                        (options && options.event ? this.get_widget().still_running() : this.get_widget().get_running())) {
                         this.get_widget().set_running(true);
                     }
                     return true;

@@ -20,6 +20,7 @@ window.TOONTALK.UTILITIES =
     // defined here to support self-reference
     var utilities = {};
     var toontalk_initialized = false;
+    var checking_what_is_still_running = false;
     var z_index = 100;
     // Google translate and the like should not translate the JSON
     // The JSON should not be displayed - but once element is processed the display property will be removed
@@ -4847,6 +4848,19 @@ window.TOONTALK.UTILITIES =
             $element = $("<div>" + html + "</div>");
             $element.attr('z-index', '');
             return $element.html();
+        };
+
+       utilities.check_what_is_still_running = function () {
+            // a robot started, finished, or stopped so a little later update the flags and stop signs
+            if (checking_what_is_still_running) {
+                return;
+            }
+            checking_what_is_still_running = true;
+            setTimeout(function () {
+                           checking_what_is_still_running = false;
+                           $(".toontalk-backside").trigger('toontalk-check-if-still-running');
+                       },
+                       300);
         };
 
        utilities.add_test_all_button = function () {

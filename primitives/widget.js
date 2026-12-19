@@ -642,7 +642,7 @@ window.TOONTALK.widget = (function (TT) {
                     }
                     if ($(frontside_element).is(".toontalk-top-level-resource")) {
                         if (this.can_run && this.can_run()) {
-                            if (this.get_running()) {
+                            if (this.still_running()) {
                                 title = "Click elsewhere to stop me from running. Click on it to start me up again.";
                             } else {
                                 title = "Click to start me running. Click elsewhere to stop me.";
@@ -654,7 +654,7 @@ window.TOONTALK.widget = (function (TT) {
                         if (TT.open_backside_only_if_alt_key) {
                             // no title regarding backside since not readily available when in puzzle mode
                         } else if (this.can_run && this.can_run({widgets_considered: [], robots_only: true})) {
-                            if (this.get_running()) {
+                            if (this.still_running()) {
                                 title = "Robots on my back are running (or waiting to run).\nTo see them click the stop sign " +
                                         TT.UTILITIES.encode_HTML_for_title("<span class='toontalk-stop-sign-icon'></span>") +
                                         " and then click on me.";
@@ -1452,6 +1452,48 @@ window.TOONTALK.widget = (function (TT) {
                                                 options && options.depth);
             }
             return can_run;
+        },
+
+        still_running: function () {
+            // get_running() is true of anything that was told to run and hasn't been stopped (copies and saved programs need that)
+            // this is true only while there is a robot that is running or waiting for something to be delivered (issue #179)
+            var considered, to_consider, widget;
+            if (!this.get_running(true)) {
+                return false;
+            }
+            considered  = new Set();
+            to_consider = [this];
+            while (to_consider.length > 0) {
+                widget = to_consider.pop();
+                if (!considered.has(widget)) {
+                    considered.add(widget);
+                    if (widget.is_active) {
+                        // a robot
+                        if (widget.is_active()) {
+                            return true;
+                        }
+                    } else {
+                        widget.add_parts_that_may_run(to_consider);
+                    }
+                }
+            }
+            return false;
+        },
+
+        add_parts_that_may_run: function (parts) {
+            this.get_backside_widgets().forEach(function (backside_widget_side) {
+                if (backside_widget_side) {
+                    parts.push(backside_widget_side.get_widget());
+                }
+            });
+            if (this.walk_children) {
+                this.walk_children(function (child_side) {
+                    if (child_side.get_widget && child_side.get_widget().add_parts_that_may_run) {
+                        parts.push(child_side.get_widget());
+                    }
+                    return true; // continue to next child
+                });
+            }
         },
 
         add_to_copy: function (copy, parameters) {

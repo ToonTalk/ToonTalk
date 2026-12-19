@@ -132,12 +132,12 @@ window.TOONTALK.frontside =
                     // only left button opens it -- how could it be other than of 'click' type
                     return;
                 }
-                if (widget.get_open_backside_only_if_stopped() && widget.get_running()) {
+                if (widget.get_open_backside_only_if_stopped() && widget.still_running()) {
                     return;
                 }
                 if ($frontside_element.is(".toontalk-top-level-resource") && !event.altKey) {
                     // can open top-level resources with Alt key
-                    widget.set_running(!widget.get_running());
+                    widget.set_running(!widget.still_running());
                 } else {
                     if (TT.open_backside_only_if_alt_key && !event.altKey) {
                         // URL parameter used to restrict opening backside -- useful for puzzle construction

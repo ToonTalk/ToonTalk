@@ -724,6 +724,15 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                 child.set_running(new_value, top_level_context);
             });
         };
+        new_element.add_parts_that_may_run = function (parts) {
+            TT.widget.add_parts_that_may_run.call(this, parts);
+            Object.keys(attribute_widgets_in_backside_table).forEach(function (attribute_name) {
+                parts.push(attribute_widgets_in_backside_table[attribute_name]);
+            });
+            children.forEach(function (child) {
+                parts.push(child.get_widget());
+            });
+        };
         widget_can_run = new_element.can_run.bind(new_element);
         new_element.can_run = function (options) {
             // options.widgets_considered is to avoid infinite recursion

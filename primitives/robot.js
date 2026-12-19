@@ -88,6 +88,8 @@ window.TOONTALK.robot = (function (TT) {
         var top_level_context; // if the context is on the backside of another (and possibly more) this is the top level widget
         var queue; // run queue this robot is running (or will run) on
         var running_or_in_run_queue, stopped;
+        // whether this team is running or waiting -- only the first robot of a team keeps track of this (issue #179)
+        var active = false;
         var original_backside_widgets_of_context, original_backside_widgets_of_context_copy, backside_matched_widgets;
         if (!body) {
             body = TT.actions.create();
@@ -257,6 +259,29 @@ window.TOONTALK.robot = (function (TT) {
         new_robot.set_running_or_in_run_queue = function (new_value) {
             running_or_in_run_queue = new_value;
         };
+        new_robot.is_active = function () {
+            var robot = this.get_first_in_team();
+            if (robot !== this) {
+                return robot.is_active();
+            }
+            if (active) {
+                return true;
+            }
+            while (robot) {
+                if (robot.running_or_in_run_queue()) {
+                    return true;
+                }
+                robot = robot.get_next_robot();
+            }
+            return false;
+        };
+        new_robot.set_active = function (new_value) {
+            if (active !== new_value || !new_value) {
+                // if it tried to run again but still had nothing to do then the flag was raised so check again
+                active = new_value;
+                TT.UTILITIES.check_what_is_still_running();
+            }
+        };
         new_robot.stopped = function () {
             return stopped;
         };
@@ -269,6 +294,16 @@ window.TOONTALK.robot = (function (TT) {
             }
             stopped = new_value;
             if (stopped) {
+                this.set_active(false);
+                if (Array.isArray(this.match_status)) {
+                    // was waiting (e.g. for a bird) so stop saying so (issue #155)
+                    this.match_status.forEach(function (waiting_widget) {
+                        if (waiting_widget[1]) {
+                            $(waiting_widget[1].get_element()).removeClass("toontalk-conditions-waiting");
+                        }
+                    });
+                    this.match_status = undefined;
+                }
                 this.run_body_finished_listeners();
                 if (this.visible()) {
                     $(this.get_frontside_element()).removeClass("toontalk-robot-waiting");
@@ -774,6 +809,15 @@ window.TOONTALK.robot = (function (TT) {
     };
 
     robot.run = function (context, context_is_backside, top_level_context, queue) {
+        var status = this.run_if_conditions_match(context, context_is_backside, top_level_context, queue);
+        if (this.get_first_in_team() === this && !this.being_trained) {
+            // if not then this team has finished: it neither runs nor waits for anything (issue #179)
+            this.set_active(status === 'matched' || Array.isArray(status));
+        }
+        return status;
+    };
+
+    robot.run_if_conditions_match = function (context, context_is_backside, top_level_context, queue) {
         // top_level_context if defined is top level context is the top widget if there are backsides on backsides (and possibly so on)
         var frontside_condition_widget = this.get_frontside_conditions();
         var backside_conditions, backside_widgets, condition_frontside_element, to_run_when_non_empty, next_robot_match_status, clear_all_mismatch_displays,
@@ -954,6 +998,10 @@ window.TOONTALK.robot = (function (TT) {
         if (this.get_first_in_team() === this) {
             to_run_when_non_empty = function () {
                  this.set_waiting(false);
+                 if (this.stopped()) {
+                     // no longer waiting (issue #155)
+                     return;
+                 }
                  this.run();
             }.bind(this);
             (waiting_status || this.match_status).forEach(function (sub_match_status) {
