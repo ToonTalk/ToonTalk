@@ -50,9 +50,61 @@ window.TOONTALK.tool = (function (TT) {
                 }
             };
 
+            var moves_by_itself = 0; // used to ignore the end of earlier moves
+
+            var when_move_finishes = function (handler) {
+                var move = ++moves_by_itself;
+                // moves take one second
+                TT.UTILITIES.add_one_shot_event_handler(element, "transitionend", 1000,
+                                                        function () {
+                                                            if (move === moves_by_itself) {
+                                                                handler();
+                                                            }
+                                                        });
+            };
+
+            var stop_moving_by_itself = function () {
+                moves_by_itself++;
+                $(element).removeClass("toontalk-tool-returning");
+                if (tool.walk) {
+                    tool.walk();
+                }
+            };
+
+            var place_at = function (position) {
+                var origin = TT.UTILITIES.absolute_position_origin(element);
+                element.style.left = (position.left - origin.left) + "px";
+                element.style.top  = (position.top  - origin.top)  + "px";
+            };
+
+            var walk_to = function (place) {
+                var position = $(element).offset();
+                if (typeof place.left !== 'number' || (Math.abs(place.left-position.left) < 30 && Math.abs(place.top-position.top) < 30)) {
+                    return; // already there or don't know where the mouse is
+                }
+                hold_place();
+                $(element).css({position: 'absolute'});
+                place_at(position);
+                TT.UTILITIES.set_timeout(function () {
+                    $(element).css({position: ''});
+                    $(element).addClass("toontalk-tool-returning");
+                    tool.walk(place.left-position.left, place.top-position.top);
+                    place_at(place);
+                    when_move_finishes(stop_moving_by_itself);
+                });
+            };
+
             var pick_up = function (event) {
                 var bounding_rect = element.getBoundingClientRect();
+                var was_away_from_home = $(element).is(".toontalk-tool-held, .toontalk-tool-returning");
                 last_event_type = undefined;
+                if (was_away_from_home) {
+                    // picked up while on its way home so stop where it is now
+                    place_at({left: bounding_rect.left+window.pageXOffset,
+                              top:  bounding_rect.top +window.pageYOffset});
+                    $(element).addClass("toontalk-tool-held");
+                }
+                stop_moving_by_itself();
                 if (tool.set_held) {
                     tool.set_held(true);
                 }
@@ -69,7 +121,15 @@ window.TOONTALK.tool = (function (TT) {
                                }
                            },
                            200);
-                home_position = $(element).offset();
+                if (!was_away_from_home || !home_position) {
+                    // otherwise picked up while on its way home
+                    home_position = $(element).offset();
+                }
+                if (!event && tool.walk) {
+                    // called by using the keyboard so comes to where the mouse is (issue #283)
+                    walk_to({left: TT.tool.pageX,
+                             top:  TT.tool.pageY});
+                }
                 document.addEventListener('mousemove', mouse_move);
                 document.addEventListener('touchmove', mouse_move);
                 document.addEventListener('mouseup',   mouse_up);
@@ -103,6 +163,10 @@ window.TOONTALK.tool = (function (TT) {
                 var new_highlighted_element, scroll_adjustment, origin;
                 var point = {};
                 event.preventDefault();
+                if ($(element).is(".toontalk-tool-returning")) {
+                    // was walking to where the mouse was
+                    stop_moving_by_itself();
+                }
                 if (widget_side_under_tool && widget_side_under_tool.is_of_type("empty hole")) {
                     widget_side_under_tool = widget_side_under_tool.get_parent_of_frontside();
                 }
@@ -165,6 +229,35 @@ window.TOONTALK.tool = (function (TT) {
             };
 
 
+            var go_home = function () {
+                var position;
+                if (tool.held && tool.held()) {
+                    return; // picked up again
+                }
+                position = $(element).offset();
+                $(element).removeClass("toontalk-tool-held");
+                $(element).addClass("toontalk-tool-returning");
+                if (tool.walk && home_position) {
+                    tool.walk(home_position.left-position.left, home_position.top-position.top);
+                }
+                when_move_finishes(function () {
+                                       stop_moving_by_itself();
+                                       give_up_place();
+                                   });
+                // return animation depends upon this delay
+                if (home_position) {
+                    TT.UTILITIES.set_timeout(function () {
+                                                 // using style.left and style.top to faciliate CSS animation
+                                                 var origin = TT.UTILITIES.absolute_position_origin(element);
+                                                 if (tool.held && tool.held()) {
+                                                     return; // picked up again
+                                                 }
+                                                 element.style.left = (home_position.left - origin.left) + "px";
+                                                 element.style.top  = (home_position.top  - origin.top)  + "px";
+                                             });
+                }
+            };
+
             var release_tool = function (tool, widget_side_under_tool, event) {
                 // defined so that this can be called by tool "sub-classes"
                 var top_level_widget;
@@ -190,22 +283,10 @@ window.TOONTALK.tool = (function (TT) {
                 if (tool.set_held) {
                     tool.set_held(false);
                 }
-                $(element).removeClass("toontalk-tool-held");
-                $(element).addClass("toontalk-tool-returning");
-                // returning for one second
-                TT.UTILITIES.add_one_shot_event_handler(element, "transitionend", 1000,
-                                                        function () {
-                                                            $(element).removeClass("toontalk-tool-returning");
-                                                            give_up_place();
-                                                        });
-                // return animation depends upon this delay
-                if (home_position) {
-                    TT.UTILITIES.set_timeout(function () {
-                                                 // using style.left and style.top to faciliate CSS animation
-                                                 var origin = TT.UTILITIES.absolute_position_origin(element);
-                                                 element.style.left = (home_position.left - origin.left) + "px";
-                                                 element.style.top  = (home_position.top  - origin.top)  + "px";
-                                             });
+                if (tool.time_until_finished && tool.time_until_finished() > 0) {
+                    setTimeout(go_home, tool.time_until_finished());
+                } else {
+                    go_home();
                 }
                 document.removeEventListener('mousemove',    mouse_move);
                 document.removeEventListener('touchmove',    mouse_move);

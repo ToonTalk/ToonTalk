@@ -3279,6 +3279,65 @@ window.TOONTALK.UTILITIES =
                 maximum_wait);
         };
 
+        var picture_of_element = function (element) {
+            // returns a copy of how the element looks now that is placed exactly on top of it
+            // the copy is inside a div so it can be scaled and moved regardless of the element's own transforms
+            var rectangle = element.getBoundingClientRect();
+            var container, copy, copy_rectangle;
+            if (!rectangle.width || !rectangle.height) {
+                return; // not displayed
+            }
+            container = document.createElement("div");
+            copy      = element.cloneNode(true);
+            $(copy).removeClass("toontalk-highlight").removeAttr("id title").css({position: 'absolute',
+                                                                                 left: 0,
+                                                                                 top: 0,
+                                                                                 margin: 0,
+                                                                                 width:  $(element).width(),
+                                                                                 height: $(element).height()});
+            $(copy).find("[id]").removeAttr("id");
+            $(container).addClass("toontalk-picture-of-widget")
+                        .css({left:   rectangle.left+window.pageXOffset,
+                              top:    rectangle.top +window.pageYOffset,
+                              width:  rectangle.width,
+                              height: rectangle.height});
+            container.appendChild(copy);
+            document.body.appendChild(container);
+            copy_rectangle = copy.getBoundingClientRect();
+            $(copy).css({left: rectangle.left-copy_rectangle.left,
+                         top:  rectangle.top -copy_rectangle.top});
+            return container;
+        };
+
+        utilities.animate_into_or_out_of = function (element, place, into, duration) {
+            // shows the element shrinking into the place (e.g. a vacuum's nozzle) or growing as it comes out (issue #275)
+            // what is seen is a picture so the element itself can be removed right away
+            var picture, rectangle, frames;
+            if (!element || !element.animate || !duration) {
+                return;
+            }
+            picture = picture_of_element(element);
+            if (!picture) {
+                return;
+            }
+            rectangle = picture.getBoundingClientRect();
+            frames = [{transform: "translate(0px, 0px) scale(1)"},
+                      {transform: "translate(" + (place.left-window.pageXOffset-rectangle.left-rectangle.width/2) + "px, " +
+                                                 (place.top -window.pageYOffset-rectangle.top -rectangle.height/2) + "px) scale(.05)"}];
+            if (!into) {
+                frames.reverse();
+                // don't show the element itself until it has come out
+                element.animate([{opacity: 0}, {opacity: 0}], duration);
+            }
+            picture.animate(frames, {duration: duration,
+                                     easing: into ? 'ease-in' : 'ease-out',
+                                     fill: 'forwards'});
+            setTimeout(function () {
+                           $(picture).remove();
+                       },
+                       duration);
+        };
+
         utilities.animate_to_absolute_position = function (source_element, target_absolute_position, continuation, speed, more_animation_follows, duration) {
             var source_absolute_position = $(source_element).offset();
             var source_relative_position = $(source_element).position();

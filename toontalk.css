@@ -1108,6 +1108,62 @@ background-image: url("images/dusty-morph.png");
    from { background-position:    0px; }
      to { background-position: -1325px; }
 }
+.toontalk-vacuum.toontalk-tool-held.toontalk-vacuum-sucking {
+	background-image: url("images/dusty-suck.png");
+	width: 133.5px;
+	height: 60px;
+	animation: vacuum-suck .5s steps(8) infinite;
+}
+@keyframes vacuum-suck {
+   from { background-position:    0px; }
+     to { background-position: -1068px; }
+}
+/* the pictures of Dusty walking are twice as large as they are shown (issue #283) */
+.toontalk-vacuum.toontalk-vacuum-walking.toontalk-tool-returning {
+	transition: left 1s ease-in-out, top 1s ease-in-out;
+}
+.toontalk-vacuum.toontalk-vacuum-walking.toontalk-vacuum-walking-west,
+.toontalk-vacuum.toontalk-vacuum-walking.toontalk-vacuum-walking-east {
+	background-image: url("images/dusty-walk-west.png");
+	background-size: 768px 59px;
+	width: 96px;
+	height: 59px;
+	animation: vacuum-walk-west .6s steps(8) infinite;
+}
+.toontalk-vacuum.toontalk-vacuum-walking.toontalk-vacuum-walking-east {
+	transform: scaleX(-1);
+}
+.toontalk-vacuum.toontalk-vacuum-walking.toontalk-vacuum-walking-north {
+	background-image: url("images/dusty-walk-north.png");
+	background-size: 352px 85px;
+	width: 44px;
+	height: 85px;
+	animation: vacuum-walk-north .6s steps(8) infinite;
+}
+.toontalk-vacuum.toontalk-vacuum-walking.toontalk-vacuum-walking-south {
+	background-image: url("images/dusty-walk-south.png");
+	background-size: 344px 68px;
+	width: 43px;
+	height: 68px;
+	animation: vacuum-walk-south .6s steps(8) infinite;
+}
+@keyframes vacuum-walk-west {
+   from { background-position:    0px; }
+     to { background-position: -768px; }
+}
+@keyframes vacuum-walk-north {
+   from { background-position:    0px; }
+     to { background-position: -352px; }
+}
+@keyframes vacuum-walk-south {
+   from { background-position:    0px; }
+     to { background-position: -344px; }
+}
+.toontalk-picture-of-widget {
+	position: absolute;
+	pointer-events: none;
+	z-index: 99999990;
+}
 .toontalk-vacuum-ready-small {
 	position: absolute;
 	background-image: url("images/dusty-ready-small.png");

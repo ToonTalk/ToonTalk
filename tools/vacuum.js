@@ -25,7 +25,7 @@ window.TOONTALK.vacuum = (function (TT) {
     var held = false;
     var pick_me_up;
     vacuum.create = function () {
-        var element, mode_class;
+        var element, mode_class, this_vacuum;
         var mode; // mode is either 'suck', 'erase', 'restore', or 'suck_all'
         var removed_items = [];
         var set_mode = function (new_value, no_sound) {
@@ -54,8 +54,30 @@ window.TOONTALK.vacuum = (function (TT) {
             }
         };
 
+        var ANIMATION_DURATION = 500; // of sucking something up or spitting it out
+        var busy_until = 0;
+        var nozzle = function () {
+            var position = $(element).offset();
+            return {left: position.left+4,
+                    top:  position.top +38};
+        };
+        var show_sucking = function () {
+            // Dusty moves while sucking or spitting (issue #275)
+            busy_until = Date.now()+ANIMATION_DURATION;
+            $(element).addClass("toontalk-vacuum-sucking");
+            setTimeout(function () {
+                           if (Date.now() >= busy_until-10) {
+                               $(element).removeClass("toontalk-vacuum-sucking");
+                           }
+                       },
+                       ANIMATION_DURATION);
+        };
+
         document.addEventListener('keyup', function (event) {
             var character = String.fromCharCode(event.keyCode);
+            if (vacuum.the_vacuum !== this_vacuum) {
+                return; // has been replaced by another vacuum (e.g. the one on this page)
+            }
             // control keys are used by browser so respond only to Alt-s, etc.
             if (event.altKey) {
                 if (['S', 's', 'E', 'e', 'R', 'r', 'A', 'a'].indexOf(character) < 0) {
@@ -67,7 +89,9 @@ window.TOONTALK.vacuum = (function (TT) {
                     $(element).css({left: TT.tool.pageX - TT.UTILITIES.absolute_position_origin(element).left,
                                     top:  TT.tool.pageY - TT.UTILITIES.absolute_position_origin(element).top});
                 }
-                pick_me_up();
+                if (!vacuum.the_vacuum.held()) {
+                    pick_me_up();
+                }
             }
             if (!vacuum.the_vacuum.held()) {
                 return;
@@ -112,6 +136,12 @@ window.TOONTALK.vacuum = (function (TT) {
                         widget_side.set_run_once(true); // since removes itself can iterate
                         return;
                     }
+                    if (event && pictures_shown < 30) {
+                        // not too many if everything is being removed
+                        pictures_shown++;
+                        TT.UTILITIES.animate_into_or_out_of(widget_side.get_element(), nozzle(), true, ANIMATION_DURATION);
+                        show_sucking();
+                    }
                     if (widget.is_bird() && TT.sounds) {
                         // if it was flying stop making the flying sounds
                         // TODO: introduce a removed listener and use that instead
@@ -146,6 +176,7 @@ window.TOONTALK.vacuum = (function (TT) {
                                         // the back of the robot (where it was being trained) goes too (issue #318)
                                         remove_backside: robot_vacuuming_itself});
                 };
+                var pictures_shown = 0;
                 var restoring, initial_location, restored_front_side_element, new_erased, top_level_backside, backside_widgets;
                 TT.tool.set_last_event_type(event.type);
                 if (mode === 'suck') {
@@ -184,6 +215,8 @@ window.TOONTALK.vacuum = (function (TT) {
                         initial_location = $(element).offset();
                         initial_location.left -= $(restored_front_side_element).width(); // left of vacuum
                         TT.UTILITIES.set_absolute_position(restored_front_side_element, initial_location);
+                        TT.UTILITIES.animate_into_or_out_of(restored_front_side_element, nozzle(), false, ANIMATION_DURATION);
+                        show_sucking();
                         if (restoring.this_and_walk_children) {
                             restoring.this_and_walk_children(function (child) {
                                 if (child.is_sensor()) {
@@ -231,6 +264,25 @@ window.TOONTALK.vacuum = (function (TT) {
             held: function () {
                 return held;
             },
+            time_until_finished: function () {
+                // stays where it is while it is sucking or spitting
+                return Math.max(0, busy_until-Date.now());
+            },
+            walk: function (delta_x, delta_y) {
+                // Dusty walks when going somewhere by himself (issue #283)
+                // stops walking if not told how far to go
+                var direction;
+                $(element).removeClass("toontalk-vacuum-walking toontalk-vacuum-walking-west toontalk-vacuum-walking-east toontalk-vacuum-walking-north toontalk-vacuum-walking-south");
+                if (!delta_x && !delta_y) {
+                    return;
+                }
+                if (Math.abs(delta_x) > Math.abs(delta_y)) {
+                    direction = delta_x > 0 ? "east" : "west";
+                } else {
+                    direction = delta_y > 0 ? "south" : "north";
+                }
+                $(element).addClass("toontalk-vacuum-walking toontalk-vacuum-walking-" + direction);
+            },
             set_held: function(new_value) {
                 var listen_for_command = function () {
                     TT.UTILITIES.listen_for_speech({commands: 'suck | erase | restore | remove all',
@@ -273,7 +325,8 @@ window.TOONTALK.vacuum = (function (TT) {
                 set_mode(new_value);
             }
         };
-        return TT.vacuum.the_vacuum;
+        this_vacuum = TT.vacuum.the_vacuum;
+        return this_vacuum;
     };
 
     TT.creators_from_json["vacuum"] = function (json, additional_info) {

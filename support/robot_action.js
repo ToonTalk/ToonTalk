@@ -553,10 +553,27 @@ window.TOONTALK.robot_action =
         };
         move_to_tool_and_use_animation(widget, robot, new_continuation, "toontalk-vacuum-ready-small", "toontalk-vacuum");
     };
+    var remove_animation = function (widget, robot, continuation) {
+        var new_continuation = function () {
+            vacuum_animation(widget, robot, true);
+            continuation();
+        };
+        remove_or_erase_animation(widget, robot, new_continuation);
+    };
+    var vacuum_animation = function (widget, robot, into) {
+        // show it shrinking as the robot vacuums it or growing as it is restored (issue #275)
+        if (widget !== robot && robot.animate_consequences_of_actions()) {
+            TT.UTILITIES.animate_into_or_out_of(widget.get_element(),
+                                                $(robot.get_frontside_element()).offset(),
+                                                into,
+                                                robot.transform_step_duration(500));
+        }
+    };
     var restore_animation = function (widget, robot, continuation) {
         var new_continuation = function () {
             TT.UTILITIES.set_css(widget.get_element(true), $(robot.get_frontside_element()).position());
             continuation();
+            vacuum_animation(widget, robot, false);
         }
         move_to_tool_and_use_animation(undefined, robot, new_continuation, "toontalk-vacuum-ready-small", "toontalk-vacuum");
     };
@@ -732,7 +749,7 @@ window.TOONTALK.robot_action =
          "drop it on":                        drop_it_on_animation,
          "drop it on the text area of":       drop_it_on_text_area_animation,
          // remove and erase have identical animation but different unwatched semantics
-         "remove":                            remove_or_erase_animation,
+         "remove":                            remove_animation,
          "change whether erased":             remove_or_erase_animation,
          "restore":                           restore_animation,
          "edit":                              edit_animation,
