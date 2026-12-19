@@ -97,6 +97,8 @@ window.TOONTALK.vacuum = (function (TT) {
            {apply_tool: function (widget_side, event) {
                 var widget = widget_side.get_widget();
                 var remove_widget = function (widget_side) {
+                    // a robot vacuuming up itself finishes its training (so need to determine this first)
+                    var robot_vacuuming_itself = widget_side.is_robot && widget_side.is_robot() && widget_side === widget.robot_in_training();
                     if (event && widget.robot_in_training()) {
                         widget.robot_in_training().removed(widget_side);
                     }
@@ -140,7 +142,9 @@ window.TOONTALK.vacuum = (function (TT) {
                     // don't remove children since then can't restore
                     // tried using a copy and removing but then bird/nest relations were broken
                     widget_side.remove({event: event,
-                                        do_not_remove_children: true});
+                                        do_not_remove_children: true,
+                                        // the back of the robot (where it was being trained) goes too (issue #318)
+                                        remove_backside: robot_vacuuming_itself});
                 };
                 var restoring, initial_location, restored_front_side_element, new_erased, top_level_backside, backside_widgets;
                 TT.tool.set_last_event_type(event.type);

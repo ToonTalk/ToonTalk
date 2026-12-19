@@ -286,7 +286,7 @@ window.TOONTALK.actions =
                 } else {
                     robot.set_animating(false);
                     continuation();
-                    if (robot === first_robot) {
+                    if (robot === first_robot && !robot.removed_itself) {
                         // put first robot back on the backside of the context
                         robot.get_context().add_backside_widget(robot);
                     }

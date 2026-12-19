@@ -5246,13 +5246,21 @@ window.TOONTALK.UTILITIES =
             // return what is under the element
             var page_x = utilities.get_mouse_or_first_touch_event_attribute("pageX", event);
             var page_y = utilities.get_mouse_or_first_touch_event_attribute("pageY", event);
-            var element_on_page, widget_side_on_page;
+            var element_on_page, widget_side_on_page, in_page_flow, visibility;
             // hide the tool so it is not under itself
-            if (element) {
+            // if it is part of the flow of the page then removing it would move everything below it
+            // and the wrong widget would be found (issue #318)
+            in_page_flow = element && ['absolute', 'fixed'].indexOf($(element).css('position')) < 0;
+            if (in_page_flow) {
+                visibility = element.style.visibility;
+                element.style.visibility = 'hidden';
+            } else if (element) {
                 $(element).hide();
             }
             element_on_page = document.elementFromPoint(page_x - (window.pageXOffset + x_offset), (page_y - (window.pageYOffset + y_offset)));
-            if (element) {
+            if (in_page_flow) {
+                element.style.visibility = visibility;
+            } else if (element) {
                 $(element).show();
             }
             while (element_on_page && !element_on_page.toontalk_widget_side &&

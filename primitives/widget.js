@@ -448,9 +448,12 @@ window.TOONTALK.widget = (function (TT) {
                     if (backside_widgets.length > 0) {
                         TT.UTILITIES.set_timeout(function () {
                             // time out is to prevent stack overflows for deep structures
-                            TT.UTILITIES.for_each_batch(backside_widgets,
+                            // slice() since a robot that removes itself (or something else) as soon as it runs changes the list
+                            // and then the next one was skipped (issue #318)
+                            TT.UTILITIES.for_each_batch(backside_widgets.slice(),
                                 function (backside_widget_side) {
-                                    if (!backside_widget_side) {
+                                    if (!backside_widget_side || backside_widgets.indexOf(backside_widget_side) < 0) {
+                                        // nothing there or it was just removed
                                         return;
                                     }
                                     backside_widget = backside_widget_side.get_widget();
@@ -882,7 +885,9 @@ window.TOONTALK.widget = (function (TT) {
                          // !event because if a robot is doing this no warning if already removed
                          parent_of_frontside.remove_backside_widget(this, !event);
                      } else if (parent_of_frontside.removed_from_container) {
-                         if (parent_of_frontside_is_backside) {
+                         if (parent_of_frontside_is_backside ||
+                             // a robot that has run while the backside was closed is there without parent_of_frontside_is_backside being set
+                             (parent_of_frontside.get_backside_widgets && parent_of_frontside.get_backside_widgets().indexOf(this) >= 0)) {
                              parent_of_frontside.remove_backside_widget(this, true);
                          } else {
                              parent_of_frontside.removed_from_container(this, event);

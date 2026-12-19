@@ -94,10 +94,19 @@ window.TOONTALK.robot_action =
              }
          },
          "remove": function (widget, robot) {
-             widget.remove();
+             var context;
              if (widget === robot) {
+                 robot.remove({remove_backside: true});
+                 // while running its parent isn't what it is working on the back of
+                 // so also needs to be removed from there (issue #318)
+                 context = robot.get_context();
+                 if (context && context.remove_backside_widget) {
+                     context.remove_backside_widget(robot, true);
+                 }
+                 robot.removed_itself = true;
                  robot.set_stopped(true);
              } else {
+                 widget.remove();
                  robot.add_newly_created_widget_if_new(widget);
              }
              return true;

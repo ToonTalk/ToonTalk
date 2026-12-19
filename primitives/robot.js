@@ -1076,6 +1076,7 @@ window.TOONTALK.robot = (function (TT) {
         if (context === widget || widget === this) {
             // robot is vacuuming up its context (and itself) or itself
             // TODO: add some animation to make clearer what is happening
+            this.set_run_once(true); // since it will be gone it can't repeat this
             this.add_to_top_level_backside(this.copy());
             this.training_finished();
         } else {

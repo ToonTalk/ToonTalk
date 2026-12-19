@@ -26,7 +26,29 @@ window.TOONTALK.tool = (function (TT) {
             last_event_type = new_value;
         },
         add_listeners: function (element, tool) {
-            var home_position, drag_x_offset, drag_y_offset, tool_height, highlighted_element;
+            var home_position, drag_x_offset, drag_y_offset, tool_height, highlighted_element, place_holder;
+
+            var hold_place = function () {
+                // a held tool is no longer part of the flow of the page (e.g. of the manual)
+                // so keep its place so that what is below it doesn't move up (and then back down when the tool returns)
+                if (place_holder || !element.parentElement || ['absolute', 'fixed'].indexOf($(element).css('position')) >= 0) {
+                    return;
+                }
+                place_holder = document.createElement("div");
+                $(place_holder).css({width:   $(element).outerWidth(),
+                                     height:  $(element).outerHeight(),
+                                     margin:  $(element).css('margin'),
+                                     display: $(element).css('display'),
+                                     float:   $(element).css('float')});
+                element.parentElement.insertBefore(place_holder, element);
+            };
+
+            var give_up_place = function () {
+                if (place_holder && !$(element).is(".toontalk-tool-held, .toontalk-tool-returning")) {
+                    $(place_holder).remove();
+                    place_holder = undefined;
+                }
+            };
 
             var pick_up = function (event) {
                 var bounding_rect = element.getBoundingClientRect();
@@ -42,6 +64,7 @@ window.TOONTALK.tool = (function (TT) {
                 setTimeout(function () {
                                // if tool doesn't support held() or is still held then change its CSS
                                if (!tool.held || tool.held()) {
+                                   hold_place();
                                    $(element).addClass("toontalk-tool-held");
                                }
                            },
@@ -173,6 +196,7 @@ window.TOONTALK.tool = (function (TT) {
                 TT.UTILITIES.add_one_shot_event_handler(element, "transitionend", 1000,
                                                         function () {
                                                             $(element).removeClass("toontalk-tool-returning");
+                                                            give_up_place();
                                                         });
                 // return animation depends upon this delay
                 if (home_position) {
