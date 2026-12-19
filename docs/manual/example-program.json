@@ -1,0 +1,163 @@
+{
+ "semantic": {
+  "type": "top_level",
+  "backside_widgets": [
+   {
+    "widget": {
+     "semantic": {
+      "type": "box",
+      "size": 2,
+      "contents": [
+       {
+        "semantic": {
+         "type": "number",
+         "operator": "+",
+         "numerator": "3",
+         "denominator": "1",
+         "format": "improper_fraction"
+        },
+        "view": {},
+        "version": 1
+       },
+       {
+        "semantic": {
+         "type": "number",
+         "operator": "+",
+         "numerator": "4",
+         "denominator": "1",
+         "format": "improper_fraction"
+        },
+        "view": {},
+        "version": 1
+       }
+      ],
+      "horizontal": true,
+      "backside_widgets": [
+       {
+        "semantic": {
+         "type": "robot",
+         "speed": 1,
+         "frontside_conditions": {
+          "semantic": {
+           "type": "box",
+           "size": 2,
+           "contents": [
+            {
+             "semantic": {
+              "type": "number",
+              "operator": "+",
+              "numerator": "3",
+              "denominator": "1",
+              "format": "improper_fraction",
+              "erased": true
+             },
+             "view": {},
+             "version": 1
+            },
+            {
+             "semantic": {
+              "type": "number",
+              "operator": "+",
+              "numerator": "4",
+              "denominator": "1",
+              "format": "improper_fraction",
+              "erased": true
+             },
+             "view": {},
+             "version": 1
+            }
+           ],
+           "horizontal": true
+          },
+          "view": {},
+          "version": 1
+         },
+         "body": {
+          "type": "body",
+          "steps": [
+           {
+            "type": "robot_action",
+            "action_name": "pick up",
+            "path": {
+             "type": "path.to_entire_context",
+             "next_path": {
+              "type": "box_path",
+              "index": 1,
+              "removing_widget": true
+             }
+            }
+           },
+           {
+            "type": "robot_action",
+            "action_name": "drop it on",
+            "path": {
+             "type": "path.to_entire_context",
+             "next_path": {
+              "type": "box_path",
+              "index": 0
+             }
+            }
+           }
+          ]
+         },
+         "name": "Adder"
+        },
+        "view": {
+         "frontside_width": 66,
+         "frontside_height": 110
+        },
+        "version": 1
+       }
+      ]
+     },
+     "view": {
+      "backside_geometry": {
+       "x_scale": 1,
+       "y_scale": 1,
+       "original_width": 460,
+       "original_height": 270,
+       "grown": true
+      },
+      "frontside_left": 60,
+      "frontside_top": 60
+     },
+     "version": 1
+    }
+   },
+   {
+    "widget": {
+     "semantic": {
+      "type": "element",
+      "html": "This%20program%20was%20opened%20by%20a%20link.%3Cbr%3EClick%20the%20green%20flag%20to%20see%20a%20robot%20add%20the%20numbers.",
+      "attributes": [],
+      "attribute_values": []
+     },
+     "view": {
+      "frontside_left": 320,
+      "frontside_top": 80
+     },
+     "version": 1
+    }
+   }
+  ],
+  "settings": {
+   "program_name": "example-program"
+  }
+ },
+ "view": {
+  "background_color": "rgba(245, 240, 240, 0.941176)",
+  "frontside_width": 0,
+  "frontside_height": 0,
+  "backside_width": 1000,
+  "backside_height": 500,
+  "backside_geometry": {
+   "x_scale": 1,
+   "y_scale": 1,
+   "original_width": 1000,
+   "original_height": 500
+  },
+  "backside": true
+ },
+ "version": 1,
+ "shared_widgets": []
+}

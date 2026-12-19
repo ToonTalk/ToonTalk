@@ -143,31 +143,109 @@ window.TOONTALK.SETTINGS =
         settings_panel.appendChild(file_input);
         file_input.click();
     };
-    var open_program_from_file = function (widget, json_string, file_name, settings_panel) {
-        var json;
+    var address_of_program_file = function (url) {
+        // the usual addresses of files on some sites are of a page about the file so use the address of the file itself
+        return url.replace(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/(?:blob|raw)\//i, "https://raw.githubusercontent.com/$1/$2/")
+                  .replace(/^https?:\/\/gist\.github\.com\/([^\/]+)\/([0-9a-f]+)\/?(#.*)?$/i, "https://gist.githubusercontent.com/$1/$2/raw")
+                  .replace(/^https?:\/\/www\.dropbox\.com\//i, "https://dl.dropboxusercontent.com/");
+    };
+    var open_program_from_web = function (widget, url) {
+        // so a link can open ToonTalk with a program in it (issue #262)
+        var unable_to_open = function (reason) {
+            widget.display_message("Unable to open the program at " + TT.UTILITIES.escape_html(url) + ". " + TT.UTILITIES.escape_html(reason),
+                                   {dont_log: true,
+                                    duration: 30000}); // or until clicked
+        };
+        var address, file_name;
         try {
-            json = JSON.parse(json_string);
+            address = new URL(address_of_program_file(url), window.location.href);
         } catch (ignore) {
-            // reported below
-        }
-        if (!json || !json.semantic || json.semantic.type !== 'top_level') {
-            widget.display_message("The file " + file_name + " doesn't hold a ToonTalk program. Choose a file made by Save to a file.");
+            unable_to_open("It isn't a web address.");
             return;
         }
-        // save the current program first since it may have changed
-        widget.save(true, undefined, function () {
+        if (address.protocol !== 'https:' && address.protocol !== 'http:') {
+            unable_to_open("It isn't a web address.");
+            return;
+        }
+        file_name = address.pathname.replace(/\/+$/, "").split('/').pop();
+        try {
+            file_name = decodeURIComponent(file_name);
+        } catch (ignore) {
+            // use it as it is
+        }
+        if (file_name === 'raw') {
+            // e.g. a GitHub gist's address doesn't include the name of the file
+            file_name = "Program from a link";
+        }
+        window.fetch(address.href, {credentials: 'omit', cache: 'no-cache'}).then(function (response) {
+            if (!response.ok) {
+                unable_to_open("The site answered " + response.status + " " + response.statusText + ".");
+                return;
+            }
+            return response.text().then(function (json_string) {
+                open_program_from_file(widget, json_string, file_name, undefined, true);
+            });
+        }, function (ignore) {
+            unable_to_open("Either you aren't connected to the Internet or the site doesn't let other pages read its files. Files on GitHub can be read.");
+        });
+    };
+    var open_program_in_address = function () {
+        var url = TT.get_option('program');
+        var tries_left = 100;
+        var try_to_open = function () {
+            var work_area = $(".toontalk-backside-of-top-level").get(0);
+            var widget_side = work_area && TT.UTILITIES.widget_side_of_element(work_area);
+            if (widget_side) {
+                open_program_from_web(widget_side.get_widget(), url);
+            } else if (tries_left > 0) {
+                // still loading
+                tries_left--;
+                setTimeout(try_to_open, 100);
+            }
+        };
+        if (typeof url === 'string' && url !== '') {
+            try_to_open();
+        }
+    };
+    var open_program_from_file = function (widget, json_string, file_name, settings_panel, from_link) {
+        var json;
+        var open_it = function () {
             name_for_program_from_file(file_name.replace(/\.json$/i, "") || "Program from a file",
                                        json_string,
                                        function (program_name) {
                                            widget.set_setting('program_name', program_name);
                                            widget.download_callback(function () {
                                                $(settings_panel).remove();
-                                               widget.display_message("Opened " + file_name + ". The program's name is '" + program_name + "'.", {dont_log: true});
+                                               widget.display_message("Opened " + TT.UTILITIES.escape_html(file_name) + ". The program's name is '" +
+                                                                      TT.UTILITIES.escape_html(widget.get_setting('program_name')) + "'.",
+                                                                      {dont_log: true});
+                                               if (from_link) {
+                                                   // so reloading the page continues with this program rather than starting with the original again
+                                                   remember_option('program', '');
+                                               }
                                                // keep it in this browser too (if saving here automatically is on)
                                                widget.save();
                                            })(json_string);
                                        });
-        });
+        };
+        try {
+            json = JSON.parse(json_string);
+        } catch (ignore) {
+            // reported below
+        }
+        if (!json || !json.semantic || json.semantic.type !== 'top_level') {
+            widget.display_message("The file " + TT.UTILITIES.escape_html(file_name) + " doesn't hold a ToonTalk program. " +
+                                   (from_link ? "The link should be to a file made by Save to a file." : "Choose a file made by Save to a file."),
+                                   from_link ? {duration: 30000} : undefined);
+            return;
+        }
+        if (from_link) {
+            // the page was just loaded so there is nothing to save
+            open_it();
+        } else {
+            // save the current program first since it may have changed
+            widget.save(true, undefined, open_it);
+        }
     };
     var same_program = function (json_string_1, json_string_2) {
         // ignores positions and sizes since they are measured from the page and differ a little between saves
@@ -430,6 +508,9 @@ window.TOONTALK.SETTINGS =
         });
         $elements_needing_click_handlers.removeClass("toontalk-file-load-button-without-click-handler");
     };
+
+    // this file is loaded before ToonTalk is initialized
+    document.addEventListener('toontalk_initialized', open_program_in_address);
 
     return {
       open: function (widget) {
