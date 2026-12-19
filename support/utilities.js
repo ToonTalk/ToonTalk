@@ -3902,7 +3902,7 @@ window.TOONTALK.UTILITIES =
             return $table.get(0);
         };
 
-        utilities.become_file_data_table = function (table, files_data, button_class) {
+        utilities.become_file_data_table = function (table, files_data, button_class, current_program_name) {
             $(table).DataTable({
                    data: files_data,
                    autoWidth: false,
@@ -3924,7 +3924,18 @@ window.TOONTALK.UTILITIES =
                                           return new Date(data).toUTCString();
                               }},
                              {data: 'fileSize',
-                              title: "Size"}]});
+                              title: "Size"},
+                             {data: null,
+                              title: "",
+                              orderable: false,
+                              searchable: false,
+                              render: function (data, type, full, meta) {
+                                          if (full.title === current_program_name) {
+                                              // deleting the program being worked on makes no sense since it will soon be saved again
+                                              return "";
+                                          }
+                                          return "<button class='toontalk-delete-program-button' title='Click to delete this program from this browser.'>Delete</button>";
+                              }}]});
             $(table).addClass("toontalk-file-table");
         };
 
@@ -3951,12 +3962,12 @@ window.TOONTALK.UTILITIES =
             });
         };
 
-        utilities.create_local_files_table = function (callback) {
+        utilities.create_local_files_table = function (callback, current_program_name) {
             utilities.get_local_files_data(function (data) {
                 var table = utilities.create_file_data_table();
                 utilities.when_attached(table,
                                         function () {
-                                            utilities.become_file_data_table(table, data, "toontalk-file-load-button toontalk-file-load-button-without-click-handler");
+                                            utilities.become_file_data_table(table, data, "toontalk-file-load-button toontalk-file-load-button-without-click-handler", current_program_name);
                                         });
                 callback(table);
             });
@@ -4817,7 +4828,48 @@ window.TOONTALK.UTILITIES =
             return "toontalk-meta-data: " + program_name;
         };
 
+        utilities.delete_locally_stored_program = function (program_name, callback) {
+            // issue #267
+            var key = utilities.local_storage_program_key(program_name);
+            utilities.get_all_locally_stored_program_names(function (all_program_names) {
+                var index = all_program_names.indexOf(program_name);
+                utilities.remove_from_storage(key);
+                utilities.remove_from_storage(utilities.local_storage_program_meta_data_key(program_name));
+                if (index >= 0) {
+                    // stored after removing the program in case the storage was full
+                    all_program_names.splice(index, 1);
+                    utilities.set_all_locally_stored_program_names(all_program_names);
+                }
+                utilities.retrieve_string('toontalk-last-key', function (last_key) {
+                    if (last_key === key) {
+                        utilities.remove_from_storage('toontalk-last-key');
+                    }
+                    if (callback) {
+                        callback();
+                    }
+                });
+            });
+        };
+
+        var report_unable_to_store = function (error) {
+            var message;
+            if (error && (error.name === 'QuotaExceededError' || error.name === 'NS_ERROR_DOM_QUOTA_REACHED')) {
+                // the same message for each of the things stored for a program so it is seen only once (issue #294)
+                message = "There isn't enough room left in this browser's storage to save your program. " +
+                          "Click on the settings icon <span class='toontalk-settings-icon'></span> and then save it to a file or delete programs you no longer need.";
+            } else {
+                message = "Unable to store your project to the browser's local storage. " +
+                          "You can still save it to a file: click on the settings icon <span class='toontalk-settings-icon'></span> and then on Save to a file. " +
+                          "The error message is: " + error;
+            }
+            TT.UTILITIES.display_message(message, {only_if_new: true,
+                                                   duration: 20000}); // or until clicked
+        };
+
         if (TT.CHROME_APP) {
+            utilities.remove_from_storage = function (key) {
+                chrome.storage.local.remove(key);
+            };
             utilities.store_object = function(key, object, callback) {
                 // need to stringify with special handling of circularity
                 var store = {};
@@ -4873,11 +4925,15 @@ window.TOONTALK.UTILITIES =
                 console.log("Browser local storage not available in this browser. Nothing stored");
             };
             utilities.store_string = utilities.store_object;
+            utilities.remove_from_storage = function () {};
             utilities.retrieve_object = function (key, callback) {
                 callback();
             };
             utilities.retrieve_string = utilities.retrieve_object;
         } else {
+            utilities.remove_from_storage = function (key) {
+                window.localStorage.removeItem(key);
+            };
             utilities.store_object = function(key, object, callback) {
                 var json_string;
                 if (TT.logging && TT.logging.indexOf('store') >= 0) {
@@ -4898,10 +4954,7 @@ window.TOONTALK.UTILITIES =
                 try {
                     window.localStorage.setItem(key, json_string);
                 } catch (e) {
-                    TT.UTILITIES.display_message("Unable to store your project to the browser's local storage. " +
-                                                 "You can still save it to a file: click on the settings icon <span class='toontalk-settings-icon'></span> and then on Save to a file. " +
-                                                 "The error message is: " + e,
-                                                 {only_if_new: true});
+                    report_unable_to_store(e);
                 }
                 if (callback) {
                     callback();
@@ -4911,10 +4964,7 @@ window.TOONTALK.UTILITIES =
                 try {
                     window.localStorage.setItem(key, string);
                 } catch (e) {
-                    TT.UTILITIES.display_message("Unable to store your project to the browser's local storage. " +
-                                                 "You can still save it to a file: click on the settings icon <span class='toontalk-settings-icon'></span> and then on Save to a file. " +
-                                                 "The error message is: " + e,
-                                                 {only_if_new: true});
+                    report_unable_to_store(e);
                 }
                 if (callback) {
                     callback();

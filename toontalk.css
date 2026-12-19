@@ -843,6 +843,14 @@ table.toontalk-documentation-table {
 /* 	Need enough width for interface and links to published pages */
 	min-width: 800px;
 }
+.toontalk-delete-program-button {
+	cursor: pointer;
+	min-width: 60px;
+}
+.toontalk-delete-program-button-confirming {
+	background-color: #b91c1c;
+	color: white;
+}
 .toontalk-file-load-button, .toontalk-published-page-button {
 	color: blue;
 	text-decoration: underline;

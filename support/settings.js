@@ -19,6 +19,36 @@ window.TOONTALK.SETTINGS =
             $(local_files_table).on('draw.dt', function () {
                 add_click_listeners(widget, local_files_table, settings_panel);
             });
+            $(local_files_table).on('click', '.toontalk-delete-program-button', function (event) {
+                delete_button_clicked(this, widget, local_files_table);
+                event.stopPropagation();
+            });
+        }, widget.get_setting('program_name'));
+    };
+    var delete_button_clicked = function (button, widget, table) {
+        // the first click asks and the second one deletes (issue #267)
+        var row          = $(table).DataTable().row($(button).closest('tr'));
+        var program_name = row.data().title;
+        if (program_name === widget.get_setting('program_name')) {
+            // its name was changed to this since the table was made
+            widget.display_message("This is the program you are working on. Open another one first if you want to delete it.");
+            return;
+        }
+        if (!$(button).is(".toontalk-delete-program-button-confirming")) {
+            $(button).addClass("toontalk-delete-program-button-confirming");
+            button.textContent = "Delete for good?";
+            button.title = "Click again to delete '" + program_name + "'. This can't be undone.";
+            setTimeout(function () {
+                           // changed their mind
+                           $(button).removeClass("toontalk-delete-program-button-confirming");
+                           button.textContent = "Delete";
+                           button.title = "Click to delete this program from this browser.";
+                       },
+                       5000);
+            return;
+        }
+        TT.UTILITIES.delete_locally_stored_program(program_name, function () {
+            row.remove().draw(false);
         });
     };
     var save_program_to_file = function (widget) {
