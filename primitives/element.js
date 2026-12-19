@@ -2328,10 +2328,14 @@ window.TOONTALK.element_backside =
                                    element_widget.get_attribute_widget_in_backside_table(attribute) :
                                    backside.get_widget().create_attribute_widget(attribute);
             var attribute_frontside_element = attribute_widget.get_frontside_element(true);
+            var icon = create_attribute_icon(attribute);
             attribute_widget.set_parent_of_frontside(backside, false, true); // a white lie
             attribute_widget.set_infinite_stack(true);
             table.appendChild(row);
             row.appendChild(td);
+            if (icon) {
+                td.appendChild(icon);
+            }
             td.appendChild(TT.UTILITIES.create_text_element(attribute));
             if (attribute_type(attribute) === 'string') {
                 // colors can also be picked (issue #513)
@@ -2343,6 +2347,58 @@ window.TOONTALK.element_backside =
             $(attribute_frontside_element).addClass("toontalk-element-attribute");
             td.appendChild(attribute_frontside_element);
         });
+    };
+
+    var create_attribute_icon = function (attribute) {
+        // a small picture of what the attribute is about (issue #305)
+        // the element is gray and what the attribute changes is highlighted
+        // returns undefined if there isn't one for this attribute
+        var box  = "<rect x='4' y='4' width='12' height='12' class='toontalk-icon-element'/>";
+        var line = function (x1, y1, x2, y2, width) {
+            return "<path d='M" + x1 + " " + y1 + "L" + x2 + " " + y2 + "' stroke-width='" + (width || 2) + "' class='toontalk-icon-line'/>";
+        };
+        var shape = function (path) {
+            return "<path d='" + path + "' class='toontalk-icon-shape'/>";
+        };
+        var letter = function (x, y, size, highlighted, weight) {
+            return "<text x='" + x + "' y='" + y + "' font-size='" + size + "' font-weight='" + (weight || "normal") +
+                   "' class='" + (highlighted ? "toontalk-icon-shape" : "toontalk-icon-gray-shape") + "'>A</text>";
+        };
+        var pen = function (class_name) {
+            return "<path d='M7 13L14 2L17 4L10 15L6.500 16.500Z' class='" + class_name + "'/>";
+        };
+        var pictures = {"left":   box + line(4, 2, 4, 18, 3),
+                        "top":    box + line(2, 4, 18, 4, 3),
+                        "width":  box + line(5, 10, 15, 10) + shape("M1 10L6 6V14Z") + shape("M19 10L14 6V14Z"),
+                        "height": box + line(10, 5, 10, 15) + shape("M10 1L6 6H14Z") + shape("M10 19L6 14H14Z"),
+                        "z-index": "<rect x='2' y='2' width='11' height='11' class='toontalk-icon-element'/>" + shape("M7 7H18V18H7Z"),
+                        "background-position": "<rect x='2' y='2' width='16' height='16' class='toontalk-icon-element'/>" + shape("M9 9H16V16H9Z") + line(2, 12.5, 8, 12.5, 1) + line(12.5, 2, 12.5, 8, 1),
+                        "background-color": shape("M2 2H18V18H2Z") + "<text x='5.500' y='14.500' font-size='13' class='toontalk-icon-light-shape'>A</text>",
+                        "color":       letter(5, 14, 14, true) + "<path d='M3 18H17' stroke-width='2' class='toontalk-icon-gray-line'/>",
+                        "opacity":     shape("M2 2H8V18H2Z") + "<g opacity='.500'>" + shape("M8 2H13V18H8Z") + "</g><g opacity='.200'>" + shape("M13 2H18V18H13Z") + "</g>",
+                        "font-size":   letter(0, 17, 10, false) + letter(7, 17, 19, true),
+                        "font-weight": letter(0, 16, 15, false) + letter(9, 16, 15, true, "900"),
+                        "display":     "<path d='M3 3H17V17H3Z' stroke-dasharray='3 2' stroke-width='1.500' class='toontalk-icon-line'/>" + "<path d='M7 7H13V13H7Z' class='toontalk-icon-element'/>",
+                        "visibility":  "<path d='M1 10Q10 1 19 10Q10 19 1 10Z' stroke-width='1.500' class='toontalk-icon-line'/><circle cx='10' cy='10' r='3' class='toontalk-icon-shape'/>",
+                        "rotate":      "<g transform='rotate(20 10 11)'><rect x='6' y='7' width='8' height='8' class='toontalk-icon-element'/></g>" +
+                                       "<path d='M3 12A8 8 0 0 1 15 4.500' stroke-width='2' class='toontalk-icon-line'/>" + shape("M18.500 6.500L13 7.500L15.500 1.500Z"),
+                        "skewX":       "<path d='M2 4H13L18 16H7Z' class='toontalk-icon-element'/>" + line(2, 4, 7, 16) + line(13, 4, 18, 16),
+                        "skewY":       "<path d='M4 2V13L16 18V7Z' class='toontalk-icon-element'/>" + line(4, 2, 16, 7) + line(4, 13, 16, 18),
+                        "transform-origin-x": box + line(1, 10, 19, 10, 1) + "<circle cx='10' cy='10' r='3' class='toontalk-icon-shape'/>",
+                        "transform-origin-y": box + line(10, 1, 10, 19, 1) + "<circle cx='10' cy='10' r='3' class='toontalk-icon-shape'/>",
+                        "pen-down":    pen("toontalk-icon-shape") + "<path d='M1 18H12' stroke-width='1.500' class='toontalk-icon-gray-line'/>",
+                        "pen-color":   pen("toontalk-icon-element") + line(1, 18, 14, 18),
+                        "pen-width":   line(2, 3, 18, 3, 1) + line(2, 8, 18, 8, 3) + line(2, 15, 18, 15, 6)};
+        var icon;
+        if (!pictures[attribute]) {
+            return;
+        }
+        icon = document.createElement("span");
+        icon.className = "toontalk-attribute-icon notranslate";
+        icon.translate = false; // some have a letter in them
+        icon.setAttribute("aria-hidden", "true"); // the name of the attribute is next to it
+        icon.innerHTML = "<svg viewBox='0 0 20 20'>" + pictures[attribute] + "</svg>";
+        return icon;
     };
 
     var create_color_chooser = function (attribute, element_widget, classes) {
@@ -2511,6 +2567,7 @@ window.TOONTALK.element_backside =
                     var additional_class = "toontalk-style-attribute-check-box-for-" + option;
                     var documentation_link = TT.UTILITIES.create_anchor_element("i", documentation_source(option));
                     var list_item = document.createElement("li");
+                    var icon = create_attribute_icon(option);
                     var check_box_toggled = function (event) {
                         if (check_box.button.checked) {
                             element_widget.add_style_attribute(option);
@@ -2531,6 +2588,9 @@ window.TOONTALK.element_backside =
                     documentation_link.translate = false; // should not be translated
                     documentation_link.lang      = "en";
                     check_box.container.appendChild(documentation_link);
+                    if (icon) {
+                        check_box.container.insertBefore(icon, check_box.container.firstChild);
+                    }
                     $(check_box.button).addClass(additional_class);
                     check_box.button.addEventListener('click', check_box_toggled);
                     check_box.button.addEventListener('touchstart', function (event) {
