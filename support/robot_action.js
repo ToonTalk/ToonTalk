@@ -483,13 +483,25 @@ window.TOONTALK.robot_action =
                                      new_continuation,
                                      robot.transform_animation_speed(TT.animation_settings.ROBOT_ANIMATION_SPEED),
                                      0, 0, true,
-                                     robot.transform_original_step_duration(additional_info && additional_info.time));
+                                     robot.transform_original_step_duration(original_duration));
         }
-        TT.UTILITIES.highlight_element(widget.get_frontside_element());
-        if (!button_visible && widget.open_backside && robot.animate_consequences_of_actions()) {
+        var open_backside = function () {
             if (widget.open_backside(animation_continuation, robot.transform_step_duration(TT.animation_settings.OPEN_BACKSIDE_DURATION))) {
                 // open_backside returns backside only if it really opened it (not already open)
                 close_backside_when_finished(widget, robot);
+            }
+        };
+        var original_duration = additional_info && additional_info.time;
+        TT.UTILITIES.highlight_element(widget.get_frontside_element());
+        if (!button_visible && widget.open_backside && robot.animate_consequences_of_actions()) {
+            if (widget !== robot &&
+                TT.UTILITIES.visible_element(widget.get_frontside_element()) &&
+                !TT.UTILITIES.visible_element(widget.get_backside_element())) {
+                // goes to the widget and opens it before going to what is on its back (issue #48)
+                original_duration = original_duration && original_duration/2; // since there are now two moves
+                move_robot_animation(widget, robot, open_backside, {time: original_duration});
+            } else {
+                open_backside();
             }
         } else {
             animation_continuation();
