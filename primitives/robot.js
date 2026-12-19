@@ -1534,7 +1534,12 @@ window.TOONTALK.robot = (function (TT) {
                 if (this.match_status === frontside_conditions) {
                     mismatch_description = backside_description;
                 } else if (this.match_status.has_ancestor(frontside_conditions)) {
-                    mismatch_description = "the " + (this.match_status.last_match ? this.match_status.last_match.toString() : "thing") + " inside the " + backside_description;
+                    mismatch_description = this.match_status.last_match ? this.match_status.last_match.toString() : "thing";
+                    if (mismatch_description.indexOf("the ") !== 0) {
+                        // e.g. the description of an element begins with "the element"
+                        mismatch_description = "the " + mismatch_description;
+                    }
+                    mismatch_description += " inside " + backside_description;
                 } else {
                     if (!frontside_conditions.is_top_level()) {
                         backside_description =  "the " + this.match_status.get_type_name() + " on " + backside_description;
@@ -1928,10 +1933,11 @@ window.TOONTALK.robot_backside =
                         type = backside_condition.get_type_name();
                     }
                     area_class_name = "toontalk-backside-" + type + "-conditions-area toontalk-backside-condition";
-                    if (type === 'bird') {
-                        if ($(backside_element).find(".toontalk-bird-on-back-condition").length === 0) {
+                    if (type === 'bird' || (type === 'nest' && !backside_condition.has_contents())) {
+                        // all that matters is that there is one so just say so (issue #127)
+                        if ($(backside_element).find(".toontalk-" + type + "-on-back-condition").length === 0) {
                             // e.g. "I use the second one." if there were two birds when trained (issue #478)
-                            ordinals = robot.backside_preference_ordinals('bird');
+                            ordinals = robot.backside_preference_ordinals(type);
                             if (ordinals.length > 1) {
                                 which_one = " I use the " + ordinals.slice(0, -1).join(", ") + " and " + ordinals[ordinals.length-1] + " ones.";
                             } else if (ordinals.length === 1) {
@@ -1939,9 +1945,9 @@ window.TOONTALK.robot_backside =
                             } else {
                                 which_one = "";
                             }
-                            condition_element = TT.UTILITIES.create_text_element((ordinals.length > 1 ? "And there are birds on the back." : "And there is a bird on the back.") +
+                            condition_element = TT.UTILITIES.create_text_element((ordinals.length > 1 ? "And there are " + type + "s on the back." : "And there is a " + type + " on the back.") +
                                                                                  which_one);
-                            $(condition_element).addClass("toontalk-bird-on-back-condition toontalk-backside-condition");
+                            $(condition_element).addClass("toontalk-" + type + "-on-back-condition toontalk-backside-condition");
                         }
                     } else if (type !== 'on-backside' && backside_condition.backside_preference && backside_condition.backside_preference.count > 1) {
                         condition_element = create_conditions_area("And if " + TT.UTILITIES.add_a_or_an(type) + " matches (I try " +

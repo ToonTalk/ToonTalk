@@ -1781,6 +1781,11 @@ window.TOONTALK.widget = (function (TT) {
             backside = this.get_backside(true);
             backside_element = backside.get_element();
             backside_element.toontalk_widget_side = backside;
+            if ($frontside_ancestor_that_is_backside_element.length > 0) {
+                // if this (or what it is in) is under something else bring it to the top with its back above it (issue #117)
+                $(frontside_ancestor_before_backside_element).css({"z-index": TT.UTILITIES.next_z_index()});
+                $(backside_element).css({"z-index": TT.UTILITIES.next_z_index()});
+            }
             // start on the frontside (same upper left corner as frontside)
             frontside_offset = $(frontside_element).offset();
             container_offset = $frontside_ancestor_that_is_backside_element.offset();
