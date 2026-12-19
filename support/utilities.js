@@ -4262,6 +4262,26 @@ window.TOONTALK.UTILITIES =
             return utilities.scale_element(this_element, $(other_element).width(), $(other_element).height(), original_width, original_height);
         };
 
+        utilities.transform_to_fit = function (transform, new_width, new_height, original_width, original_height) {
+            // returns a transform (about the left top corner) that rotates or skews something
+            // and then scales it so that all of it just fits in the new width and height (issue #268)
+            var matrix, width, height;
+            try {
+                matrix = new DOMMatrix(transform);
+            } catch (ignore_error) {
+                return; // not supported by this browser
+            }
+            width  = Math.abs(matrix.a)*original_width+Math.abs(matrix.c)*original_height;
+            height = Math.abs(matrix.b)*original_width+Math.abs(matrix.d)*original_height;
+            if (!width || !height) {
+                return;
+            }
+            return "translate(" + new_width/2 + "px, " + new_height/2 + "px) " +
+                   "scale(" + new_width/width + ", " + new_height/height + ") " +
+                   transform +
+                   " translate(" + original_width/-2 + "px, " + original_height/-2 + "px)";
+        };
+
         utilities.scale_element = function (element, new_width, new_height, original_width, original_height, other_transforms, pending_css, original_parent, no_need_to_translate) {
             var update_css = function () {
                 // for things to fit in box holes or for scales to be placed as other widgets
@@ -4272,6 +4292,7 @@ window.TOONTALK.UTILITIES =
                                               (element.className.indexOf("toontalk-scale") < 0);
                 var translate = "";
                 var offsets_added = {};
+                var fitting_transform;
                 var add_scaling_offset = function (side, original_size, scaled_size) {
                     // an element scaled about its center keeps its place by having the offset of the scaling added to its left (or top)
                     // -- that is how element widgets read and set their left and top attributes
@@ -4339,10 +4360,19 @@ window.TOONTALK.UTILITIES =
                         element.toontalk_translate_y = undefined;
                     }
                 }
-                utilities.add_transform_to_css((other_transforms || "") + " scale(" + x_scale + ", " + y_scale + ")",
-                                               translate,
-                                               pending_css,
-                                               transform_origin_center);
+                if (other_transforms && new_width && new_height && original_width && original_height &&
+                    $(parent_element).is(".toontalk-box-hole, .toontalk-nest")) {
+                    fitting_transform = utilities.transform_to_fit(other_transforms, new_width, new_height, original_width, original_height);
+                }
+                if (fitting_transform) {
+                    pending_css["transform-origin"] = "left top";
+                    utilities.set_css_transform(pending_css, fitting_transform);
+                } else {
+                    utilities.add_transform_to_css((other_transforms || "") + " scale(" + x_scale + ", " + y_scale + ")",
+                                                   translate,
+                                                   pending_css,
+                                                   transform_origin_center);
+                }
                 pending_css.width  = original_width,
                 pending_css.height = original_height;
 //                 if (pending_css["transform-origin"] === "center center") {

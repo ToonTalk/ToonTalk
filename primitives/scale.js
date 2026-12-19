@@ -180,11 +180,18 @@ window.TOONTALK.scale = (function (TT) {
                 var width  = scale_width*0.5;
                 var height = scale_height;
                 var contents_left, contents_top, contents_width, contents_height;
-                TT.UTILITIES.set_css(hole_element,
-                                     {left:   left,
-                                      top:    top,
-                                      width:  width,
-                                      height: height});
+                // pictures and formatted text scale themselves to fit their pan (issue #268)
+                var contents_scales_itself = contents && contents.use_scaling_transform && !contents.is_plain_text_element();
+                if (contents_scales_itself) {
+                    $(hole_element).css({left: left,
+                                         top:  top});
+                } else {
+                    TT.UTILITIES.set_css(hole_element,
+                                         {left:   left,
+                                          top:    top,
+                                          width:  width,
+                                          height: height});
+                }
                 if (hole_element !== content_element) {
                     if (index === 0) {
                         contents_left = scale_width*-0.05;
@@ -205,9 +212,11 @@ window.TOONTALK.scale = (function (TT) {
                     contents_width  = scale_width  * PAN_FRACTION_OF_WIDTH;
                     contents_height = scale_height * PAN_FRACTION_OF_HEIGHT;
                     $(content_element).css({left:   contents_left,
-                                            top:    contents_top,
-                                            width:  contents_width,
-                                            height: contents_height});
+                                            top:    contents_top});
+                    if (!contents_scales_itself) {
+                        $(content_element).css({width:  contents_width,
+                                                height: contents_height});
+                    }
                     $(hole_element)   .css({width:  contents_width,
                                             height: contents_height});
                     if (contents) {

@@ -425,9 +425,23 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
             }
             pending_css[attribute] = value;
         };
+        var transform_to_CSS = function () {
+            return ['rotate', 'skewX', 'skewY'].map(function (name) {
+                return transform_css && typeof transform_css[name] === 'number' ? name + '(' + transform_css[name] + 'deg)' : '';
+            }).join('');
+        };
+        var dimensions_from_nest_or_pan = function (parent) {
+            var dimensions;
+            if (parent && (parent.is_nest() || (parent.is_hole() && parent.is_scale_pan && parent.is_scale_pan()))) {
+                dimensions = parent.get_contents_dimensions();
+                if (dimensions && dimensions.width && dimensions.height) {
+                    return dimensions;
+                }
+            }
+        };
         new_element.apply_css = function () {
             var transform = "";
-            var parent, frontside_element, current_pending_css, new_dimensions, dimensions_from_parent, in_conditions;
+            var parent, frontside_element, current_pending_css, new_dimensions, dimensions_from_parent, in_conditions, container_dimensions, position_css;
             frontside_element = this.get_frontside_element();
             if (!frontside_element) {
                 return;
@@ -492,6 +506,29 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                 }
                 // continue processing (e.g. for transformations)
             }
+            container_dimensions = !this.is_plain_text_element() && dimensions_from_nest_or_pan(this.get_parent());
+            if (container_dimensions && original_width && original_height) {
+                // fit it on the nest or in the pan of the scale (issue #268)
+                if (!pending_css) {
+                    pending_css = {};
+                }
+                // where it is depends upon what it is on
+                delete pending_css.left;
+                delete pending_css.top;
+                position_css = {left: frontside_element.style.left,
+                                top:  frontside_element.style.top};
+                pending_css.position = 'absolute';
+                TT.UTILITIES.scale_element(frontside_element,
+                                           container_dimensions.width,
+                                           container_dimensions.height,
+                                           original_width,
+                                           original_height,
+                                           !in_conditions && transform_to_CSS(),
+                                           pending_css);
+                $(frontside_element).css(position_css);
+                pending_css = undefined;
+                return;
+            }
             if (!pending_css && !transform_css) {
                 return;
             }
@@ -512,15 +549,7 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                 // may have been transformed before being added to the robot's conditions
                 pending_css.transform = '';
             } else if (transform_css) {
-                if (typeof transform_css['rotate'] === 'number') {
-                    transform += 'rotate(' + transform_css['rotate'] + 'deg)';
-                }
-                if (typeof transform_css['skewX'] === 'number') {
-                    transform += 'skewX(' + transform_css['skewX'] + 'deg)';
-                }
-                if (typeof transform_css['skewY'] === 'number') {
-                    transform += 'skewY(' + transform_css['skewY'] + 'deg)';
-                }
+                transform = transform_to_CSS();
                 if (typeof transform_css['transform-origin-x']  === 'number'|| typeof transform_css['transform-origin-y'] === 'number') {
                     pending_css['transform-origin'] = (transform_css['transform-origin-x'] || 0) + ' ' + (transform_css['transform-origin-y'] || 0);
                 }
@@ -665,6 +694,9 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
             }
             // instead of updating the CSS width and height this uses the scaling transform instead
             if (original_width === undefined) {
+                // without its HTML its dimensions will never be known and it would never be displayed
+                // e.g. when a page is loaded with a picture on a nest or scale (issue #268)
+                this.initialize_element(true);
                 TT.UTILITIES.run_when_dimensions_known(this.get_frontside_element(),
                                                        function () {
                                                            TT.UTILITIES.scale_element(this.get_frontside_element(), css.width, css.height, original_width, original_height, undefined, css);
