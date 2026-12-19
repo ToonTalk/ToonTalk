@@ -269,6 +269,7 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
         };
         new_element.set_HTML = function (new_value) {
             var frontside_element = this.get_frontside_element();
+            var old_html;
             var transform_HTML = function (html) {
                 // maybe more to come but now adds target='_blank' to anchors
                 // TOOD: determine if there are situations where this isn't wanted and the current page should be replaced
@@ -310,6 +311,7 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                 return false;
             }
             this.initialize_element();
+            old_html = html;
             html = transform_HTML(new_value);
             text = undefined; // needs to be recomputed
             if (!frontside_element) {
@@ -329,6 +331,12 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                 // need to know new dimensions to scale appropriately
                 this.compute_original_dimensions(true);
             }
+            // e.g. a scale comparing this with another text (issue #274)
+            (this.get_listeners('value_changed') || []).forEach(function (listener) {
+                listener({type: 'value_changed',
+                          old_value: old_html,
+                          new_value: html});
+            });
             return true;
         };
         // sub classes can call set_HTML_from_sub_classes from within their set_HTML without recurring

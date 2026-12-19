@@ -25,6 +25,23 @@ window.TOONTALK.scale = (function (TT) {
         var contents_listener = function () {
                                     new_scale.rerender();
                                 };
+        // what is being compared now, i.e. what is in each pan or, if that is a nest, what is on top of it (issue #274)
+        var compared = [undefined, undefined];
+        var listen_to_compared = function (watched) {
+            [0, 1].forEach(function (index) {
+                var contents = watched && new_scale.get_hole_contents(index);
+                var now_compared = contents && contents.dereference().get_widget();
+                if (now_compared !== compared[index]) {
+                    if (compared[index] && compared[index] !== compared[1-index]) {
+                        compared[index].remove_listener('value_changed', contents_listener, true);
+                    }
+                    compared[index] = now_compared;
+                    if (now_compared) {
+                        now_compared.add_listener('value_changed', contents_listener);
+                    }
+                }
+            });
+        };
         var get_contents_dimensions_function = function () {
                 return new_scale.get_contents_dimensions();
         };
@@ -148,6 +165,8 @@ window.TOONTALK.scale = (function (TT) {
                                     $parent.is(".toontalk-conditions-container") &&
                                     $parent.width() > 0 && $parent.height() > 0;
             var fraction_of_full_size;
+            // this runs whenever something is put in or taken from a pan or a nest in a pan
+            listen_to_compared(true);
             if (in_conditions_box) {
                 fraction_of_full_size = Math.min($parent.width()/full_size_width, $parent.height()/full_size_height);
                 scale_width  = full_size_width *fraction_of_full_size;
@@ -494,30 +513,9 @@ window.TOONTALK.scale = (function (TT) {
         };
         set_visible_as_box = new_scale.set_visible;
         new_scale.set_visible = function (new_value, depth) {
-            var pan_change_listener = function (event) {
-                 if (event.new_value) {
-                     event.new_value.add_listener('value_changed', contents_listener);
-                 }
-                 if (event.old_value) {
-                     event.old_value.remove_listener('value_changed', contents_listener, true);
-                 }
-            }
             set_visible_as_box.call(this, new_value, depth?depth+1:1);
-            if (new_value) {
-                // need to rerender the scale when its pans change
-                new_scale.get_hole(0).add_listener('contents_or_properties_changed', pan_change_listener);
-                new_scale.get_hole(1).add_listener('contents_or_properties_changed', pan_change_listener);
-            } else {
-                // no need to do this if not watched
-                new_scale.get_hole(0).remove_listener('contents_or_properties_changed', pan_change_listener, true);
-                new_scale.get_hole(1).remove_listener('contents_or_properties_changed', pan_change_listener, true);
-            }
-            if (new_scale.get_hole_contents(0)) {
-                new_scale.get_hole_contents(0).add_listener('value_changed', contents_listener);
-            }
-            if (new_scale.get_hole_contents(1)) {
-                new_scale.get_hole_contents(1).add_listener('value_changed', contents_listener);
-            }
+            // need to rerender the scale when what it compares changes but only if watched
+            listen_to_compared(new_value);
         };
         new_scale.set_name = undefined; // unlike boxes which re-use name for labels
         if (TT.debugging) {
