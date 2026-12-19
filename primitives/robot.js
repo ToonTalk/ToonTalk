@@ -713,6 +713,32 @@ window.TOONTALK.robot = (function (TT) {
         return "#" + name_counter.toString();
     };
 
+    robot.reconsider_backside_matches = function (condition_index, backside_conditions, backside_widgets, backside_matched_widgets) {
+        // conditions are matched in order so an earlier one may have taken the only widget that matches this one
+        // e.g. 'any number' took the 5 that this one needs even though there is also a 3 that 'any number' could have used
+        // so see if earlier ones can use something else instead (issue #313)
+        // returns true if so and updates backside_matched_widgets (where the index of a widget is the index of its condition)
+        var considered = [];
+        var find_widget_for = function (index) {
+            return backside_widgets.some(function (backside_widget_side) {
+                var index_of_current_use;
+                if (backside_widget_side === this || backside_widget_side.is_backside() || considered.indexOf(backside_widget_side) >= 0 ||
+                    TT.UTILITIES.match(backside_conditions[index], backside_widget_side) !== 'matched') {
+                    return false;
+                }
+                considered.push(backside_widget_side);
+                index_of_current_use = backside_matched_widgets.indexOf(backside_widget_side);
+                if (index_of_current_use < 0 || find_widget_for(index_of_current_use)) {
+                    backside_matched_widgets[index] = backside_widget_side;
+                    backside_conditions[index].matching_widget = backside_widget_side;
+                    return true;
+                }
+                return false;
+            }.bind(this));
+        }.bind(this);
+        return find_widget_for(condition_index);
+    };
+
     robot.run = function (context, context_is_backside, top_level_context, queue) {
         // top_level_context if defined is top level context is the top widget if there are backsides on backsides (and possibly so on)
         var frontside_condition_widget = this.get_frontside_conditions();
@@ -750,7 +776,7 @@ window.TOONTALK.robot = (function (TT) {
             if (backside_conditions && backside_conditions.length > 0) {
                 backside_widgets = context.get_backside_widgets();
                 if (backside_widgets) {
-                    backside_conditions.some(function (condition) {
+                    backside_conditions.some(function (condition, condition_index) {
                         // check that a widget on the back matches this condition
                         var sub_match_status, best_sub_match_status, preference, preferred_widget, candidates;
                         if (condition.matching_widget &&
@@ -823,6 +849,10 @@ window.TOONTALK.robot = (function (TT) {
                                     best_sub_match_status = condition;
                                 }
                             }.bind(this));
+                        }
+                        if (best_sub_match_status !== 'matched' && best_sub_match_status.is_widget &&
+                            this.reconsider_backside_matches(condition_index, backside_conditions, backside_widgets, backside_matched_widgets)) {
+                            return;
                         }
                         if (best_sub_match_status !== 'matched') {
                             // failed or suspended
