@@ -4880,6 +4880,13 @@ window.TOONTALK.UTILITIES =
             setTimeout(function () {
                            checking_what_is_still_running = false;
                            $(".toontalk-backside").trigger('toontalk-check-if-still-running');
+                           $(".toontalk-number, .toontalk-box").each(function () {
+                               // a peg goes around the border if robots are running on the back (issue #139)
+                               var widget_side = this.toontalk_widget_side;
+                               if (widget_side && widget_side.is_widget && !widget_side.is_backside()) {
+                                   $(this).toggleClass("toontalk-running-on-back", widget_side.robots_running_on_back());
+                               }
+                           });
                        },
                        300);
         };

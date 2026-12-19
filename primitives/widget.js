@@ -439,6 +439,9 @@ window.TOONTALK.widget = (function (TT) {
 //                     }
                     backside_widgets = this.get_backside_widgets();
                     running = new_value;
+                    if (!running) {
+                        $(this.get_frontside_element()).removeClass("toontalk-running-on-back");
+                    }
                     if (running && TT.logging && TT.logging.indexOf("running") >= 0) {
                         console.log(this._debug_string.substring(0, 100) + " running.");
                     }
@@ -1478,6 +1481,14 @@ window.TOONTALK.widget = (function (TT) {
                 }
             }
             return false;
+        },
+
+        robots_running_on_back: function () {
+            return this.get_running(true) &&
+                   this.get_backside_widgets().some(function (backside_widget_side) {
+                       var widget = backside_widget_side && backside_widget_side.get_widget();
+                       return widget && widget.is_active && widget.is_active();
+                   });
         },
 
         add_parts_that_may_run: function (parts) {

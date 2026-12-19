@@ -156,7 +156,7 @@ html {
 	bottom: -16px;
 	border-style: solid;
 	border-width: 16px;
-	border-image: url("images/box-border-half-size.png") 16 16 round repeat;
+	border-image: var(--toontalk-box-border-half) 16 16 round repeat;
 }
 
 @-webkit-keyframes wiggle { from { margin-left:-1px; margin-top:-1px;} to { margin-left:1px; margin-top:1px;}  }
@@ -252,13 +252,107 @@ body > .toontalk-local-alert {
 }
 .toontalk-box {
 	background-color: rgb(244, 247, 214);
+	--toontalk-box-border-full: url("images/box-border.png");
+	--toontalk-box-border-half: url("images/box-border-half-size.png");
+	--toontalk-box-border-quarter: url("images/box-border-quarter-size.png");
+	--toontalk-box-border-eighth: url("images/box-border-eighth-size.png");
 	table-layout: fixed;
 	padding: 0px;
 	border-collapse: collapse;
 }
+/* boxes inside boxes alternate between light and dark so it is easier to see what is in what (issue #137) */
+.toontalk-box .toontalk-box {
+	--toontalk-box-border-full: url("images/box-border-light.png");
+	--toontalk-box-border-half: url("images/box-border-light-half-size.png");
+	--toontalk-box-border-quarter: url("images/box-border-light-quarter-size.png");
+	--toontalk-box-border-eighth: url("images/box-border-light-eighth-size.png");
+}
+.toontalk-box .toontalk-box .toontalk-box {
+	--toontalk-box-border-full: url("images/box-border.png");
+	--toontalk-box-border-half: url("images/box-border-half-size.png");
+	--toontalk-box-border-quarter: url("images/box-border-quarter-size.png");
+	--toontalk-box-border-eighth: url("images/box-border-eighth-size.png");
+}
+.toontalk-box .toontalk-box .toontalk-box .toontalk-box {
+	--toontalk-box-border-full: url("images/box-border-light.png");
+	--toontalk-box-border-half: url("images/box-border-light-half-size.png");
+	--toontalk-box-border-quarter: url("images/box-border-light-quarter-size.png");
+	--toontalk-box-border-eighth: url("images/box-border-light-eighth-size.png");
+}
+.toontalk-box .toontalk-box .toontalk-box .toontalk-box .toontalk-box {
+	--toontalk-box-border-full: url("images/box-border.png");
+	--toontalk-box-border-half: url("images/box-border-half-size.png");
+	--toontalk-box-border-quarter: url("images/box-border-quarter-size.png");
+	--toontalk-box-border-eighth: url("images/box-border-eighth-size.png");
+}
+.toontalk-box .toontalk-box .toontalk-box .toontalk-box .toontalk-box .toontalk-box {
+	--toontalk-box-border-full: url("images/box-border-light.png");
+	--toontalk-box-border-half: url("images/box-border-light-half-size.png");
+	--toontalk-box-border-quarter: url("images/box-border-light-quarter-size.png");
+	--toontalk-box-border-eighth: url("images/box-border-light-eighth-size.png");
+}
+.toontalk-box .toontalk-box .toontalk-box .toontalk-box .toontalk-box .toontalk-box .toontalk-box {
+	--toontalk-box-border-full: url("images/box-border.png");
+	--toontalk-box-border-half: url("images/box-border-half-size.png");
+	--toontalk-box-border-quarter: url("images/box-border-quarter-size.png");
+	--toontalk-box-border-eighth: url("images/box-border-eighth-size.png");
+}
 .toontalk-box-erased {
 	background-image: url("images/hole-tile-half-size.png");
     background-repeat: round;
+}
+/* a lighter peg goes around the border of a number or box while robots run (or wait) on its back (issue #139) */
+.toontalk-running-on-back::after {
+	content: "";
+	position: absolute;
+	box-sizing: border-box;
+	pointer-events: none;
+	width:  var(--toontalk-border-width, 16px);
+	height: var(--toontalk-border-width, 16px);
+	border-radius: 50%;
+	border: 1px solid rgba(0, 0, 0, .35);
+	background: radial-gradient(circle at 35% 35%, white, rgb(255, 246, 160) 60%, rgb(240, 200, 60));
+	animation: toontalk-peg-around-border 6s infinite;
+	/* hopping like this is also much less work for the browser than moving smoothly */
+	animation-timing-function: steps(12);
+}
+@keyframes toontalk-peg-around-border {
+	  0% {left: calc(-1*var(--toontalk-border-width, 16px)); top: calc(-1*var(--toontalk-border-width, 16px));}
+	 25% {left: 100%;                                        top: calc(-1*var(--toontalk-border-width, 16px));}
+	 50% {left: 100%;                                        top: 100%;}
+	 75% {left: calc(-1*var(--toontalk-border-width, 16px)); top: 100%;}
+	100% {left: calc(-1*var(--toontalk-border-width, 16px)); top: calc(-1*var(--toontalk-border-width, 16px));}
+}
+@media (prefers-reduced-motion: reduce) {
+	.toontalk-running-on-back::after {
+		animation: none;
+		left: calc(-1*var(--toontalk-border-width, 16px));
+		top:  calc(-1*var(--toontalk-border-width, 16px));
+	}
+}
+.toontalk-box-full-size-border {
+	--toontalk-border-width: 32px;
+}
+.toontalk-box-half-size-border {
+	--toontalk-border-width: 16px;
+}
+.toontalk-box-quarter-size-border {
+	--toontalk-border-width: 8px;
+}
+.toontalk-box-eighth-size-border {
+	--toontalk-border-width: 4px;
+}
+.toontalk-number-full-size-border {
+	--toontalk-border-width: 32px;
+}
+.toontalk-number-half-size-border {
+	--toontalk-border-width: 16px;
+}
+.toontalk-number-quarter-size-border {
+	--toontalk-border-width: 8px;
+}
+.toontalk-number-eighth-size-border {
+	--toontalk-border-width: 4px;
 }
 .toontalk-zero-hole-box {
 	background-color: black;
@@ -267,87 +361,87 @@ body > .toontalk-local-alert {
 }
 .toontalk-box-full-size-border {
     border: 32px solid transparent;
-    -moz-border-image: url("images/box-border.png") 32 32 round repeat;
-	-webkit-border-image: url("images/box-border.png") 32 32 round repeat;
-    -o-border-image: url("images/box-border.png") 32 32 round repeat;
-    border-image: url("images/box-border.png") 32 32 round repeat;
+    -moz-border-image: var(--toontalk-box-border-full) 32 32 round repeat;
+	-webkit-border-image: var(--toontalk-box-border-full) 32 32 round repeat;
+    -o-border-image: var(--toontalk-box-border-full) 32 32 round repeat;
+    border-image: var(--toontalk-box-border-full) 32 32 round repeat;
 }
 .toontalk-box-half-size-border {
 	border: 16px solid transparent;
-    -moz-border-image: url("images/box-border-half-size.png") 16 16 round repeat;
-	-webkit-border-image: url("images/box-border-half-size.png") 16 16 round repeat;
-    -o-border-image: url("images/box-border-half-size.png") 16 16 round repeat;
-    border-image: url("images/box-border-half-size.png") 16 16 round repeat;
+    -moz-border-image: var(--toontalk-box-border-half) 16 16 round repeat;
+	-webkit-border-image: var(--toontalk-box-border-half) 16 16 round repeat;
+    -o-border-image: var(--toontalk-box-border-half) 16 16 round repeat;
+    border-image: var(--toontalk-box-border-half) 16 16 round repeat;
 }
 .toontalk-box-quarter-size-border {
 	border: 8px solid transparent;
-    -moz-border-image: url("images/box-border-quarter-size.png") 8 8 round repeat;
-	-webkit-border-image: url("images/box-border-quarter-size.png") 8 8 round repeat;
-    -o-border-image: url("images/box-border-quarter-size.png") 8 8 round repeat;
-    border-image: url("images/box-border-quarter-size.png") 8 8 round repeat;
+    -moz-border-image: var(--toontalk-box-border-quarter) 8 8 round repeat;
+	-webkit-border-image: var(--toontalk-box-border-quarter) 8 8 round repeat;
+    -o-border-image: var(--toontalk-box-border-quarter) 8 8 round repeat;
+    border-image: var(--toontalk-box-border-quarter) 8 8 round repeat;
 }
 .toontalk-box-eighth-size-border {
 	border: 4px solid transparent;
-    -moz-border-image: url("images/box-border-eighth-size.png") 4 4 round repeat;
-	-webkit-border-image: url("images/box-border-eighth-size.png") 4 4 round repeat;
-    -o-border-image: url("images/box-border-eighth-size.png") 4 4 round repeat;
-    border-image: url("images/box-border-eighth-size.png") 4 4 round repeat;
+    -moz-border-image: var(--toontalk-box-border-eighth) 4 4 round repeat;
+	-webkit-border-image: var(--toontalk-box-border-eighth) 4 4 round repeat;
+    -o-border-image: var(--toontalk-box-border-eighth) 4 4 round repeat;
+    border-image: var(--toontalk-box-border-eighth) 4 4 round repeat;
 }
 .toontalk-box-full-size-border-left {
     border-left: 32px solid transparent;
-    -moz-border-image: url("images/box-border.png") 32 32 round repeat;
-	-webkit-border-image: url("images/box-border.png") 32 32 round repeat;
-    -o-border-image: url("images/box-border.png") 32 32 round repeat;
-    border-image: url("images/box-border.png") 32 32 round repeat;
+    -moz-border-image: var(--toontalk-box-border-full) 32 32 round repeat;
+	-webkit-border-image: var(--toontalk-box-border-full) 32 32 round repeat;
+    -o-border-image: var(--toontalk-box-border-full) 32 32 round repeat;
+    border-image: var(--toontalk-box-border-full) 32 32 round repeat;
 }
 .toontalk-box-half-size-border-left {
 	border-left: 16px solid transparent;
-    -moz-border-image: url("images/box-border-half-size.png") 16 16 round repeat;
-	-webkit-border-image: url("images/box-border-half-size.png") 16 16 round repeat;
-    -o-border-image: url("images/box-border-half-size.png") 16 16 round repeat;
-    border-image: url("images/box-border-half-size.png") 16 16 round repeat;
+    -moz-border-image: var(--toontalk-box-border-half) 16 16 round repeat;
+	-webkit-border-image: var(--toontalk-box-border-half) 16 16 round repeat;
+    -o-border-image: var(--toontalk-box-border-half) 16 16 round repeat;
+    border-image: var(--toontalk-box-border-half) 16 16 round repeat;
 }
 .toontalk-box-quarter-size-border-left {
 	border-left: 8px solid transparent;
-    -moz-border-image: url("images/box-border-quarter-size.png") 8 8 round repeat;
-	-webkit-border-image: url("images/box-border-quarter-size.png") 8 8 round repeat;
-    -o-border-image: url("images/box-border-quarter-size.png") 8 8 round repeat;
-    border-image: url("images/box-border-quarter-size.png") 8 8 round repeat;
+    -moz-border-image: var(--toontalk-box-border-quarter) 8 8 round repeat;
+	-webkit-border-image: var(--toontalk-box-border-quarter) 8 8 round repeat;
+    -o-border-image: var(--toontalk-box-border-quarter) 8 8 round repeat;
+    border-image: var(--toontalk-box-border-quarter) 8 8 round repeat;
 }
 .toontalk-box-eighth-size-border-left {
 	border-left: 4px solid transparent;
-    -moz-border-image: url("images/box-border-eighth-size.png") 4 4 round repeat;
-	-webkit-border-image: url("images/box-border-eighth-size.png") 4 4 round repeat;
-    -o-border-image: url("images/box-border-eighth-size.png") 4 4 round repeat;
-    border-image: url("images/box-border-eighth-size.png") 4 4 round repeat;
+    -moz-border-image: var(--toontalk-box-border-eighth) 4 4 round repeat;
+	-webkit-border-image: var(--toontalk-box-border-eighth) 4 4 round repeat;
+    -o-border-image: var(--toontalk-box-border-eighth) 4 4 round repeat;
+    border-image: var(--toontalk-box-border-eighth) 4 4 round repeat;
 }
 .toontalk-box-full-size-border-top {
     border-top: 32px solid transparent;
-    -moz-border-image: url("images/box-border.png") 32 32 round repeat;
-	-webkit-border-image: url("images/box-border.png") 32 32 round repeat;
-    -o-border-image: url("images/box-border.png") 32 32 round repeat;
-    border-image: url("images/box-border.png") 32 32 round repeat;
+    -moz-border-image: var(--toontalk-box-border-full) 32 32 round repeat;
+	-webkit-border-image: var(--toontalk-box-border-full) 32 32 round repeat;
+    -o-border-image: var(--toontalk-box-border-full) 32 32 round repeat;
+    border-image: var(--toontalk-box-border-full) 32 32 round repeat;
 }
 .toontalk-box-half-size-border-top {
 	border-top: 16px solid transparent;
-    -moz-border-image: url("images/box-border-half-size.png") 16 16 round repeat;
-	-webkit-border-image: url("images/box-border-half-size.png") 16 16 round repeat;
-    -o-border-image: url("images/box-border-half-size.png") 16 16 round repeat;
-    border-image: url("images/box-border-half-size.png") 16 16 round repeat;
+    -moz-border-image: var(--toontalk-box-border-half) 16 16 round repeat;
+	-webkit-border-image: var(--toontalk-box-border-half) 16 16 round repeat;
+    -o-border-image: var(--toontalk-box-border-half) 16 16 round repeat;
+    border-image: var(--toontalk-box-border-half) 16 16 round repeat;
 }
 .toontalk-box-quarter-size-border-top {
 	border-top: 8px solid transparent;
-    -moz-border-image: url("images/box-border-quarter-size.png") 8 8 round repeat;
-	-webkit-border-image: url("images/box-border-quarter-size.png") 8 8 round repeat;
-    -o-border-image: url("images/box-border-quarter-size.png") 8 8 round repeat;
-    border-image: url("images/box-border-quarter-size.png") 8 8 round repeat;
+    -moz-border-image: var(--toontalk-box-border-quarter) 8 8 round repeat;
+	-webkit-border-image: var(--toontalk-box-border-quarter) 8 8 round repeat;
+    -o-border-image: var(--toontalk-box-border-quarter) 8 8 round repeat;
+    border-image: var(--toontalk-box-border-quarter) 8 8 round repeat;
 }
 .toontalk-box-eighth-size-border-top {
 	border-top: 4px solid transparent;
-    -moz-border-image: url("images/box-border-eighth-size.png") 4 4 round repeat;
-	-webkit-border-image: url("images/box-border-eighth-size.png") 4 4 round repeat;
-    -o-border-image: url("images/box-border-eighth-size.png") 4 4 round repeat;
-    border-image: url("images/box-border-eighth-size.png") 4 4 round repeat;
+    -moz-border-image: var(--toontalk-box-border-eighth) 4 4 round repeat;
+	-webkit-border-image: var(--toontalk-box-border-eighth) 4 4 round repeat;
+    -o-border-image: var(--toontalk-box-border-eighth) 4 4 round repeat;
+    border-image: var(--toontalk-box-border-eighth) 4 4 round repeat;
 }
 .toontalk-text {
 	background-color: white;
