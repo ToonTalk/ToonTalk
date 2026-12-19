@@ -3,8 +3,8 @@
  * libraries/rationaljs.js is the minified build that ToonTalk loads otherwise.
  * Both come from https://github.com/acerix/rational.js at commit f9f62afc (August 2015):
  * this file is its src files, in the order of its closure_compile.sh, inside its release template.
- * The one change is ToonTalk's in bigrat.fromDecimal_copy (marked "ToonTalk:"),
- * which is in both files -- a change to one should be made to the other.
+ * The changes are ToonTalk's in BigInteger.prototype.divRem, bigrat.fromDecimal_copy, and bigrat.normalize (marked "ToonTalk:"),
+ * which are in both files -- a change to one should be made to the other.
  */
 
 /*
@@ -1205,6 +1205,14 @@ BigInteger.prototype.remainder = function(n) {
 
 		<quotient>, <remainder>
 */
+BigInteger._drop_leading_zeros = function(n) {
+	// ToonTalk: (issue #307) n isn't negative
+	while (n._d.length && !n._d[n._d.length - 1]) {
+		n._d.pop();
+	}
+	n._s = n._d.length ? 1 : 0;
+};
+
 BigInteger.prototype.divRem = function(n) {
 	n = BigInteger(n);
 	if (n._s === 0) {
@@ -1238,6 +1246,9 @@ BigInteger.prototype.divRem = function(n) {
 
 	while (b_index) {
 		part._d.unshift(b_digits[--b_index]);
+		// ToonTalk: if the previous step left nothing then part's sign was left as 0
+		// and the rest of the digits were ignored -- e.g. 28000000000000014000000000000000/50000000 lost the 14 (issue #307)
+		BigInteger._drop_leading_zeros(part);
 
 		if (part.compareAbs(n) < 0) {
 			quot.push(0);
@@ -3484,6 +3495,46 @@ bigrat.scalar_divide = function(out, a, b) {
     return bigrat.normalize(out, out);
 };
 
+// ToonTalk: reducing a fraction to its lowest terms takes nearly all the time when numbers are large
+// and the browser's own big integers are much faster at it (issue #307)
+bigrat.normalize_natively = function (out) {
+    var to_native = function (big_integer) {
+        // _d has the digits in groups of 7 -- the least significant group is first
+        var i = big_integer._d.length-1;
+        var digits = "" + big_integer._d[i];
+        while (i > 0) {
+            i--;
+            digits += ("000000" + big_integer._d[i]).slice(-7);
+        }
+        return BigInt(digits);
+    };
+    var from_native = function (native_integer, sign) {
+        var digits = native_integer.toString();
+        var groups = [];
+        var end;
+        for (end = digits.length; end > 0; end -= 7) {
+            groups.push(parseInt(digits.slice(Math.max(0, end-7), end), 10));
+        }
+        return BigInteger._construct(groups, sign);
+    };
+    var zero = BigInt(0);
+    var numerator   = to_native(out[0]); // ignores the sign
+    var denominator = to_native(out[1]);
+    var gcd = numerator;
+    var remaining = denominator;
+    var remainder;
+    while (remaining !== zero) {
+        remainder = gcd % remaining;
+        gcd = remaining;
+        remaining = remainder;
+    }
+    if (gcd !== BigInt(1)) {
+        out[0] = from_native(numerator/gcd,   out[0]._s);
+        out[1] = from_native(denominator/gcd, 1);
+    }
+    return out;
+};
+
 /**
  * Normalize a bigrat
  *
@@ -3503,6 +3554,11 @@ bigrat.normalize = function(out, a) {
     else {
         out[0] = a[0].negate();
         out[1] = a[1].negate();
+    }
+    // ToonTalk: (issue #307)
+    if (typeof BigInt === 'function' && out[0]._d.length > 2 && out[1]._d.length > 2) {
+        // more than 14 digits
+        return bigrat.normalize_natively(out);
     }
     var gcd = bigint.greatest_common_divisor(out[0].abs(), out[1]);
     if (gcd.compare(BigInteger.ONE)>0) {
