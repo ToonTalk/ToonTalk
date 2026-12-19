@@ -261,6 +261,38 @@ window.TOONTALK.SETTINGS =
         settings.appendChild(robots_say_steps.container);
         return settings;
     };
+    var create_robot_settings = function () {
+        // one speed for every watched robot (issue #286)
+        var settings      = document.createElement('div');
+        var heading       = TT.UTILITIES.create_text_element("Robots");
+        var label_element = document.createElement('label');
+        var menu          = document.createElement('select');
+        $(heading).css({"font-weight": 'bold',
+                        "font-size": 24,
+                        "color": "navy"});
+        [""].concat(TT.robot.speed_names()).forEach(function (name) {
+            var option = document.createElement('option');
+            option.value = name;
+            option.textContent = name || "each robot's own speed";
+            option.selected = name === (TT.robot_speed === undefined ? "" : TT.robot.speed_name(TT.robot_speed));
+            menu.appendChild(option);
+        });
+        menu.className = "toontalk-robot-speed-menu";
+        menu.id = TT.UTILITIES.generate_unique_id();
+        label_element.htmlFor = menu.id;
+        label_element.textContent = "Speed of the robots you watch ";
+        $(label_element).addClass("ui-widget");
+        menu.addEventListener('change', function () {
+            TT.robot_speed = TT.robot.speed_named(menu.value);
+            remember_option('robot_speed', menu.value);
+        });
+        TT.UTILITIES.give_tooltip(settings, "Choose one speed for every robot you watch, or let each robot use the speed chosen on its own back.");
+        settings.className = "toontalk-robot-settings";
+        settings.appendChild(heading);
+        settings.appendChild(label_element);
+        settings.appendChild(menu);
+        return settings;
+    };
     var close_settings = function (widget) {
         $(".toontalk-settings-panel").remove();
         widget.display_message("Your program was copied and the new copy's name is '" + widget.get_setting('program_name') + "'.", {dont_log: true});
@@ -435,6 +467,7 @@ window.TOONTALK.SETTINGS =
               // got various security errors trying to enable translate in Chrome App
               contents_div.appendChild(reload_with_translate.container);
           }
+          contents_div.appendChild(create_robot_settings());
           contents_div.appendChild(create_sound_and_speech_settings());
           contents_div.appendChild(heading);
           contents_div.appendChild(program_name.container);

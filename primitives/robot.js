@@ -35,6 +35,36 @@ window.TOONTALK.robot = (function (TT) {
 
     var name_counter = 0;
 
+    // the speeds to choose from for a robot being watched
+    // on the back of the robot and in the settings for every robot (issue #286)
+    var speeds = [{name: "normal",    value:  1,   description: "The normal speed for each step"},
+                  // 0 used to be undefined and the default -- means follow original timing if available
+                  {name: "original",  value:  0,   description: "The original delay between steps when I was trained"},
+                  {name: "double",    value:  2,   description: "Double the normal speed"},
+                  {name: "half",      value:   .5, description: "Half the normal speed"},
+                  {name: "very fast", value: 10,   description: "Ten times normal speed"},
+                  {name: "very slow", value:   .25, description: "One-fourth of normal speed"}];
+
+    robot.speed_names = function () {
+        return speeds.map(function (speed) { return speed.name; });
+    };
+
+    robot.speed_descriptions = function () {
+        return speeds.map(function (speed) { return speed.description; });
+    };
+
+    robot.speed_name = function (value) {
+        // default is normal
+        var found = speeds.filter(function (speed) { return speed.value === value; })[0];
+        return (found || speeds[0]).name;
+    };
+
+    robot.speed_named = function (name) {
+        // returns undefined if there is no speed with that name
+        var found = speeds.filter(function (speed) { return speed.name === name; })[0];
+        return found && found.value;
+    };
+
     robot.create = function (frontside_conditions, backside_conditions, body, description, thing_in_hand, run_once, next_robot, name, watched_speed) {
         // frontside_conditions is a widget that needs to be matched against the frontside of the widget to run
         // backside_conditions is a list of required widgets on the backside
@@ -315,8 +345,8 @@ window.TOONTALK.robot = (function (TT) {
                 // was watched but no longer
                 return 0;
             }
-            if (duration && watched_speed) {
-                return duration/watched_speed;
+            if (duration && this.get_current_speed()) {
+                return duration/this.get_current_speed();
             }
             return duration;
         };
@@ -331,7 +361,7 @@ window.TOONTALK.robot = (function (TT) {
                 // was watched but no longer
                 return 0;
             }
-            if (watched_speed === 0) {
+            if (this.get_current_speed() === 0) {
                 return original_duration;
             }
             // otherwise undefined
@@ -346,8 +376,8 @@ window.TOONTALK.robot = (function (TT) {
                 // or robot has been stopped (but finishing the cycle)
                 return 0;
             }
-            if (watched_speed) {
-                return speed*watched_speed;
+            if (this.get_current_speed()) {
+                return speed*this.get_current_speed();
             }
             return speed;
         };
@@ -485,6 +515,10 @@ window.TOONTALK.robot = (function (TT) {
         };
         new_robot.get_watched_speed = function () {
             return watched_speed;
+        };
+        new_robot.get_current_speed = function () {
+            // the speed chosen for every robot (if any) is used instead of this robot's own (issue #286)
+            return TT.robot_speed === undefined ? watched_speed : TT.robot_speed;
         };
         new_robot.set_watched_speed = function (new_value) {
             watched_speed = new_value;
@@ -1898,29 +1932,12 @@ window.TOONTALK.robot_backside =
                                                                "toontalk-run-once-check-box",
                                                                "When finished start again",
                                                                run_once_title(robot.get_run_once()));
-            var speed_names  = ["normal", "original", "double", "half", "very fast", "very slow"];
-            var speed_values = [ 1,        0,          2,       .5,      10,         .25];
-            // 0 used to be undefined and the default -- means follow original timing if available
-            var speed_value_to_name = function (value) {
-                // default is normal (index 0)
-                var index = value !== undefined ? speed_values.indexOf(value) : 0;
-                return speed_names[index];
-            };
-            var speed_name_to_value = function (name) {
-                var index = speed_names.indexOf(name);
-                return speed_values[index];
-            };
             var speed_menu = TT.UTILITIES.create_select_menu("robot_speed",
-                                                             speed_names,
+                                                             TT.robot.speed_names(),
                                                              "toontalk-select-function",
                                                              "  What speed should I run at? ",
                                                              "Click to select the speed I'll run when watched.",
-                                                             ["The normal speed for each step",
-                                                              "The original delay between steps when I was trained",
-                                                              "Double the normal speed",
-                                                              "Half the normal speed",
-                                                              "Ten times normal speed",
-                                                              "One-fourth of normal speed"]);
+                                                             TT.robot.speed_descriptions());
             var next_robot_area = TT.UTILITIES.create_drop_area(robot.drop_area_instructions());
             var next_robot = robot.get_next_robot();
             var advanced_settings_button = TT.backside.create_advanced_settings_button(backside, robot);
@@ -1963,9 +1980,9 @@ window.TOONTALK.robot_backside =
             // TODO: replace JQuery data with element property
             $(next_robot_area).data("drop_area_owner", robot);
             run_once_input.button.addEventListener('click', run_once_button_clicked);
-            $(speed_menu.menu).val(speed_value_to_name(robot.get_watched_speed())).selectmenu("refresh");
+            $(speed_menu.menu).val(TT.robot.speed_name(robot.get_watched_speed())).selectmenu("refresh");
             $(speed_menu.menu).on('selectmenuselect', function (event) {
-                robot.set_watched_speed(speed_name_to_value(event.target.value));
+                robot.set_watched_speed(TT.robot.speed_named(event.target.value));
             });
             if (next_robot) {
                 add_to_drop_area(next_robot, next_robot_area);
