@@ -1133,6 +1133,34 @@ window.TOONTALK.UTILITIES =
     // following only used by "old format" robots -- kept for backwards compatibility
     utilities.available_types = ["number", "box", "element", "robot", "nest", "sensor", "top-level"];
 
+    var number_of_stand_ins = 0;
+    var stand_in_for_widget = function (type_name) {
+        // says what is missing where a widget that can't be recreated would have been
+        // so the rest of the program can still be used (issue #107)
+        number_of_stand_ins++;
+        return TT.element.create("Sorry, " + utilities.escape_html(utilities.add_a_or_an(String(type_name).replace(/_/g, " "))) + " that was here couldn't be opened.");
+    };
+
+    utilities.keep_original_if_parts_are_missing = function (widget, load_program) {
+        // load_program opens a stored program. If parts of it couldn't be opened then it gets a new name
+        // so that saving it doesn't write over what was stored (issue #107)
+        var previous_number_of_stand_ins = number_of_stand_ins;
+        var name;
+        load_program();
+        widget = widget || load_program.widget;
+        if (number_of_stand_ins === previous_number_of_stand_ins || !widget) {
+            return;
+        }
+        name = widget.get_setting('program_name');
+        utilities.unused_program_name(name, function (new_name) {
+            widget.set_setting('program_name', new_name);
+            utilities.display_message("Sorry, parts of your program '" + utilities.escape_html(name) + "' couldn't be opened. " +
+                                      "What could be opened is now a new program named '" + utilities.escape_html(new_name) + "' and '" +
+                                      utilities.escape_html(name) + "' is still in this browser as it was.",
+                                      {duration: 30000}); // or until clicked
+        });
+    };
+
     utilities.create_from_json = function(json, additional_info, uninitialised_widget, delay_backside_widgets) {
         // uninitialised_widget is currently only used to properly construct birds that share a nest
         var handle_delayed_backside_widgets = function(widget, additional_info, shared_widget_index) {
@@ -1237,12 +1265,18 @@ window.TOONTALK.UTILITIES =
                         console.error(e.stack);
                         utilities.report_internal_error(message + " JSON is " + JSON.stringify(json, utilities.clean_json, '  '));
                     }
-                    // is the best we can do to leave an error message at this depth in the widget?
-                    widget_side = utilities.create_text_element(message);
+                    if (!json.semantic) {
+                        // only a part of something (e.g. a step of a robot) so leave it to what it is part of
+                        throw e;
+                    }
+                    widget_side = stand_in_for_widget(json_semantic.type);
                 }
             }
         } else {
             utilities.report_internal_error("JSON type '" + json_semantic.type + "' not supported. Perhaps a JavaScript file implementing it is missing.");
+            if (json.semantic) {
+                return stand_in_for_widget(json_semantic.type);
+            }
             return;
         }
         if (widget_side && !widget_side.is_widget) {
@@ -2311,7 +2345,7 @@ window.TOONTALK.UTILITIES =
         utilities.process_json_elements = function ($elements, index, depth) {
             // because retrieve_object is treated as asychronous need to make each element wait for a response_handler
             var element, json_string, json, widget, frontside_element, backside_element, backside,
-                message, toontalk_last_key, process_widget_callback, key_callback;
+                message, toontalk_last_key, process_widget_callback, key_callback, process_next_element, json_of_page;
             if (!$elements) {
                 $elements = $(".toontalk-json");
                 index = 0;
@@ -2319,8 +2353,16 @@ window.TOONTALK.UTILITIES =
             if ($elements.length === 0) {
                 return;
             }
+            process_next_element = function (depth) {
+                if (index < $elements.length-1) {
+                    utilities.process_json_elements($elements, index+1, depth ? depth+1 : 1);
+                }
+            };
             process_widget_callback = function (depth) {
                 if (widget) {
+                    if (!json.view) {
+                        json.view = {};
+                    }
                     element.textContent = ""; // served its purpose of being parsed as JSON
                     // may have been been display:none while loading so looks better while loading
                     $(element).css({display: ''});
@@ -2374,18 +2416,19 @@ window.TOONTALK.UTILITIES =
                 } else {
                     utilities.report_internal_error("Could not recreate a widget from this JSON: " + json_string);
                 }
-                if (index < $elements.length-1) {
-                    utilities.process_json_elements($elements, index+1, depth+1);
-                }
+                process_next_element(depth);
             };
             element = $elements.get(index);
             json_string = element.textContent;
             if (!json_string) {
+                process_next_element(depth);
                 return;
             }
             json_string = json_string.substring(json_string.indexOf("{"), json_string.lastIndexOf("}")+1);
             json = utilities.parse_json(json_string);
             if (!json) {
+                // already reported so go on to the others (issue #107)
+                process_next_element(depth);
                 return;
             }
             if (json.semantic &&
@@ -2394,15 +2437,41 @@ window.TOONTALK.UTILITIES =
                 !TT.reset && // if reset=1 then just use the JSON on the page itself
                 json.load_most_recent_program) {
                 // perhaps local storage will be used instead of the current json
+                json_of_page = json;
                 key_callback = function (toontalk_last_key) {
+                                   var use_program_of_page = function () {
+                                       // the program last used can't be opened (issue #107)
+                                       // so use the page's own program but under a new name so that nothing saved is written over
+                                       utilities.unused_program_name("New program", function (program_name) {
+                                           json = json_of_page;
+                                           json.semantic.settings = Object.assign({}, json.semantic.settings, {program_name: program_name});
+                                           create_widget();
+                                           utilities.report_unable_to_open_program(toontalk_last_key, program_name);
+                                       });
+                                   };
                                    var create_widget = function () {
-                                       try {
+                                       var open_stored_program = function () {
                                            widget = utilities.create_from_json(json);
+                                           open_stored_program.widget = widget;
+                                       };
+                                       widget = undefined;
+                                       try {
+                                           if (json === json_of_page) {
+                                               widget = utilities.create_from_json(json);
+                                           } else {
+                                               utilities.keep_original_if_parts_are_missing(undefined, open_stored_program);
+                                           }
                                        } catch (error) {
                                            console.error(error.stack);
                                            console.trace();
                                            utilities.report_internal_error("An error occurred loading the saved state. Sorry. the error is " + error +
                                                                            " JSON is " + JSON.stringify(json));
+                                       }
+                                       if (!widget || !widget.is_top_level || !widget.is_top_level()) {
+                                           if (json !== json_of_page) {
+                                               use_program_of_page();
+                                               return;
+                                           }
                                            widget = TT.widget.create_top_level_widget();
                                        }
                                        if (depth >= TT.maximum_recursion_depth) {
@@ -2422,6 +2491,8 @@ window.TOONTALK.UTILITIES =
                                                                          // json is a closure variable that is updated here
                                                                          json = json_from_storage;
                                                                          create_widget();
+                                                                     } else {
+                                                                         use_program_of_page();
                                                                      }
                                                                   });
                                     } else {
@@ -4949,6 +5020,31 @@ window.TOONTALK.UTILITIES =
                     return callback([]);
                 }
             });
+        };
+
+        utilities.unused_program_name = function (name, callback) {
+            // calls callback with name or, if a program with that name is stored here, name 2, name 3, ...
+            var number = 1;
+            var try_next = function () {
+                var candidate = number === 1 ? name : name + " " + number;
+                utilities.retrieve_string(utilities.local_storage_program_key(candidate), function (program) {
+                    if (program) {
+                        number++;
+                        try_next();
+                    } else {
+                        callback(candidate);
+                    }
+                });
+            };
+            try_next();
+        };
+
+        utilities.report_unable_to_open_program = function (key, new_program_name) {
+            var name = utilities.escape_html(key.replace(utilities.local_storage_program_key(""), ""));
+            utilities.display_message("Sorry, your program '" + name + "' couldn't be opened, so this is a new program named '" + utilities.escape_html(new_program_name) + "'. " +
+                                      "What was saved of '" + name + "' is still in this browser. " +
+                                      "Click on the settings icon <span class='toontalk-settings-icon'></span> to see all your programs or to report this problem.",
+                                      {duration: 30000}); // or until clicked
         };
 
         utilities.set_all_locally_stored_program_names = function (new_value) {

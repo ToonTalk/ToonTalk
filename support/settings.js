@@ -403,14 +403,23 @@ window.TOONTALK.SETTINGS =
         $(".toontalk-settings-panel").remove();
         widget.display_message("Your program was copied and the new copy's name is '" + widget.get_setting('program_name') + "'.", {dont_log: true});
     };
+    var unable_to_open = function (widget, previous_program_name) {
+        // go on with the program that was open under its own name so the damaged one isn't written over (issue #107)
+        var program_name = widget.get_setting('program_name');
+        widget.set_setting('program_name', previous_program_name);
+        widget.display_message("Sorry, '" + TT.UTILITIES.escape_html(program_name) + "' couldn't be opened. What was saved is damaged.", {dont_log: true});
+    };
     var add_click_listeners = function (widget, table, settings_panel) {
         var program_click_handler = function (event) {
             var callback = function () {
                 $(settings_panel).remove();
             };
             var saved_callback = function () {
+                var previous_program_name = widget.get_setting('program_name');
                 widget.set_setting('program_name', event.target.textContent);
-                widget.load(callback);
+                widget.load(callback, undefined, function () {
+                    unable_to_open(widget, previous_program_name);
+                });
             }.bind(this);
             // save before loading new program in case current program has changed
             widget.save(true, undefined, saved_callback);
@@ -493,6 +502,7 @@ window.TOONTALK.SETTINGS =
               function () {
                   var new_program_name = program_name.button.value.trim();
                   var saved_callback;
+                  var previous_program_name = current_program_name;
                   if (current_program_name !== new_program_name) {
                       saved_callback =
                           function () {
@@ -512,7 +522,11 @@ window.TOONTALK.SETTINGS =
                               };
                               current_program_name = new_program_name;
                               widget.set_setting('program_name', new_program_name);
-                              widget.load(loaded_callback, nothing_to_load_callback);
+                              widget.load(loaded_callback, nothing_to_load_callback, function () {
+                                  unable_to_open(widget, previous_program_name);
+                                  current_program_name        = previous_program_name;
+                                  program_name.button.value = previous_program_name;
+                              });
                        };
                        // save in case current program has changed
                        widget.save(true, undefined, saved_callback);

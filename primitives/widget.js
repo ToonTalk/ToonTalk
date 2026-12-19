@@ -2385,30 +2385,39 @@ window.TOONTALK.widget = (function (TT) {
                     this.last_local_storage_error = message;
                 }
             };
-            top_level_widget.load = function (loaded_callback, nothing_to_load_callback) {
+            top_level_widget.load = function (loaded_callback, nothing_to_load_callback, unable_to_load_callback) {
                 var key = TT.UTILITIES.local_storage_program_key(this.get_setting('program_name'));
-                TT.UTILITIES.retrieve_string(key, this.download_callback(loaded_callback, nothing_to_load_callback));
+                TT.UTILITIES.retrieve_string(key, this.download_callback(loaded_callback, nothing_to_load_callback, unable_to_load_callback));
             };
-            top_level_widget.download_callback = function (loaded_callback, nothing_to_load_callback) {
+            top_level_widget.download_callback = function (loaded_callback, nothing_to_load_callback, unable_to_load_callback) {
                 return function (json_string) {
                     var json;
                     if (json_string) {
                         try {
                             json = TT.UTILITIES.parse_json(json_string);
+                            if ((!json || !json.semantic || !Array.isArray(json.semantic.backside_widgets || [])) && unable_to_load_callback) {
+                                // nothing has been replaced yet (issue #107)
+                                unable_to_load_callback();
+                                return;
+                            }
                             this.remove_all_backside_widgets();
-                            TT.UTILITIES.add_backside_widgets_from_json(this,
-                                                                        json.semantic.backside_widgets,
-                                                                        {json_of_shared_widgets: json.shared_widgets,
-                                                                         shared_widgets:         [],
-                                                                         // long HTML was saved in pieces so put it back together (as create_from_json does)
-                                                                         shared_html:            json.shared_html && json.shared_html.map(function (html) {
-                                                                                                     return Array.isArray(html) ? html.join("") : html;
-                                                                                                 })});
+                            TT.UTILITIES.keep_original_if_parts_are_missing(this, function () {
+                                TT.UTILITIES.add_backside_widgets_from_json(this,
+                                                                            json.semantic.backside_widgets,
+                                                                            {json_of_shared_widgets: json.shared_widgets,
+                                                                             shared_widgets:         [],
+                                                                             // long HTML was saved in pieces so put it back together (as create_from_json does)
+                                                                             shared_html:            json.shared_html && json.shared_html.map(function (html) {
+                                                                                                         return Array.isArray(html) ? html.join("") : html;
+                                                                                                     })});
+                            }.bind(this));
                             if (loaded_callback) {
                                 loaded_callback();
                             }
                         } catch (e) {
-                            TT.UTILITIES.display_message("Error encountered loading " + json_string + ": " + e);
+                            console.error(e.stack);
+                            TT.UTILITIES.report_internal_error("Error encountered loading " + json_string + ": " + e);
+                            TT.UTILITIES.display_message("Sorry, some of this program couldn't be opened. The error is: " + TT.UTILITIES.escape_html(String(e)));
                         }
                     } else if (nothing_to_load_callback) {
                         nothing_to_load_callback();
