@@ -6692,6 +6692,7 @@ Edited by Ken Kahn for better integration with the rest of the ToonTalk code
             // watched robots say each step as they do it (issue #422)
             TT.robots_say_steps              = TT.get_boolean_option('robots_say_steps', false) && !!window.speechSynthesis;
             // the speed of every watched robot -- undefined if each robot has its own (issue #286)
+            TT.cycles_per_second             = Math.max(0, +TT.get_option('cycles_per_second', 0) || 0);
             TT.robot_speed                   = TT.robot.speed_named(TT.get_option('robot_speed', '').toLowerCase().replace(/_/g, ' '));
             TT.listen                        = TT.get_boolean_option('listen', false);
             if (TT.speak && !window.speechSynthesis) {

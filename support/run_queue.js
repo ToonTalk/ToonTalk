@@ -31,6 +31,13 @@ window.TOONTALK.queue =
                 return;
             }
             robot.set_running_or_in_run_queue(true);
+            if (TT.cycles_per_second > 0 && robot.get_first_in_team().visible()) {
+                // watched robots needn't wait since every step is displayed and they have a speed of their own
+                TT.UTILITIES.set_timeout(function () {
+                                             robot.run_actions();
+                                         });
+                return;
+            }
             if (this.to_run.enqueue(robot) && !this.running) {
                 // if this is the first in the queue run (unless already running)
                 this.run();
@@ -57,6 +64,10 @@ window.TOONTALK.queue =
             var end_time = Date.now()+queue.maximum_run;
             var next_robot_run, context, now, element;
             this.running = true;
+            if (TT.cycles_per_second > 0) {
+                this.run_one_cycle_each();
+                return;
+            }
             while (!this.to_run.isEmpty() && !this.paused && Date.now() < end_time) {
                 // tried checking the time every nth time but then add 1 unwatched looked funny (appeared to skip some additions)
                 next_robot_run = this.to_run.dequeue();
@@ -68,6 +79,24 @@ window.TOONTALK.queue =
             }
             // give browser a chance to run
             TT.UTILITIES.set_timeout(this.run_function);
+        },
+
+        run_one_cycle_each: function () {
+            // each robot that is ready to run does so once
+            // and the others wait until what they did is displayed (issue #281)
+            var start_time = Date.now();
+            var count = this.to_run.getLength();
+            while (count > 0 && !this.to_run.isEmpty() && !this.paused) {
+                count--;
+                this.to_run.dequeue().run_actions();
+            }
+            if (this.to_run.isEmpty()) {
+                this.running = false;
+                return;
+            }
+            TT.DISPLAY_UPDATES.when_displayed(function () {
+                setTimeout(this.run_function, Math.max(0, start_time+1000/TT.cycles_per_second-Date.now()));
+            }.bind(this));
         }
 
     };

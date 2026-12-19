@@ -297,6 +297,10 @@ window.TOONTALK.SETTINGS =
         var heading       = TT.UTILITIES.create_text_element("Robots");
         var label_element = document.createElement('label');
         var menu          = document.createElement('select');
+        var unwatched       = document.createElement('div');
+        var unwatched_label = document.createElement('label');
+        var unwatched_menu  = document.createElement('select');
+        var cycles          = [0, 30, 10, 5, 2, 1];
         $(heading).css({"font-weight": 'bold',
                         "font-size": 24,
                         "color": "navy"});
@@ -316,11 +320,37 @@ window.TOONTALK.SETTINGS =
             TT.robot_speed = TT.robot.speed_named(menu.value);
             remember_option('robot_speed', menu.value);
         });
-        TT.UTILITIES.give_tooltip(settings, "Choose one speed for every robot you watch, or let each robot use the speed chosen on its own back.");
+        // show what unwatched robots do one cycle at a time (issue #281)
+        if (cycles.indexOf(TT.cycles_per_second) < 0) {
+            // another number was given in the page's address
+            cycles.push(TT.cycles_per_second);
+        }
+        cycles.forEach(function (cycles_per_second) {
+            var option = document.createElement('option');
+            option.value = cycles_per_second;
+            option.textContent = cycles_per_second === 0 ? "as fast as they can" :
+                                                           "showing each cycle, " + cycles_per_second + " a second";
+            option.selected = cycles_per_second === TT.cycles_per_second;
+            unwatched_menu.appendChild(option);
+        });
+        unwatched_menu.className = "toontalk-cycles-per-second-menu";
+        unwatched_menu.id = TT.UTILITIES.generate_unique_id();
+        unwatched_label.htmlFor = unwatched_menu.id;
+        unwatched_label.textContent = "Robots you aren't watching run ";
+        $(unwatched_label).addClass("ui-widget");
+        unwatched_menu.addEventListener('change', function () {
+            TT.cycles_per_second = +unwatched_menu.value;
+            remember_option('cycles_per_second', TT.cycles_per_second || "");
+        });
+        unwatched.appendChild(unwatched_label);
+        unwatched.appendChild(unwatched_menu);
+        TT.UTILITIES.give_tooltip(settings, "Choose one speed for every robot you watch, or let each robot use the speed chosen on its own back. " +
+                                            "Robots you aren't watching are usually so fast that you only see some of what they do. They can be slowed down to see all of it.");
         settings.className = "toontalk-robot-settings";
         settings.appendChild(heading);
         settings.appendChild(label_element);
         settings.appendChild(menu);
+        settings.appendChild(unwatched);
         return settings;
     };
     var close_settings = function (widget) {

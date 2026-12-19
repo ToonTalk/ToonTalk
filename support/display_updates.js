@@ -32,6 +32,16 @@ window.TOONTALK.DISPLAY_UPDATES =
             this.update_display();
         },
 
+        when_displayed: function (callback) {
+            // calls the callback when there is nothing left to display
+            if (document.hidden || (pending_updates.length === 0 && !updating)) {
+                callback();
+            } else {
+                // not waiting for the next frame since there aren't any while the page is hidden
+                setTimeout(this.when_displayed.bind(this, callback), 5);
+            }
+        },
+
         update_display: function () {
             if (update_scheduled || updating || document.hidden || pending_updates.length === 0) {
                 // update already scheduled, being called while updating (the next frame is scheduled when done),
