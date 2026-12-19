@@ -813,8 +813,11 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                                           height:    height,
                                           position:  '',    // no longer absolute (maybe shouldn't have been since is presumably a condition)
                                           transform: ''}); // remove any transformations
-                if (this.inside_conditions_container()) {
-                    TT.UTILITIES.give_tooltip(frontside_element, "This is an element that has been erased. It will match any element.");
+                if (this.get_erased() === 'anything') {
+                    TT.UTILITIES.give_tooltip(frontside_element, this.get_title_of_erased_widget());
+                } else if (this.inside_conditions_container()) {
+                    TT.UTILITIES.give_tooltip(frontside_element, "This is an element that has been erased. It will match any element." +
+                                                                 (this.next_erased() === 'anything' ? " Erase it again and it will match with anything." : ""));
                 } else {
                     TT.UTILITIES.give_tooltip(frontside_element, "This is an erased element. It will replace its HTML with the HTML of the element you drop on it.");
                 }
@@ -1969,6 +1972,9 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
     element.toString = function (to_string_info) {
         var scale_or_quote_html, image_description, children, text, description, source_URL;
         if (this.get_erased()) {
+            if (this.get_erased() === 'anything') {
+                return "anything";
+            }
             return "any element";
         }
         scale_or_quote_html = function (html) {

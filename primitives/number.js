@@ -1295,6 +1295,9 @@ window.TOONTALK.number = (function () {
     number.toString = function (options) {
         var operator_string = "";
         if (this.get_erased()) {
+            if (this.get_erased() === 'anything') {
+                return "anything";
+            }
             return "erased number";
         }
         // addition is implicit so don't display it

@@ -114,6 +114,8 @@ window.TOONTALK.DISPLAY_UPDATES =
             // perhaps worth calling the following only when needed
             $(element).show();
             pending_update.update_display();
+            // looks like fog if it is part of a robot's conditions and matches anything (issue #104)
+            $(element).toggleClass("toontalk-matches-anything", !!pending_update.get_erased && pending_update.get_erased() === 'anything');
             if (pending_update.get_backside) {
                 backside = pending_update.get_backside();
                 if (backside && backside.visible()) {

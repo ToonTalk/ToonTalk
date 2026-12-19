@@ -1007,6 +1007,9 @@ window.TOONTALK.nest = (function (TT) {
             // paths should be to the entire nest so that a robot can pick up a nest and manipulate it
             if (contents.length > 0) {
                 // backside conditions can be nests with something on top
+                if (contents[0].get_erased && contents[0].get_erased() === 'anything') {
+                    return TT.UTILITIES.match(contents[0], other);
+                }
                 return contents[0].match(other);
             }
             if (other.match_nest_with_nest) {

@@ -727,10 +727,33 @@ window.TOONTALK.widget = (function (TT) {
 
         get_title_of_erased_widget: function () {
             var type_name = this.get_type_name();
+            if (this.get_erased() === 'anything') {
+                return "I'll match with anything.\nErase me again and I'll be " + TT.UTILITIES.add_a_or_an(type_name) + " that isn't erased.";
+            }
             if (this.inside_conditions_container()) {
-                return "I'm an erased " + type_name + ".\nI'll match with any other " + type_name + ".";
+                return "I'm an erased " + type_name + ".\nI'll match with any other " + type_name + "." +
+                       (this.next_erased() === 'anything' ? "\nErase me again and I'll match with anything." : "");
             }
             return "I'm an erased " + type_name + ".\nDusty the Vacuum can restore me to normal.";
+        },
+
+        next_erased: function () {
+            // what the vacuum does to this when erasing: not erased, then erased, then not erased
+            // but parts of a robot's conditions first become something that matches anything (issue #104)
+            var $element;
+            if (!this.get_erased()) {
+                return true;
+            }
+            if (this.get_erased() === 'anything') {
+                return false;
+            }
+            $element = $(this.get_element());
+            if ($element.closest(".toontalk-conditions-container").length === 0 ||
+                // no point to a robot needing anything at all on the back (since he is there)
+                ($element.is(".toontalk-conditions-contents") && $element.closest(".toontalk-backside-condition").length > 0)) {
+                return false;
+            }
+            return 'anything';
         },
 
         has_parent: function (widget) {
@@ -1048,6 +1071,9 @@ window.TOONTALK.widget = (function (TT) {
         get_full_description: function (to_string_info) {
             var description, string;
             if (this.get_erased && this.get_erased()) {
+                if (this.get_erased() === 'anything') {
+                    return "anything";
+                }
                 if (to_string_info && to_string_info.role === "conditions") {
                     return "any " + this.get_type_name();
                 }
@@ -1128,7 +1154,7 @@ window.TOONTALK.widget = (function (TT) {
                 }
                 json.version = 1;
                 if (this.get_erased && this.get_erased()) {
-                    json_semantic.erased = true;
+                    json_semantic.erased = this.get_erased() === 'anything' ? 'anything' : true;
                 }
                 if (this.get_infinite_stack && this.get_infinite_stack()) {
                     json_semantic.infinite_stack = true;

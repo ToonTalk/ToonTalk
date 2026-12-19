@@ -1211,9 +1211,10 @@ window.TOONTALK.robot = (function (TT) {
         add_step_to_robot(widget, action_name, this, details);
     };
 
-    robot.erased_widget = function (widget) {
+    robot.erased_widget = function (widget, new_erased) {
         var action_name = "change whether erased";
-        add_step_to_robot(widget, action_name, this);
+        // conditions can also match anything so then the robot needs to know which was chosen (issue #104)
+        add_step_to_robot(widget, action_name, this, widget.inside_conditions_container() ? {erased: new_erased} : undefined);
     };
 
     robot.resized_widget = function (widget, previous_width, previous_height, new_width, new_height) {

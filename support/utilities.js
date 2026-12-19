@@ -4192,7 +4192,8 @@ window.TOONTALK.UTILITIES =
                 // ignoe quotes -- e.g. an 'advark' widget
                 first_character = word.charAt(1);
             }
-            if (word.indexOf("the ") === 0 || word.indexOf("a ") === 0 || word.indexOf("an ") === 0 || word.indexOf("any ") === 0 ||
+            if (word === "anything" ||
+                word.indexOf("the ") === 0 || word.indexOf("a ") === 0 || word.indexOf("an ") === 0 || word.indexOf("any ") === 0 ||
                 word.indexOf('"the ') === 0 || word.indexOf('"a ') === 0 || word.indexOf('"an ') === 0 || word.indexOf('"any ') === 0) {
                 // don't generate a the box, an a bird, an any bird
                 // or any of them quoted
@@ -4295,6 +4296,12 @@ window.TOONTALK.UTILITIES =
             if (pattern === undefined) {
                 return "matched";
             };
+            if (pattern.get_erased && pattern.get_erased() === 'anything') {
+                // erased twice so anything will do -- but there has to be something (issue #104)
+                dereferenced_widget = widget.dereference();
+                // an empty nest needs to wait for something
+                return dereferenced_widget.matched_by ? dereferenced_widget.matched_by(pattern) : "matched";
+            }
             if (pattern.is_nest()) {
                 // nests match other nests regardless of whether they are covered or not
                 match_status = pattern.match(widget);

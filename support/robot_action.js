@@ -122,7 +122,11 @@ window.TOONTALK.robot_action =
                  widget.display_message("Robot is unable to erase " + widget);
                  return;
              }
-             widget.set_erased(!widget.get_erased());
+             if (additional_info && typeof additional_info.erased !== 'undefined') {
+                 widget.set_erased(additional_info.erased);
+             } else {
+                 widget.set_erased(!widget.get_erased());
+             }
              return true;
          },
          "edit": function (widget, robot, additional_info) {

@@ -187,9 +187,13 @@ window.TOONTALK.vacuum = (function (TT) {
                         }
                      } // else warn??
                 } else if (mode === 'erase' || (mode === 'restore' && widget_side.get_erased && widget_side.get_erased())) {
-                    // erase mode toggles and restore mode unerases if erased
+                    // erase mode toggles (unless part of a robot's conditions -- see next_erased) and restore mode unerases if erased
                     if (!widget_side.is_top_level()) {
-                        new_erased = !widget_side.get_erased();
+                        if (mode === 'restore') {
+                            new_erased = false;
+                        } else {
+                            new_erased = widget_side.next_erased ? widget_side.next_erased() : !widget_side.get_erased();
+                        }
                         if (TT.sounds) {
                             if (new_erased) {
                                 TT.sounds.vacuum_suck.play();
