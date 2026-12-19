@@ -4144,11 +4144,22 @@ window.TOONTALK.UTILITIES =
         };
 
         utilities.make_resizable = function ($element, widget) {
-            var click_listeners, previous_width, previous_height;
+            var click_listeners, previous_width, previous_height, original_place;
+            var place_element = function (side, change) {
+                // dragging the left or top edge also moves the element
+                // the left and top of a scaled element include an offset due to scaling about its center
+                // that is for its current size, not the one it had when the resizing started (issue #277)
+                if (change !== 0 || original_place[side+"_changed"]) {
+                    original_place[side+"_changed"] = true;
+                    $element.css(side, original_place[side]+change+utilities.scaling_offset_in_position($element.get(0), side));
+                }
+            };
             // don't want click listeners to fire when resize stops
             $element.resizable({start: function (event, ui) {
                                            previous_width  = ui.originalSize.width;
                                            previous_height = ui.originalSize.height;
+                                           original_place  = {left: ui.originalPosition.left-utilities.scaling_offset_in_position($element.get(0), 'left'),
+                                                              top:  ui.originalPosition.top -utilities.scaling_offset_in_position($element.get(0), 'top')};
                                            click_listeners = $element.get(0).onclick;
                                 },
                                 resize: function (event, ui) {
@@ -4161,6 +4172,8 @@ window.TOONTALK.UTILITIES =
                                                     widget.increment_height(ui.size.height-previous_height);
                                                     previous_height = ui.size.height;
                                                 }
+                                                place_element('left', ui.position.left-ui.originalPosition.left);
+                                                place_element('top',  ui.position.top -ui.originalPosition.top);
                                             }
                                             widget.rerender();
                                 },

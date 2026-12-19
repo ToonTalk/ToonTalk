@@ -218,7 +218,7 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
         var original_copies                     = {}; // table relating attribute_name and all the widget copies for that attribute
         var sound_effect, video_object;
         var source_URL;
-        var html, text, initialized, original_width, original_height, current_width, current_height,
+        var html, text, initialized, original_width, original_height, current_width, current_height, font_size,
             pending_css, transform_css, on_update_display_handlers, widget_set_running, widget_can_run, pen;
         if (!style_attributes) {
             style_attributes = ['left', 'top', 'width', 'height'];
@@ -269,7 +269,7 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
         };
         new_element.set_HTML = function (new_value) {
             var frontside_element = this.get_frontside_element();
-            var old_html;
+            var old_html, $resize_handles;
             var transform_HTML = function (html) {
                 // maybe more to come but now adds target='_blank' to anchors
                 // TOOD: determine if there are situations where this isn't wanted and the current page should be replaced
@@ -317,8 +317,9 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
             if (!frontside_element) {
                 return false;
             }
-            // remove children so will be updated
-            $(frontside_element).children(":not(.ui-resizable-handle)").remove();
+            // remove children so will be updated but keep the handles for resizing it (issue #277)
+            $resize_handles = $(frontside_element).children(".ui-resizable-handle").detach();
+            $(frontside_element).children().remove();
             if (this.is_plain_text_element()) {
                 // the following is necessary so that when placed in boxes
                 // and is scaled to fit it doesn't change its line breaks
@@ -327,6 +328,7 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
             } else {
                 frontside_element.innerHTML = html; // until re-rendered
             }
+            $(frontside_element).append($resize_handles);
             if (initialized) {
                 // need to know new dimensions to scale appropriately
                 this.compute_original_dimensions(true);
@@ -414,6 +416,10 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                 transform_css[attribute] = value;
                 return;
             }
+            if (attribute === 'font-size') {
+                // plain text in a box or on a nest has a font that fits so need to remember this
+                font_size = value;
+            }
             if (!pending_css) {
                 pending_css = {};
             }
@@ -470,8 +476,9 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
                     return;
                 }
                 if (!pending_css.width && !pending_css.height) {
-                    // not constrained by parent and not explicitly set so remove any font-size set while so constrained
-                    pending_css["font-size"] = '';
+                    // not constrained by parent and size not explicitly set so remove any font-size set while so constrained
+                    // but use the font-size attribute if it was set
+                    pending_css["font-size"] = font_size || '';
                     pending_css["width"]     = '';
                     pending_css["height"]    = '';
                 } else {
@@ -817,14 +824,17 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
         };
         new_element.initialize_element = function (only_if_not_initialized) {
             var frontside_element = this.get_frontside_element();
-            var additional_classes, htmnl;
+            var additional_classes, $resize_handles;
             if (only_if_not_initialized && initialized) {
                 // resetting the HTML would remove its parts (issue #349)
                 return;
             }
             if (frontside_element) {
                 html = this.get_HTML();
+                // keep the handles for resizing it (issue #277)
+                $resize_handles = $(frontside_element).children(".ui-resizable-handle").detach();
                 frontside_element.innerHTML = html;
+                $(frontside_element).append($resize_handles);
                 $(frontside_element).addClass("toontalk-element-frontside");
                 if (this.is_plain_text_element()) {
                     //  give it a class that will give it a better font and size
@@ -892,6 +902,10 @@ window.TOONTALK.element = (function (TT) { // TT is for convenience and more leg
             }
             if (attribute === 'height' && (current_height || original_height)) {
                 return current_height || original_height;
+            }
+            if (attribute === 'font-size' && font_size && this.is_plain_text_element()) {
+                // not the size that fits in the box or nest it is in
+                return font_size;
             }
             frontside_element = this.get_frontside_element(true);
             value = TT.UTILITIES.get_style_numeric_property(frontside_element, attribute);
