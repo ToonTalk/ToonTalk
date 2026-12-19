@@ -4237,9 +4237,9 @@ window.TOONTALK.UTILITIES =
             });
         };
 
-        utilities.backup_all_top_level_widgets = function (immediately) {
+        utilities.backup_all_top_level_widgets = function (immediately, page_is_closing) {
             utilities.each_top_level_widget(function (top_level_widget) {
-                top_level_widget.save(immediately);
+                top_level_widget.save(immediately, {page_is_closing: page_is_closing});
             });
         };
 
@@ -5187,6 +5187,68 @@ window.TOONTALK.UTILITIES =
             utilities.remove_from_storage = function (key) {
                 window.localStorage.removeItem(key);
             };
+            var slow_to_compress = {}; // the keys of what took a while to compress
+            var compressed = function (string, key) {
+                // a shorter string if there is one that can be turned back into exactly this one (issue #347)
+                var start = Date.now();
+                var shorter;
+                try {
+                    shorter = TT.compress_string(string);
+                    if (shorter.length < string.length && TT.decompress_string(shorter) === string) {
+                        return shorter;
+                    }
+                } catch (error) {
+                    console.error("Unable to compress what is saved: " + error);
+                } finally {
+                    if (Date.now()-start > 150) {
+                        slow_to_compress[key] = true;
+                    }
+                }
+                return string;
+            };
+            var decompressed = function (string) {
+                try {
+                    return TT.decompress_string(string);
+                } catch (error) {
+                    // whoever asked for this will discover that it isn't a program and say so (issue #107)
+                    console.error(error);
+                    return string;
+                }
+            };
+            var compress_everything_stored = function (except_key) {
+                // programs saved before they were compressed or that are slow to compress
+                var keys = [];
+                var i;
+                for (i = 0; i < window.localStorage.length; i++) {
+                    keys.push(window.localStorage.key(i));
+                }
+                keys.forEach(function (key) {
+                    var string;
+                    if (key !== except_key && key.indexOf(utilities.local_storage_program_key("")) === 0) {
+                        string = window.localStorage.getItem(key);
+                        if (string === decompressed(string)) {
+                            window.localStorage.setItem(key, compressed(string, key));
+                        }
+                    }
+                });
+            };
+            var store = function (key, string) {
+                // throws an error if there isn't room
+                var short_string = string;
+                if (string.length > 1000 && !slow_to_compress[key]) {
+                    short_string = compressed(string, key);
+                }
+                try {
+                    window.localStorage.setItem(key, short_string);
+                } catch (ignore_error) {
+                    // make room
+                    compress_everything_stored(key);
+                    if (short_string === string && string.length > 1000) {
+                        short_string = compressed(string, key);
+                    }
+                    window.localStorage.setItem(key, short_string);
+                }
+            };
             utilities.store_object = function(key, object, callback) {
                 var json_string;
                 if (TT.logging && TT.logging.indexOf('store') >= 0) {
@@ -5203,9 +5265,14 @@ window.TOONTALK.UTILITIES =
                         TT.UTILITIES.display_message("Unable to store your project because of the error: " + error.message,
                                                      {only_if_new: true});
                     }
+                    // keep what was stored before
+                    if (callback) {
+                        callback();
+                    }
+                    return;
                 }
                 try {
-                    window.localStorage.setItem(key, json_string);
+                    store(key, json_string);
                 } catch (e) {
                     report_unable_to_store(e);
                 }
@@ -5215,7 +5282,7 @@ window.TOONTALK.UTILITIES =
             };
             utilities.store_string = function(key, string, callback) {
                 try {
-                    window.localStorage.setItem(key, string);
+                    store(key, string);
                 } catch (e) {
                     report_unable_to_store(e);
                 }
@@ -5225,7 +5292,7 @@ window.TOONTALK.UTILITIES =
             };
             utilities.retrieve_object = function (key, callback) {
                 try {
-                    var json_string = window.localStorage.getItem(key);
+                    var json_string = decompressed(window.localStorage.getItem(key));
                     if (TT.logging && TT.logging.indexOf('retrieve') >= 0) {
                         console.log("Retrieved " + (json_string && json_string.substring(0, 100)) + "... with key " + key);
                     }
@@ -5242,7 +5309,7 @@ window.TOONTALK.UTILITIES =
                     if (TT.logging && TT.logging.indexOf('retrieve') >= 0) {
                         console.log("Retrieved string " + (window.localStorage.getItem(key) && window.localStorage.getItem(key).substring(0, 100)) + "... with key " + key);
                     }
-                    callback(window.localStorage.getItem(key));
+                    callback(decompressed(window.localStorage.getItem(key)));
                 } catch (e) {
                      TT.UTILITIES.display_message("Unable to read from the browser's local storage. You can still open programs saved to files: click on the settings icon <span class='toontalk-settings-icon'></span> and then on Open a file. The error message is: " + e,
                                                   {only_if_new: true});
@@ -6835,7 +6902,7 @@ Edited by Ken Kahn for better integration with the rest of the ToonTalk code
                 // ignore error
             }
             try {
-                utilities.backup_all_top_level_widgets(true);
+                utilities.backup_all_top_level_widgets(true, true);
             } catch (error) {
                 TT.UTILITIES.report_internal_error(error);
             }

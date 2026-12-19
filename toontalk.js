@@ -132,6 +132,344 @@ window.TOONTALK = {TOONTALK_URL: path_prefix,
                    get_default_setting: get_default_setting
                   };
 
+// Programs saved in the browser are compressed (issue #347) since browsers limit a site to about 5 million characters.
+// This isn't done by the browser's CompressionStream because that takes a while to answer
+// and the last save happens while the page is closing.
+// Earlier text that is the same is referred to by how far back it was and how long it is (like zip)
+// and then the pieces are coded by how likely each was so far (a binary range coder like that of LZMA).
+// This is here and not in a file of its own since report_secrets below needs it even if nothing else has loaded.
+var compressed_prefix = "toontalk-compressed-1:";
+
+var compression_model = function () {
+    // how likely each bit is to be 0 -- out of 2048
+    var likelihoods = function (size) {
+        var result = new Uint16Array(size);
+        var i;
+        for (i = 0; i < size; i++) {
+            result[i] = 1024;
+        }
+        return result;
+    };
+    return {is_repeat: likelihoods(2),         // depends upon whether the last piece was a repeat
+            literal:   likelihoods(256*256),   // a byte -- depends upon the byte before it
+            length:    likelihoods(2*32),      // how many bits in the length of a repeat -- depends upon the last piece
+            distance:  likelihoods(4*32),      // how many bits in how far back it is -- depends upon the length
+            low_bits:  likelihoods(4*32*16)};  // the last few bits of how far back it is
+};
+
+var compress_string = function (string) {
+    var bytes = new Uint8Array(string.length*3);
+    var size = 0;
+    var model = compression_model();
+    var output = [];
+    // the range coder
+    var low = 0;
+    var range = 0xFFFFFFFF;
+    var cache = 0;
+    var cache_size = 1;
+    var shift_low = function () {
+        var carry;
+        if (low < 0xFF000000 || low > 0xFFFFFFFF) {
+            carry = low > 0xFFFFFFFF ? 1 : 0;
+            do {
+                output.push((cache+carry) & 0xFF);
+                cache = 0xFF;
+                cache_size--;
+            } while (cache_size > 0);
+            cache = Math.floor(low/0x1000000) & 0xFF;
+        }
+        cache_size++;
+        low = (low%0x1000000)*256;
+    };
+    var put_bit = function (likelihoods, index, bit) {
+        var likelihood = likelihoods[index];
+        var bound = (range >>> 11)*likelihood;
+        if (bit) {
+            low += bound;
+            range -= bound;
+            likelihoods[index] = likelihood-(likelihood >> 5);
+        } else {
+            range = bound;
+            likelihoods[index] = likelihood+((2048-likelihood) >> 5);
+        }
+        while (range < 0x1000000) {
+            range = (range*256) >>> 0;
+            shift_low();
+        }
+    };
+    var put_plain_bits = function (value, count) {
+        while (count > 0) {
+            count--;
+            range = range >>> 1;
+            if ((value >>> count) & 1) {
+                low += range;
+            }
+            while (range < 0x1000000) {
+                range = (range*256) >>> 0;
+                shift_low();
+            }
+        }
+    };
+    var put_bits = function (likelihoods, start, value, count) {
+        var node = 1;
+        var bit;
+        while (count > 0) {
+            count--;
+            bit = (value >>> count) & 1;
+            put_bit(likelihoods, start+node, bit);
+            node = node*2+bit;
+        }
+    };
+    var put_distance = function (distance, length_kind) {
+        var kind = 31-Math.clz32(distance);
+        put_bits(model.distance, length_kind*32, kind, 5);
+        if (kind > 4) {
+            put_plain_bits((distance >>> 4) & ((1 << (kind-4))-1), kind-4);
+            put_bits(model.low_bits, (length_kind*32+kind)*16, distance & 15, 4);
+        } else {
+            put_plain_bits(distance & ((1 << kind)-1), kind);
+        }
+    };
+    // where the same 4 bytes were seen before
+    var last_seen = new Int32Array(65536).fill(-1);
+    var seen_before_that;
+    var hash = function (i) {
+        return (Math.imul(bytes[i] | bytes[i+1] << 8 | bytes[i+2] << 16 | bytes[i+3] << 24, 0x9E3779B1) >>> 16);
+    };
+    var remember = function (i) {
+        var h;
+        if (i+3 < size) {
+            h = hash(i);
+            seen_before_that[i] = last_seen[h];
+            last_seen[h] = i;
+        }
+    };
+    var after_repeat = 0;
+    var i, code, candidate, tries, length, best_length, best_distance, limit, kind;
+    // characters above 254 (e.g. of other alphabets) become 255 followed by two bytes
+    for (i = 0; i < string.length; i++) {
+        code = string.charCodeAt(i);
+        if (code < 255) {
+            bytes[size++] = code;
+        } else {
+            bytes[size++] = 255;
+            bytes[size++] = code >> 8;
+            bytes[size++] = code & 255;
+        }
+    }
+    seen_before_that = new Int32Array(size);
+    put_plain_bits(size >>> 16, 16);
+    put_plain_bits(size & 0xFFFF, 16);
+    i = 0;
+    while (i < size) {
+        best_length = 0;
+        if (i+3 < size) {
+            candidate = last_seen[hash(i)];
+            limit = Math.min(65535, size-i);
+            tries = 48;
+            while (candidate >= 0 && tries > 0 && best_length < 258) {
+                if (bytes[candidate+best_length] === bytes[i+best_length]) {
+                    length = 0;
+                    while (length < limit && bytes[candidate+length] === bytes[i+length]) {
+                        length++;
+                    }
+                    if (length > best_length) {
+                        best_length = length;
+                        best_distance = i-candidate;
+                    }
+                    if (length === limit) {
+                        break;
+                    }
+                }
+                candidate = seen_before_that[candidate];
+                tries--;
+            }
+        }
+        if (best_length >= 4 && !(best_length === 4 && best_distance > 4096)) {
+            put_bit(model.is_repeat, after_repeat, 1);
+            kind = 31-Math.clz32(best_length);
+            put_bits(model.length, after_repeat*32, kind, 4);
+            put_plain_bits(best_length & ((1 << kind)-1), kind);
+            put_distance(best_distance, Math.min(3, kind-2));
+            after_repeat = 1;
+            while (best_length > 0) {
+                remember(i);
+                i++;
+                best_length--;
+            }
+        } else {
+            put_bit(model.is_repeat, after_repeat, 0);
+            put_bits(model.literal, (i > 0 ? bytes[i-1] : 0)*256, bytes[i], 8);
+            after_repeat = 0;
+            remember(i);
+            i++;
+        }
+    }
+    for (i = 0; i < 5; i++) {
+        shift_low();
+    }
+    // 15 bits in each character and none of them special (e.g. half of a surrogate pair)
+    return compressed_prefix + (function () {
+        var characters = [];
+        var parts = [];
+        var bits = 0;
+        var bit_count = 0;
+        var add = function (value) {
+            characters.push(value+32);
+            if (characters.length === 8192) {
+                parts.push(String.fromCharCode.apply(null, characters));
+                characters = [];
+            }
+        };
+        output.forEach(function (byte) {
+            bits = (bits << 8) | byte;
+            bit_count += 8;
+            if (bit_count >= 15) {
+                bit_count -= 15;
+                add((bits >>> bit_count) & 0x7FFF);
+                bits = bits & ((1 << bit_count)-1);
+            }
+        });
+        if (bit_count > 0) {
+            add((bits << (15-bit_count)) & 0x7FFF);
+        }
+        parts.push(String.fromCharCode.apply(null, characters));
+        return parts.join("");
+    }());
+};
+
+var decompress_string = function (string) {
+    // returns string itself if it wasn't compressed
+    var position = compressed_prefix.length;
+    var bits = 0;
+    var bit_count = 0;
+    var next_byte = function () {
+        if (bit_count < 8) {
+            bits = (bits << 15) | (position < string.length ? string.charCodeAt(position)-32 : 0);
+            position++;
+            bit_count += 15;
+        }
+        bit_count -= 8;
+        return (bits >>> bit_count) & 0xFF;
+    };
+    var model = compression_model();
+    var range = 0xFFFFFFFF;
+    var code = 0;
+    var get_bit = function (likelihoods, index) {
+        var likelihood = likelihoods[index];
+        var bound = (range >>> 11)*likelihood;
+        var bit;
+        if (code < bound) {
+            range = bound;
+            likelihoods[index] = likelihood+((2048-likelihood) >> 5);
+            bit = 0;
+        } else {
+            code -= bound;
+            range -= bound;
+            likelihoods[index] = likelihood-(likelihood >> 5);
+            bit = 1;
+        }
+        while (range < 0x1000000) {
+            range = (range*256) >>> 0;
+            code = ((code*256) >>> 0)+next_byte();
+        }
+        return bit;
+    };
+    var get_plain_bits = function (count) {
+        var value = 0;
+        while (count > 0) {
+            count--;
+            range = range >>> 1;
+            value = value*2;
+            if (code >= range) {
+                code -= range;
+                value++;
+            }
+            while (range < 0x1000000) {
+                range = (range*256) >>> 0;
+                code = ((code*256) >>> 0)+next_byte();
+            }
+        }
+        return value;
+    };
+    var get_bits = function (likelihoods, start, count) {
+        var node = 1;
+        var i;
+        for (i = 0; i < count; i++) {
+            node = node*2+get_bit(likelihoods, start+node);
+        }
+        return node-(1 << count);
+    };
+    var get_distance = function (length_kind) {
+        var kind = get_bits(model.distance, length_kind*32, 5);
+        if (kind > 4) {
+            return (1 << kind)+get_plain_bits(kind-4)*16+get_bits(model.low_bits, (length_kind*32+kind)*16, 4);
+        }
+        return (1 << kind)+get_plain_bits(kind);
+    };
+    var after_repeat = 0;
+    var damaged = function () {
+        throw new Error("What was saved is damaged.");
+    };
+    var i, size, bytes, kind, length, distance, characters, parts;
+    if (typeof string !== 'string' || string.substring(0, compressed_prefix.length) !== compressed_prefix) {
+        return string;
+    }
+    for (i = 0; i < 5; i++) {
+        code = ((code*256) >>> 0)+next_byte();
+    }
+    size = get_plain_bits(16)*65536+get_plain_bits(16);
+    if (size > string.length*65536) {
+        damaged();
+    }
+    bytes = new Uint8Array(size);
+    i = 0;
+    while (i < size) {
+        if (position > string.length+4) {
+            damaged(); // the end is missing
+        }
+        if (get_bit(model.is_repeat, after_repeat)) {
+            kind = get_bits(model.length, after_repeat*32, 4);
+            length = (1 << kind)+get_plain_bits(kind);
+            distance = get_distance(Math.max(0, Math.min(3, kind-2)));
+            if (distance > i || i+length > size) {
+                damaged();
+            }
+            while (length > 0) {
+                bytes[i] = bytes[i-distance];
+                i++;
+                length--;
+            }
+            after_repeat = 1;
+        } else {
+            bytes[i] = get_bits(model.literal, (i > 0 ? bytes[i-1] : 0)*256, 8);
+            i++;
+            after_repeat = 0;
+        }
+    }
+    characters = [];
+    parts = [];
+    i = 0;
+    while (i < size) {
+        if (bytes[i] === 255) {
+            characters.push(bytes[i+1]*256+bytes[i+2]);
+            i += 3;
+        } else {
+            characters.push(bytes[i]);
+            i++;
+        }
+        if (characters.length === 8192) {
+            parts.push(String.fromCharCode.apply(null, characters));
+            characters = [];
+        }
+    }
+    parts.push(String.fromCharCode.apply(null, characters));
+    return parts.join("");
+};
+
+window.TOONTALK.compress_string   = compress_string;
+window.TOONTALK.decompress_string = decompress_string;
+
 var reason_unable_to_run = function () {
     // tests on browserstack.com seem to indicate Chrome 31+, FireFox 14+, IE11, Safari 6.2+, Opera 15+
     var is_browser_of_type = function (type) {
@@ -344,6 +682,8 @@ var report_secrets = function () {
             value = window.localStorage.getItem(window.localStorage.key(k));
             add(value);
             try {
+                value = decompress_string(value);
+                add(value);
                 leaves(JSON.parse(value));
             } catch (e) {
                 // not JSON

@@ -2344,7 +2344,7 @@ window.TOONTALK.widget = (function (TT) {
                         callback();
                     }
                 }.bind(this);
-                if (save_in_progress) {
+                if (save_in_progress && !(parameters && parameters.page_is_closing)) {
                     // large saves call timeOut
                     return;
                 }
@@ -2374,7 +2374,8 @@ window.TOONTALK.widget = (function (TT) {
                     return;
                 }
                 save_in_progress = true;
-                TT.UTILITIES.get_json_top_level(this, save_function);
+                // if the page is closing then there won't be another chance so do it all now (within 10 seconds)
+                TT.UTILITIES.get_json_top_level(this, save_function, parameters.page_is_closing && 10000);
             };
             top_level_widget.save_to_local_storage = function (json, time_stamp) {
                 var program_name = this.get_setting('program_name');
