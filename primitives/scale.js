@@ -25,22 +25,46 @@ window.TOONTALK.scale = (function (TT) {
         var contents_listener = function () {
                                     new_scale.rerender();
                                 };
-        // what is being compared now, i.e. what is in each pan or, if that is a nest, what is on top of it (issue #274)
-        var compared = [undefined, undefined];
-        var listen_to_compared = function (watched) {
-            [0, 1].forEach(function (index) {
-                var contents = watched && new_scale.get_hole_contents(index);
-                var now_compared = contents && contents.dereference().get_widget();
-                if (now_compared !== compared[index]) {
-                    if (compared[index] && compared[index] !== compared[1-index]) {
-                        compared[index].remove_listener('value_changed', contents_listener, true);
-                    }
-                    compared[index] = now_compared;
-                    if (now_compared) {
-                        now_compared.add_listener('value_changed', contents_listener);
-                    }
+        // what the scale depends upon now, i.e. what is in each pan or, if that is a nest, what is on top of it (issue #274)
+        // and if it is a box also what is in its holes (issue #180)
+        var depends_upon = [];
+        var EVENTS = ['value_changed', 'contents_or_properties_changed'];
+        var add_dependencies = function (widget_side, dependencies) {
+            var widget = widget_side && widget_side.get_widget && widget_side.get_widget();
+            var i;
+            if (!widget || !widget.add_listener || dependencies.indexOf(widget) >= 0) {
+                return;
+            }
+            dependencies.push(widget);
+            if (widget.is_nest()) {
+                if (widget.has_contents()) {
+                    add_dependencies(widget.dereference(), dependencies);
                 }
+            } else if (widget.get_holes) {
+                // a box or a scale
+                for (i = 0; i < widget.get_holes().length; i++) {
+                    dependencies.push(widget.get_hole(i));
+                    add_dependencies(widget.get_hole_contents(i), dependencies);
+                }
+            }
+        };
+        var listen_to_compared = function (watched) {
+            var new_depends_upon = [];
+            if (watched) {
+                add_dependencies(new_scale.get_hole_contents(0), new_depends_upon);
+                add_dependencies(new_scale.get_hole_contents(1), new_depends_upon);
+            }
+            EVENTS.forEach(function (event_name) {
+                depends_upon.forEach(function (widget) {
+                    if (new_depends_upon.indexOf(widget) < 0) {
+                        widget.remove_listener(event_name, contents_listener, true);
+                    }
+                });
+                new_depends_upon.forEach(function (widget) {
+                    widget.add_listener(event_name, contents_listener); // does nothing if already added
+                });
             });
+            depends_upon = new_depends_upon;
         };
         var get_contents_dimensions_function = function () {
                 return new_scale.get_contents_dimensions();

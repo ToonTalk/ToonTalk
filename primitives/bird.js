@@ -1015,6 +1015,14 @@ window.TOONTALK.nest = (function (TT) {
             this.last_match = other;
             return this;
         };
+        var top_contents_changed = function (old_value, new_value) {
+            // e.g. a scale may have this nest in one of its pans or in a box in a pan (issue #180)
+            (new_nest.get_listeners('contents_or_properties_changed') || []).slice().forEach(function (listener) {
+                listener({type: 'contents_or_properties_changed',
+                          old_value: old_value,
+                          new_value: new_value});
+            });
+        };
         new_nest.add_to_contents = function (widget_side, options) {
             // options include event, robot, delivery_bird, ignore_copies
             var current_non_empty_listeners, widget_side_copy;
@@ -1090,6 +1098,9 @@ window.TOONTALK.nest = (function (TT) {
                 // is under the top widget
                 widget_side.hide();
                 widget_side.set_visible(false);
+            }
+            if (stack_size === 1) {
+                top_contents_changed(undefined, widget_side);
             }
             if (options.event) {
                 this.backup_all();
@@ -1231,6 +1242,7 @@ window.TOONTALK.nest = (function (TT) {
                     this.get_containing_widget().render();
                 }
             }
+            top_contents_changed(removed, contents[0]);
             if (contents.length <= nest.maximum_capacity && nest_under_capacity_listeners.length > 0) {
                 // remove the limit while running the listeners
                 if (TT.logging && TT.logging.indexOf("nest") >= 0) {
